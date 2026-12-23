@@ -1,0 +1,48 @@
+-- The largest node on two legs. It fires its cannon and cuts with its bonesword at the same time.
+return {
+  name = "Hive Tyrant", plan = "runner", size = 69.7,
+  parts = {
+    arm      = { wide = 1.1 },
+    blade    = { size = 1.2 },
+    bladeL   = { size = 1, art = "sword", box = { 7, 23.5 }, shape = "blade" },
+    chest    = { long = 0.85, wide = 0.85, art = "chest_broad", box = { 22.5, 26 }, shape = "plate" },
+    claw     = false,
+    head     = { size = 1.1 },
+    tail     = { wide = 0.55, links = 5 },
+    thigh    = { long = 1.1 },
+    midforeL = { turn = -118, long = 1.6, wide = 0.6, art = "limb", box = { 6, 14 }, shape = "limb", order = 35, h = 10 },
+    midforeR = { turn = -95, long = 0.46, wide = 0.6, art = "limb", box = { 6, 14 }, shape = "limb", order = 35, h = 10 },
+    midL     = { on = "chest", at = { 4, 0.5 }, turn = 35, long = 0.95, wide = 0.75, order = 36, h = 10 },
+    midR     = { on = "chest", at = { 4, 0.5 }, turn = 55, long = 0.8, wide = 0.75, order = 36, h = 10 },
+    gun      = { on = "chest", at = { -9, 7.5 }, long = 1.03, art = "barrel", box = { 10, 24 }, shape = "gun", order = 37, h = 10, recoil = 2 },
+    bore     = { on = "gun", at = "end", order = 38, h = 10, glow = true },
+    crown    = { on = "head", at = { 0, -1 }, order = 41, h = 10 },
+    chin     = { on = "head", at = { 0, 7 }, size = 0.68, art = "spine", box = { 6.5, 12 }, shape = "spike", order = 42, h = 10 },
+    vent1    = { pair = true, on = "chest", at = { 5.5, -2 }, turn = 158, art = "chimney", box = { 7, 11.5 }, shape = "limb", order = 43, h = 10 },
+    vent2    = { pair = true, on = "chest", at = { 7, -5.5 }, turn = 158, art = "chimney", box = { 7, 11.5 }, shape = "limb", order = 44, h = 10 },
+    vent3    = { pair = true, on = "chest", at = { 8.5, -9 }, turn = 158, art = "chimney", box = { 7, 11.5 }, shape = "limb", order = 45, h = 10 },
+    feed     = { on = "chest", at = { -6.5, -2.5 }, turn = -112, long = 1.65, bend = 205, slices = 12, art = "tendril", box = { 3, 23.5 }, shape = "link", order = 47, h = 10 },
+  },
+  groups = { vents = { "vent1", "vent2", "vent3" } },
+  sockets = { muzzle = { on = "bore", at = { 0, 3 } } },
+  roles = { cord = "9f291f" },
+  body = { health = 420, skill = 43, speed = 80, morale = 100, reach = 26 },
+  brain = { "hunter", focus = 8, space = 24, flank = 0 },
+  weapons = {
+    { id = "bonesword", with = "armL", blow = { verb = "slash", damage = { 70, 110 }, vehicle = 60, victims = 2, arc = 110 } },
+    { id = "scythe", with = "armR", blow = { verb = "slash2", damage = { 40, 70 }, vehicle = 40 } },
+    { id = "venom_cannon", gun = { like = "k98", tag = "wh_heavy_venom_cannon", damage = 135, range = 420, maxAmmo = 5 }, arc = 60, every = 2.5, range = 420 },
+  },
+  moves = {
+    { "strike", hit = 90 },
+    -- No sound and nothing that flies: everybody near is hurt at once.
+    { "roar", id = "psychic_scream", radius = 250, damage = 40, fright = 40, gives = { root = 1, drops_gun = true }, caption = "Psychic scream",
+      use = { range = { 0, 220 }, foes = 3, every = 40 },
+      button = { name = "Psychic scream", text = "Hurts every enemy nearby.", icon = "wh_skills_tyranids_psychic_scream", cooldown = 40 } },
+    -- Two orders to its broods. rules.lua says what they do.
+    { "roar", id = "will_of_the_hive", verb = "call", radius = 0, fright = 0, use = { range = { 0, 900 }, every = 45 },
+      button = { name = "Will of the Hive", text = "Feral broods anywhere come back under control.", icon = "wh_skills_tyranids_will_of_the_hive", cooldown = 45 } },
+    { "roar", id = "onslaught", verb = "call", radius = 0, fright = 0, use = { range = { 100, 500 }, every = 40 },
+      button = { name = "Onslaught", text = "Its broods run and shoot for 10 seconds.", icon = "wh_skills_tyranids_onslaught", cooldown = 40 } },
+  },
+}

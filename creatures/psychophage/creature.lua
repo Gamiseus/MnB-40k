@@ -1,0 +1,30 @@
+-- Hunts psykers and hides its friends in a cloud.
+return {
+  name = "Psychophage", plan = "brute", size = 55.1,
+  parts = {
+    blade    = { turn = -16, size = 1, art = "leg_spike", box = { 5, 14 }, shape = "blade" },
+    claw     = { turn = -16, size = 1, art = "leg_spike", box = { 5, 14 }, shape = "blade" },
+    head     = false,
+    mandible = false,
+    belly    = { on = "chest", at = { 0, -4.5 }, order = 5, h = 8, core = true },
+    ridge1   = { on = "chest", at = { 0, -6.5 }, long = 0.9, wide = 0.83, art = "plate", box = { 13, 11 }, shape = "plate", order = 35, h = 12 },
+    ridge2   = { on = "chest", at = { 0, -2.5 }, long = 0.9, wide = 0.83, art = "plate", box = { 13, 11 }, shape = "plate", order = 36, h = 12 },
+    vent1    = { pair = true, on = "chest", at = { 9, -1.5 }, turn = 147, size = 1.06, art = "chimney", box = { 7, 11.5 }, shape = "limb", order = 43, h = 12 },
+    vent2    = { pair = true, on = "chest", at = { 6.5, -6 }, turn = 157, size = 1.06, art = "chimney", box = { 7, 11.5 }, shape = "limb", order = 44, h = 12 },
+    jaw      = { on = "chest", at = { 0, 8 }, size = 1.5, art = "gullet", box = { 12, 11 }, shape = "blob", order = 45, h = 12 },
+    vent3    = { pair = true, on = "chest", at = { 4, -10.5 }, turn = 167, size = 1.06, art = "chimney", box = { 7, 11.5 }, shape = "limb", order = 45, h = 12 },
+    lower    = { on = "jaw", at = { 0, 3.5 }, turn = 180, art = "fangs", box = { 9.5, 4 }, shape = "jaw", order = 47, h = 12 },
+    upper    = { on = "jaw", at = { 0, -2.5 }, art = "fangs", box = { 9.5, 4 }, shape = "jaw", order = 48, h = 12 },
+    lip1     = { pair = true, on = "jaw", at = { 2.7, 2.5 }, turn = 50, long = 0.8, wide = 0.75, size = 0.67, bend = -150, slices = 8, art = "tendril", box = { 3, 23.5 }, shape = "link", order = 49, h = 12 },
+    lip2     = { pair = true, on = "jaw", at = { 2.7, 2.5 }, turn = 45, long = 0.9, wide = 0.75, size = 0.67, bend = -90, slices = 8, art = "tendril", box = { 3, 23.5 }, shape = "link", order = 50, h = 12 },
+    lip3     = { pair = true, on = "jaw", at = { 2.7, 2.5 }, turn = 25, long = 0.6, wide = 0.75, size = 0.67, bend = 150, slices = 8, art = "tendril", box = { 3, 23.5 }, shape = "link", order = 51, h = 12 },
+  },
+  skins = {
+    kraken = { cord = "d69979" },
+    behemoth = { cord = "b23328" },
+    gorgon = { cord = "b49971" },
+    jormungandr = { cord = "69393a" },
+    tiamet = { cord = "cf653e" },
+  },
+  body = { health = 600 },
+}

@@ -1,0 +1,27 @@
+-- Hangs in the air over its own shadow, tendrils below it: Zoanthrope, Venomthrope, Neurotyrant, Mucolid Spore.
+return {
+  size = 20,
+  sheets = { "tyranids" },
+  parts = {
+    lash1    = { pair = true, on = "chest", at = { 3.5, 0 }, turn = 146, long = 2.15, bend = -250, slices = 12, art = "tendril", box = { 3, 23.5 }, shape = "link", order = 12, h = 8 },
+    lash2    = { pair = true, on = "chest", at = { 3.5, 4.7 }, turn = 130, long = 1.75, wide = 0.85, bend = -245, slices = 12, art = "tendril", box = { 3, 23.5 }, shape = "link", order = 13, h = 8 },
+    chest    = { long = 0.85, wide = 1.15, box = { 13, 22.5 }, shape = "plate", order = 30, h = 14 },
+    mandible = { pair = true, on = "head", at = { 3.4, 7 }, turn = -8, box = { 3, 5.5 }, shape = "spike", order = 39, h = 14 },
+    head     = { on = "chest", at = { 0, 3.5 }, size = 0.88, box = { 11, 14 }, shape = "head", order = 40, h = 14 },
+    wound    = { on = "chest", box = { 12, 13 }, shape = "blob", order = 60, h = 14, hide = true, shadow = false },
+  },
+  limbs = { lash1 = { "lash1" }, lash2 = { "lash2" } },
+  sockets = { mouth = { on = "head", at = { 0, 10 } }, grip = { on = "lash1", at = "end" } },
+  attacks = { "lash", "lash2" },
+  aims = { head = 40 },
+  roles = { shell = "59376d", skin = "f1dcbe", cord = "d79e88", claw = "9f291f" },      -- for the plain shapes that stand in for a painting
+  -- The hive fleets. Leviathan's colours are those of the paintings.
+  skins = {
+    leviathan = {},
+    kraken = { shell = "9b2720", skin = "f0d4a6", under = "88635a", cord = "f0d4a6" },
+    behemoth = { shell = "224866", skin = "b63226", under = "702227", cord = "b63226" },
+    gorgon = { shell = "717938", skin = "b9d49a", under = "726356", cord = "b9d49a" },
+    jormungandr = { shell = "cf9426", skin = "423c42", under = "422632", cord = "423c42" },
+    tiamet = { shell = "1b706e", skin = "e48149", under = "834135", cord = "e48149" },
+  },
+}

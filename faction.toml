@@ -1,0 +1,1419 @@
+#:schema https://gamiseus.github.io/schemas/faction.schema.json
+# Every weapon in the mod, and the kinds they share. Both sides of a battle use them,
+# since any army can stand on either side.
+#
+# - Range, damage and magazine are the numbers in docs/ARMIES.md and docs/REINFORCEMENTS.md.
+# - A weapon that `fires` something does no damage by itself. Its explosion does, and is
+#   named like the weapon, so that armour knows what hit it.
+# - What a shot looks like, and what a table can't say, is in lua/weapons.lua.
+# - A hit with bare hands does 50 on average. `melee_damage` is what a weapon adds to that.
+# - `damage = 10` on a flame weapon is only the scorch of the shot. The fire does the rest.
+
+schema = 1
+
+# Saves keep these ids, and the first one names what both sides share. Don't reorder them.
+[[faction]]
+id = "mud_and_blood_40000"
+name = "Mud and Blood 40000"
+replaces = "allied"
+
+[[faction]]
+id = "mud_and_blood_40000_enemy"
+name = "Mud and Blood 40000, the enemy"
+replaces = "axis"
+
+# What a hit can leave on a soldier.
+[buffs.acid]
+name = "Acid"
+time = 5
+stack = false
+damage_per_second = 4
+
+[buffs.poison]
+name = "Poison"
+time = 6
+stack = false
+damage_per_second = 3
+
+[buffs.barbs]
+name = "Barbs"
+time = 5
+stack = false
+move_bonus = -33
+
+# Kinds: how a family of weapons behaves.
+[weapon_kinds.las]
+casing = "none"
+reload_time = 4
+
+[weapon_kinds.bolt]
+casing = "big_shell"
+
+# Fired lying down.
+[weapon_kinds.heavy]
+casing = "big_shell"
+prone = true
+reload_time = 7
+
+[weapon_kinds.scatter]
+casing = "shotgun_shell"
+pellets = true
+close_range = true
+
+[weapon_kinds.dakka]
+casing = "shell"
+reload_time = 6.5
+
+[weapon_kinds.launcher]
+casing = "none"
+reload_time = 6
+
+[weapon_kinds.energy]
+casing = "none"
+reload_time = 5
+
+[weapon_kinds.flame]
+casing = "none"
+reload_time = 5
+
+# Grown, not made: nothing drops out of it.
+[weapon_kinds.living]
+casing = "none"
+reload_time = 3.5
+
+# Never fired. He runs at the enemy he would have shot at.
+[weapon_kinds.blade]
+casing = "none"
+ranged = false
+charge = true
+
+# What bursts, named like the weapon that fires it. No middle that kills outright: damage and armour decide.
+
+[[explosions]]
+id = "plasma_gun"
+based_on = "strafe"
+frag_damage = 100
+frag_radius = 26
+blast_radius = 0
+blast_damage = 0
+at_damage = 100
+at_radius = 30
+demo_radius = 2
+crater = 1
+size = 0.01
+morale_hit = 8
+stun_range = 0
+
+[[explosions]]
+id = "grenadier_gauntlet"
+based_on = "strafe"
+frag_damage = 60
+frag_radius = 45
+blast_radius = 0
+blast_damage = 0
+at_damage = 40
+at_radius = 45
+demo_radius = 5
+crater = 2
+size = 0.3
+morale_hit = 6
+stun_range = 0
+
+[[explosions]]
+id = "mortar"
+based_on = "mortar"
+frag_damage = 80
+frag_radius = 60
+blast_radius = 0
+blast_damage = 0
+at_damage = 60
+at_radius = 60
+demo_radius = 20
+crater = 4
+size = 1
+morale_hit = 12
+stun_range = 60
+
+[[explosions]]
+id = "missile_launcher"
+based_on = "rifle_grenade"
+frag_damage = 60
+frag_radius = 70
+blast_radius = 0
+blast_damage = 0
+at_damage = 40
+at_radius = 70
+demo_radius = 10
+crater = 3
+size = 0.6
+morale_hit = 12
+stun_range = 70
+
+[[explosions]]
+id = "krak_missile"
+based_on = "faust"
+frag_damage = 170
+frag_radius = 24
+blast_radius = 0
+blast_damage = 0
+at_damage = 170
+at_radius = 30
+demo_radius = 20
+crater = 3
+size = 0.6
+morale_hit = 10
+stun_range = 24
+
+[[explosions]]
+id = "rokkit_launcha"
+based_on = "faust"
+frag_damage = 160
+frag_radius = 32
+blast_radius = 0
+blast_damage = 0
+at_damage = 160
+at_radius = 32
+demo_radius = 25
+crater = 4
+size = 0.8
+morale_hit = 12
+stun_range = 32
+
+[[explosions]]
+id = "kustom_mega_slugga"
+based_on = "strafe"
+frag_damage = 95
+frag_radius = 28
+blast_radius = 0
+blast_damage = 0
+at_damage = 95
+at_radius = 30
+demo_radius = 5
+crater = 1
+size = 0.01
+morale_hit = 8
+stun_range = 0
+
+[[explosions]]
+id = "kustom_blasta"
+based_on = "strafe"
+frag_damage = 110
+frag_radius = 38
+blast_radius = 0
+blast_damage = 0
+at_damage = 110
+at_radius = 38
+demo_radius = 8
+crater = 2
+size = 0.01
+morale_hit = 10
+stun_range = 0
+
+[[explosions]]
+id = "deathspitter"
+based_on = "strafe"
+frag_damage = 45
+frag_radius = 24
+blast_radius = 0
+blast_damage = 0
+at_damage = 20
+at_radius = 30
+demo_radius = 1
+crater = 0
+size = 0.01
+morale_hit = 5
+stun_range = 0
+
+[[explosions]]
+id = "venom_cannon"
+based_on = "strafe"
+frag_damage = 135
+frag_radius = 26
+blast_radius = 0
+blast_damage = 0
+at_damage = 135
+at_radius = 30
+demo_radius = 4
+crater = 1
+size = 0.01
+morale_hit = 8
+stun_range = 0
+
+[[explosions]]
+id = "heavy_venom_cannon"
+based_on = "strafe"
+frag_damage = 160
+frag_radius = 32
+blast_radius = 0
+blast_damage = 0
+at_damage = 160
+at_radius = 32
+demo_radius = 4
+crater = 1
+size = 0.01
+morale_hit = 8
+stun_range = 0
+
+[[explosions]]
+id = "barblauncher"
+based_on = "strafe"
+frag_damage = 55
+frag_radius = 42
+blast_radius = 0
+blast_damage = 0
+at_damage = 10
+at_radius = 42
+demo_radius = 1
+crater = 0
+size = 0.01
+morale_hit = 6
+stun_range = 0
+
+[[explosions]]
+id = "impaler_cannon"
+based_on = "strafe"
+frag_damage = 95
+frag_radius = 20
+blast_radius = 0
+blast_damage = 0
+at_damage = 95
+at_radius = 30
+demo_radius = 2
+crater = 0
+size = 0.01
+morale_hit = 8
+stun_range = 0
+
+[[explosions]]
+id = "bio_plasma"
+based_on = "contact"
+frag_damage = 120
+frag_radius = 36
+blast_radius = 0
+blast_damage = 0
+at_damage = 120
+at_radius = 36
+demo_radius = 15
+crater = 3
+size = 0.01
+morale_hit = 12
+stun_range = 0
+
+[[explosions]]
+id = "bio_plasmic_cannon"
+based_on = "heavy_mortar"
+frag_damage = 170
+frag_radius = 55
+blast_radius = 0
+blast_damage = 0
+at_damage = 170
+at_radius = 55
+demo_radius = 40
+crater = 5
+size = 0.3
+morale_hit = 15
+stun_range = 0
+
+[[explosions]]
+id = "rupture_cannon"
+based_on = "heavy_mortar"
+frag_damage = 230
+frag_radius = 34
+blast_radius = 0
+blast_damage = 0
+at_damage = 230
+at_radius = 34
+demo_radius = 40
+crater = 4
+size = 0.8
+morale_hit = 15
+stun_range = 34
+
+[[explosions]]
+id = "spore_mine"
+based_on = "contact"
+frag_damage = 90
+frag_radius = 50
+blast_radius = 0
+blast_damage = 0
+at_damage = 60
+at_radius = 50
+demo_radius = 5
+crater = 1
+size = 0.01
+morale_hit = 12
+stun_range = 0
+
+[[explosions]]
+id = "stikka"
+based_on = "strafe"
+frag_damage = 120
+frag_radius = 20
+blast_radius = 0
+blast_damage = 0
+at_damage = 120
+at_radius = 30
+demo_radius = 2
+crater = 0
+size = 0.01
+morale_hit = 8
+stun_range = 0
+
+[[explosions]]
+id = "rupture_tick"
+based_on = "strafe"
+frag_damage = 10
+frag_radius = 15
+blast_radius = 0
+blast_damage = 0
+at_damage = 5
+at_radius = 30
+demo_radius = 0
+crater = 0
+size = 0.01
+morale_hit = 2
+stun_range = 0
+
+# What flies. The picture is empty, because lua/weapons.lua draws every round.
+
+[[ordnance]]
+id = "plasma_gun"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "plasma_gun"
+speed = 380
+range = 700
+
+[[ordnance]]
+id = "grenadier_gauntlet"
+kind = "thrown"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "grenadier_gauntlet"
+speed = 420
+range = 330
+impact = true
+
+[[ordnance]]
+id = "mortar"
+kind = "thrown"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "mortar"
+speed = 300
+range = 900
+impact = true
+wall_immune = 10
+
+[[ordnance]]
+id = "missile_launcher"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "missile_launcher"
+speed = 750
+range = 1000
+
+[[ordnance]]
+id = "krak_missile"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "krak_missile"
+speed = 850
+range = 1000
+
+[[ordnance]]
+id = "rokkit_launcha"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "rokkit_launcha"
+speed = 480
+range = 900
+
+[[ordnance]]
+id = "kustom_mega_slugga"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "kustom_mega_slugga"
+speed = 450
+range = 450
+
+[[ordnance]]
+id = "kustom_blasta"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "kustom_blasta"
+speed = 450
+range = 550
+
+[[ordnance]]
+id = "deathspitter"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "deathspitter"
+speed = 550
+range = 700
+
+[[ordnance]]
+id = "venom_cannon"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "venom_cannon"
+speed = 850
+range = 900
+
+[[ordnance]]
+id = "heavy_venom_cannon"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "heavy_venom_cannon"
+speed = 850
+range = 900
+
+[[ordnance]]
+id = "barblauncher"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "barblauncher"
+speed = 450
+range = 700
+
+[[ordnance]]
+id = "impaler_cannon"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "impaler_cannon"
+speed = 450
+range = 1000
+guided = { turn_rate = 150, seek = 60, targets = "both" }
+
+[[ordnance]]
+id = "bio_plasma"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "bio_plasma"
+speed = 350
+range = 450
+
+[[ordnance]]
+id = "bio_plasmic_cannon"
+kind = "thrown"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "bio_plasmic_cannon"
+speed = 480
+range = 1000
+impact = true
+wall_immune = 10
+
+[[ordnance]]
+id = "rupture_cannon"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "rupture_cannon"
+speed = 850
+range = 1100
+
+[[ordnance]]
+id = "spore_mine"
+kind = "thrown"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "spore_mine"
+speed = 220
+range = 700
+impact = true
+
+[[ordnance]]
+id = "stikka"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "stikka"
+speed = 520
+range = 400
+
+[[ordnance]]
+id = "rupture_tick"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "rupture_tick"
+speed = 850
+range = 1100
+
+# -------------------- Astra Militarum
+
+[[weapons]]
+tag = "wh_lasgun"
+based_on = "m1"
+name = "Lasgun"
+description = "Lasgun. Fires quick, accurate beams."
+kind = "las"
+top_sprite = "assets/weapons/top_wh_lasgun.png"
+side_sprite = "assets/weapons/side_wh_lasgun.png"
+mag_sprite = "genericMag"
+sound = "gunPop8"
+stats = { action = "auto", class = "", maxAmmo = 30, range = 350, damage = 40, recoil = 5, bulk = 10, rof = 3, rofTime = 0.32, jam = 1, rgCapable = 0 }
+
+[[weapons]]
+tag = "wh_lascarbine"
+based_on = "m1"
+name = "Lascarbine"
+description = "Lascarbine. A shorter lasgun that fires faster."
+kind = "las"
+top_sprite = "assets/weapons/top_wh_lascarbine.png"
+side_sprite = "assets/weapons/side_wh_lascarbine.png"
+mag_sprite = "genericMag"
+sound = "gunPop9"
+stats = { action = "auto", class = "", maxAmmo = 30, range = 280, damage = 38, recoil = 1.5, bulk = 7, rof = 4, rofTime = 0.28, jam = 1, rgCapable = 0 }
+
+[[weapons]]
+tag = "wh_laspistol"
+based_on = "m1"
+name = "Laspistol"
+description = "Laspistol. Short range."
+kind = "las"
+top_sprite = "assets/weapons/top_wh_laspistol.png"
+side_sprite = "assets/weapons/side_wh_laspistol.png"
+mag_sprite = "genericMag"
+sound = "gunPop3"
+stats = { action = "auto", class = "", maxAmmo = 12, range = 170, damage = 35, recoil = 2, bulk = 3, rof = 3, rofTime = 0.3, jam = 1, rgCapable = 0 }
+reload_time = 3
+
+[[weapons]]
+tag = "wh_hot_shot_lasgun"
+based_on = "m1"
+name = "Hot-shot lasgun"
+description = "Hot-shot lasgun. Gets through light armour."
+kind = "las"
+top_sprite = "assets/weapons/top_wh_hot_shot_lasgun.png"
+side_sprite = "assets/weapons/side_wh_hot_shot_lasgun.png"
+mag_sprite = "genericMag"
+sound = "apSound"
+stats = { action = "auto", class = "", maxAmmo = 24, range = 320, damage = 50, recoil = 1, bulk = 10, rof = 3, rofTime = 0.35, jam = 1, rgCapable = 0 }
+
+[[weapons]]
+tag = "wh_long_las"
+based_on = "scopedK98"
+name = "Long-las"
+description = "Long-las. A sniper's lasgun."
+kind = "las"
+top_sprite = "assets/weapons/top_wh_long_las.png"
+side_sprite = "assets/weapons/side_wh_long_las.png"
+mag_sprite = "genericMag"
+sound = "gunPop11"
+stats = { action = "bolt", class = "", maxAmmo = 5, range = 520, damage = 110, recoil = 10, bulk = 12, rof = 1, rofTime = 99, jam = 1, rgCapable = 0 }
+
+[[weapons]]
+tag = "wh_lascannon"
+based_on = "k98"
+name = "Lascannon"
+description = "Lascannon. For destroying tanks and monsters."
+kind = "las"
+top_sprite = "assets/weapons/top_wh_lascannon.png"
+side_sprite = "assets/weapons/side_wh_lascannon.png"
+mag_sprite = "genericMag"
+sound = "pzChokeSound"
+stats = { action = "bolt", class = "", maxAmmo = 4, range = 520, damage = 190, recoil = 10, bulk = 30, rof = 1, rofTime = 99, jam = 1, rgCapable = 0 }
+prone = true
+reload_time = 8
+vehicle_damage = { armor_0 = [60, 190], armor_1 = [60, 190], armor_2 = [60, 190] }
+
+[[weapons]]
+tag = "wh_bolt_pistol"
+based_on = "m1"
+name = "Bolt pistol"
+description = "Bolt pistol. Every round is a small rocket."
+kind = "bolt"
+top_sprite = "assets/weapons/top_wh_bolt_pistol.png"
+side_sprite = "assets/weapons/side_wh_bolt_pistol.png"
+sound = "hmgSnap1"
+stats = { action = "semi", class = "", maxAmmo = 8, range = 180, damage = 65, recoil = 10, bulk = 3, rof = 1, rofTime = 99, jam = 3, rgCapable = 0 }
+reload_time = 4
+
+[[weapons]]
+tag = "wh_heavy_bolter"
+based_on = "mg42"
+name = "Heavy bolter"
+description = "Heavy bolter. Best fired lying down."
+kind = "heavy"
+top_sprite = "assets/weapons/top_wh_heavy_bolter.png"
+side_sprite = "assets/weapons/side_wh_heavy_bolter.png"
+sound = "hmgSnap2"
+stats = { action = "auto", class = "lmg", maxAmmo = 40, range = 420, damage = 42, recoil = 2, bulk = 24, rof = 14, rofTime = 0.15, jam = 4, rgCapable = 0 }
+vehicle_damage = { armor_0 = [5, 20], armor_1 = [1, 10] }
+
+[[weapons]]
+tag = "wh_flamer"
+based_on = "m1"
+name = "Flamer"
+description = "Flamer. Short range. Sets people and the ground on fire."
+kind = "flame"
+top_sprite = "assets/weapons/top_wh_flamer.png"
+side_sprite = "assets/weapons/side_wh_flamer.png"
+mag_sprite = "genericMag"
+sound = "flamerSound2"
+stats = { action = "auto", class = "", maxAmmo = 5, range = 110, damage = 10, recoil = 0, bulk = 6, rof = 5, rofTime = 0.3, jam = 1, rgCapable = 0 }
+
+[[weapons]]
+tag = "wh_plasma_gun"
+based_on = "m1"
+name = "Plasma gun"
+description = "Plasma gun. Gets through armour. It can overheat and burn whoever fires it."
+kind = "energy"
+top_sprite = "assets/weapons/top_wh_plasma_gun.png"
+side_sprite = "assets/weapons/side_wh_plasma_gun.png"
+mag_sprite = "genericMag"
+sound = "rocketFire1"
+stats = { action = "semi", class = "", maxAmmo = 6, range = 320, damage = 100, recoil = 10, bulk = 14, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+fires = "plasma_gun"
+
+[[weapons]]
+tag = "wh_meltagun"
+based_on = "k98"
+name = "Meltagun"
+description = "Meltagun. Very short range. Gets through any armour."
+kind = "energy"
+top_sprite = "assets/weapons/top_wh_meltagun.png"
+side_sprite = "assets/weapons/side_wh_meltagun.png"
+mag_sprite = "genericMag"
+sound = "steamSound"
+stats = { action = "bolt", class = "", maxAmmo = 3, range = 140, damage = 210, recoil = 10, bulk = 10, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+vehicle_damage = { armor_0 = [80, 210], armor_1 = [80, 210], armor_2 = [80, 210] }
+
+[[weapons]]
+tag = "wh_ripper_gun"
+based_on = "shotgun"
+name = "Ripper gun"
+description = "Ripper gun. A shotgun made for Ogryns, and heavy enough to hit people with."
+kind = "scatter"
+top_sprite = "assets/weapons/top_wh_ripper_gun.png"
+side_sprite = "assets/weapons/side_wh_ripper_gun.png"
+sound = "shotGunSound"
+stats = { action = "semi", class = "", maxAmmo = 18, range = 185, damage = 49, recoil = 14, bulk = 12, rof = 1, rofTime = 0.1, jam = 4, rgCapable = 0 }
+melee_damage = [20, 70]
+
+[[weapons]]
+tag = "wh_shotgun"
+based_on = "shotgun"
+name = "Shotgun"
+description = "Shotgun. Deadly up close and weak at a distance."
+kind = "scatter"
+top_sprite = "assets/weapons/top_wh_shotgun.png"
+side_sprite = "assets/weapons/side_wh_shotgun.png"
+sound = "slamFireSound"
+stats = { action = "bolt", class = "", maxAmmo = 8, range = 160, damage = 70, recoil = 20, bulk = 5, rof = 1, rofTime = 0.1, jam = 3, rgCapable = 0 }
+
+[[weapons]]
+tag = "wh_grenadier_gauntlet"
+based_on = "m1"
+name = "Grenadier gauntlet"
+description = "Grenadier gauntlet. Throws small grenades in a row."
+kind = "launcher"
+top_sprite = "assets/weapons/top_wh_grenadier_gauntlet.png"
+side_sprite = "assets/weapons/side_wh_grenadier_gauntlet.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "mortarFireSound"
+stats = { action = "auto", class = "", maxAmmo = 6, range = 220, damage = 60, recoil = 0, bulk = 14, rof = 3, rofTime = 0.4, jam = 2, rgCapable = 0 }
+fires = "grenadier_gauntlet"
+
+[[weapons]]
+tag = "wh_mortar"
+based_on = "k98"
+name = "Mortar"
+description = "Mortar. The shell takes a few seconds to come down."
+kind = "launcher"
+top_sprite = "assets/weapons/top_wh_mortar.png"
+side_sprite = "assets/weapons/side_wh_mortar.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "mortarFireSound"
+stats = { action = "bolt", class = "", maxAmmo = 1, range = 900, damage = 80, recoil = 0, bulk = 20, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+fires = "mortar"
+
+[[weapons]]
+tag = "wh_missile_launcher"
+based_on = "k98"
+name = "Missile launcher"
+description = "Missile launcher. Frag missiles for soldiers, krak missiles for armour."
+kind = "launcher"
+top_sprite = "assets/weapons/top_wh_missile_launcher.png"
+side_sprite = "assets/weapons/side_wh_missile_launcher.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "shrekShot"
+stats = { action = "bolt", class = "", maxAmmo = 1, range = 520, damage = 60, recoil = 0, bulk = 20, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+fires = "missile_launcher"
+
+[[weapons]]
+tag = "wh_autocannon"
+based_on = "bren"
+name = "Autocannon"
+description = "Autocannon. Good against light vehicles and large creatures."
+kind = "heavy"
+top_sprite = "assets/weapons/top_wh_autocannon.png"
+side_sprite = "assets/weapons/side_wh_autocannon.png"
+sound = "flakPanzerFireSound"
+stats = { action = "auto", class = "lmg", maxAmmo = 20, range = 460, damage = 75, recoil = 4, bulk = 26, rof = 4, rofTime = 0.4, jam = 3, rgCapable = 0 }
+vehicle_damage = { armor_0 = [25, 75], armor_1 = [25, 75], armor_2 = [5, 30] }
+
+[[weapons]]
+tag = "wh_chainsword"
+based_on = "m1"
+name = "Chainsword"
+description = "Chainsword. A sword with a motor and teeth."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_chainsword.png"
+side_sprite = "assets/weapons/side_wh_chainsword.png"
+stats = { bulk = 6, jam = 0 }
+melee_damage = 30
+melee_skill = 10
+
+[[weapons]]
+tag = "wh_power_sword"
+based_on = "m1"
+name = "Power sword"
+description = "Power sword. Cuts through armour."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_power_sword.png"
+side_sprite = "assets/weapons/side_wh_power_sword.png"
+stats = { bulk = 6, jam = 0 }
+melee_damage = 35
+melee_skill = 10
+melee_defense = 5
+
+[[weapons]]
+tag = "wh_power_axe"
+based_on = "m1"
+name = "Power axe"
+description = "Power axe. Slower than a power sword, and heavier."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_power_axe.png"
+side_sprite = "assets/weapons/side_wh_power_axe.png"
+stats = { bulk = 12, jam = 0 }
+melee_damage = 45
+
+[[weapons]]
+tag = "wh_eviscerator"
+based_on = "m1"
+name = "Eviscerator"
+description = "Eviscerator. A chainsword that takes two hands."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_eviscerator.png"
+side_sprite = "assets/weapons/side_wh_eviscerator.png"
+stats = { bulk = 20, jam = 0 }
+melee_damage = 40
+
+[[weapons]]
+tag = "wh_force_staff"
+based_on = "m1"
+name = "Force staff"
+description = "Force staff. Keeps people at a distance."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_force_staff.png"
+side_sprite = "assets/weapons/side_wh_force_staff.png"
+stats = { bulk = 8, jam = 0 }
+melee_damage = 25
+melee_defense = 10
+
+[[weapons]]
+tag = "wh_bayonet"
+based_on = "m1"
+name = "Bayonet"
+description = "Bayonet. Fixed to the end of a rifle."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_bayonet.png"
+side_sprite = "assets/weapons/side_wh_bayonet.png"
+stats = { bulk = 4, jam = 0 }
+melee_damage = 15
+melee_defense = 5
+
+[[weapons]]
+tag = "wh_knife"
+based_on = "m1"
+name = "Combat knife"
+description = "Combat knife. Light and fast."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_knife.png"
+side_sprite = "assets/weapons/side_wh_knife.png"
+stats = { bulk = 2, jam = 0 }
+melee_damage = 15
+melee_skill = 10
+
+[[weapons]]
+tag = "wh_hunting_lance"
+based_on = "m1"
+name = "Hunting lance"
+description = "Hunting lance. The tip explodes on the first hit."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_force_staff.png"
+side_sprite = "assets/weapons/side_wh_force_staff.png"
+stats = { bulk = 20, jam = 0 }
+melee_damage = 150
+melee_skill = 10
+
+[[weapons]]
+tag = "wh_slab_shield"
+based_on = "m1"
+name = "Slabshield"
+description = "Slabshield. A steel door with a handle."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_slab_shield.png"
+side_sprite = "assets/weapons/side_wh_slab_shield.png"
+stats = { bulk = 10, jam = 0 }
+melee_damage = 10
+melee_defense = 25
+
+# -------------------- Orks
+
+[[weapons]]
+tag = "wh_slugga"
+based_on = "m1"
+name = "Slugga"
+description = "Slugga. A large, loud pistol. Short range."
+kind = "dakka"
+top_sprite = "assets/weapons/top_wh_slugga.png"
+side_sprite = "assets/weapons/side_wh_slugga.png"
+sound = "fifty"
+stats = { action = "auto", class = "", maxAmmo = 8, range = 170, damage = 45, recoil = 2, bulk = 3, rof = 4, rofTime = 0.15, jam = 15, rgCapable = 0 }
+reload_time = 4
+
+[[weapons]]
+tag = "wh_shoota"
+based_on = "mp40"
+name = "Shoota"
+description = "Shoota. Fires a lot of bullets and misses with most of them."
+kind = "dakka"
+top_sprite = "assets/weapons/top_wh_shoota.png"
+side_sprite = "assets/weapons/side_wh_shoota.png"
+sound = "stenSound"
+stats = { action = "auto", class = "", maxAmmo = 24, range = 280, damage = 32, recoil = 0, bulk = 5, rof = 12, rofTime = 0.09, jam = 12, rgCapable = 0 }
+
+[[weapons]]
+tag = "wh_big_shoota"
+based_on = "mg34"
+name = "Big shoota"
+description = "Big shoota. A heavier shoota with longer range."
+kind = "dakka"
+top_sprite = "assets/weapons/top_wh_big_shoota.png"
+side_sprite = "assets/weapons/side_wh_big_shoota.png"
+sound = "vickerSound"
+stats = { action = "auto", class = "lmg", maxAmmo = 48, range = 360, damage = 36, recoil = 1.5, bulk = 16, rof = 20, rofTime = 0.08, jam = 12, rgCapable = 0 }
+casing = "big_shell"
+
+[[weapons]]
+tag = "wh_deffgun"
+based_on = "mg42"
+name = "Deffgun"
+description = "Deffgun. Fires a different number of shots every time."
+kind = "dakka"
+top_sprite = "assets/weapons/top_wh_deffgun.png"
+side_sprite = "assets/weapons/side_wh_deffgun.png"
+sound = "m1919Sound"
+stats = { action = "auto", class = "lmg", maxAmmo = 40, range = 430, damage = 62, recoil = 1, bulk = 22, rof = 24, rofTime = 0.1, jam = 8, rgCapable = 0 }
+casing = "big_shell"
+
+[[weapons]]
+tag = "wh_rokkit_launcha"
+based_on = "k98"
+name = "Rokkit launcha"
+description = "Rokkit launcha. Destroys tanks when it hits, but often misses."
+kind = "launcher"
+top_sprite = "assets/weapons/top_wh_rokkit_launcha.png"
+side_sprite = "assets/weapons/side_wh_rokkit_launcha.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "shrekShot"
+stats = { action = "bolt", class = "", maxAmmo = 1, range = 360, damage = 160, recoil = 0, bulk = 14, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+fires = "rokkit_launcha"
+
+[[weapons]]
+tag = "wh_snazzgun"
+based_on = "stg44"
+name = "Snazzgun"
+description = "Snazzgun. Fast, and gets through armour."
+kind = "dakka"
+top_sprite = "assets/weapons/top_wh_snazzgun.png"
+side_sprite = "assets/weapons/side_wh_snazzgun.png"
+sound = "mg42Sound"
+stats = { action = "auto", class = "", maxAmmo = 24, range = 330, damage = 54, recoil = 1.5, bulk = 10, rof = 9, rofTime = 0.11, jam = 6, rgCapable = 0 }
+
+[[weapons]]
+tag = "wh_grot_blasta"
+based_on = "m1"
+name = "Grot blasta"
+description = "Grot blasta. A small, weak gun."
+kind = "dakka"
+top_sprite = "assets/weapons/top_wh_grot_blasta.png"
+side_sprite = "assets/weapons/side_wh_grot_blasta.png"
+sound = "gunPop4"
+stats = { action = "semi", class = "", maxAmmo = 10, range = 190, damage = 25, recoil = 6, bulk = 3, rof = 1, rofTime = 99, jam = 12, rgCapable = 0 }
+casing = "small_shell"
+reload_time = 4
+
+[[weapons]]
+tag = "wh_kustom_mega_slugga"
+based_on = "m1"
+name = "Kustom mega-slugga"
+description = "Kustom mega-slugga. Fires a blast of green energy."
+kind = "energy"
+top_sprite = "assets/weapons/top_wh_kustom_mega_slugga.png"
+side_sprite = "assets/weapons/side_wh_kustom_mega_slugga.png"
+mag_sprite = "genericMag"
+sound = "rocketFire4"
+stats = { action = "semi", class = "", maxAmmo = 5, range = 190, damage = 95, recoil = 10, bulk = 8, rof = 1, rofTime = 99, jam = 15, rgCapable = 0 }
+fires = "kustom_mega_slugga"
+
+[[weapons]]
+tag = "wh_kustom_blasta"
+based_on = "m1"
+name = "Kustom mega-blasta"
+description = "Kustom mega-blasta. A bigger mega-slugga."
+kind = "energy"
+top_sprite = "assets/weapons/top_wh_kustom_blasta.png"
+side_sprite = "assets/weapons/side_wh_kustom_blasta.png"
+mag_sprite = "genericMag"
+sound = "rocketFire5"
+stats = { action = "semi", class = "", maxAmmo = 6, range = 240, damage = 110, recoil = 10, bulk = 14, rof = 1, rofTime = 99, jam = 15, rgCapable = 0 }
+fires = "kustom_blasta"
+
+[[weapons]]
+tag = "wh_burna"
+based_on = "m1"
+name = "Burna"
+description = "Burna. A short flame, and a cutting torch up close."
+kind = "flame"
+top_sprite = "assets/weapons/top_wh_burna.png"
+side_sprite = "assets/weapons/side_wh_burna.png"
+mag_sprite = "genericMag"
+sound = "flamerSound1"
+stats = { action = "auto", class = "", maxAmmo = 6, range = 100, damage = 10, recoil = 0, bulk = 6, rof = 6, rofTime = 0.28, jam = 4, rgCapable = 0 }
+melee_damage = [30, 90]
+
+[[weapons]]
+tag = "wh_scoped_big_shoota"
+based_on = "bren"
+name = "Scoped big shoota"
+description = "Scoped big shoota. Fires an accurate burst at one target."
+kind = "dakka"
+top_sprite = "assets/weapons/top_wh_scoped_big_shoota.png"
+side_sprite = "assets/weapons/side_wh_scoped_big_shoota.png"
+sound = "fg42Sound"
+stats = { action = "auto", class = "", maxAmmo = 12, range = 480, damage = 70, recoil = 1, bulk = 16, rof = 5, rofTime = 0.14, jam = 8, rgCapable = 0 }
+casing = "big_shell"
+
+[[weapons]]
+tag = "wh_choppa"
+based_on = "m1"
+name = "Choppa"
+description = "Choppa. A rough axe or cleaver."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_choppa.png"
+side_sprite = "assets/weapons/side_wh_choppa.png"
+stats = { bulk = 6, jam = 0 }
+melee_damage = 25
+
+[[weapons]]
+tag = "wh_big_choppa"
+based_on = "m1"
+name = "Big choppa"
+description = "Big choppa. A two-handed choppa. Slower, and hits harder."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_big_choppa.png"
+side_sprite = "assets/weapons/side_wh_big_choppa.png"
+stats = { bulk = 14, jam = 0 }
+melee_damage = 50
+
+[[weapons]]
+tag = "wh_beastchoppa"
+based_on = "m1"
+name = "Beastchoppa"
+description = "Beastchoppa. A heavy choppa for killing large beasts."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_beastchoppa.png"
+side_sprite = "assets/weapons/side_wh_beastchoppa.png"
+stats = { bulk = 14, jam = 0 }
+melee_damage = 90
+
+[[weapons]]
+tag = "wh_power_klaw"
+based_on = "m1"
+name = "Power klaw"
+description = "Power klaw. Slow, and gets through any armour."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_power_klaw.png"
+side_sprite = "assets/weapons/side_wh_power_klaw.png"
+stats = { bulk = 28, jam = 0 }
+melee_damage = 130
+
+[[weapons]]
+tag = "wh_grabba_stikk"
+based_on = "m1"
+name = "Grabba stikk"
+description = "Grabba stikk. A pole with a claw that keeps people at a distance."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_grabba_stikk.png"
+side_sprite = "assets/weapons/side_wh_grabba_stikk.png"
+stats = { bulk = 8, jam = 0 }
+melee_damage = 10
+melee_defense = 15
+
+[[weapons]]
+tag = "wh_big_knife"
+based_on = "m1"
+name = "Big knife"
+description = "Big knife. Faster than a choppa."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_big_knife.png"
+side_sprite = "assets/weapons/side_wh_big_knife.png"
+stats = { bulk = 3, jam = 0 }
+melee_damage = 25
+melee_skill = 10
+
+[[weapons]]
+tag = "wh_urty_syringe"
+based_on = "m1"
+name = "'Urty syringe"
+description = "'Urty syringe. A large needle, and a painful one."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_urty_syringe.png"
+side_sprite = "assets/weapons/side_wh_urty_syringe.png"
+stats = { bulk = 8, jam = 0 }
+melee_damage = 10
+
+[[weapons]]
+tag = "wh_staff"
+based_on = "m1"
+name = "Weirdboy staff"
+description = "Weirdboy staff. A copper staff."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_staff.png"
+side_sprite = "assets/weapons/side_wh_staff.png"
+stats = { bulk = 8, jam = 0 }
+melee_damage = 10
+
+[[weapons]]
+tag = "wh_breacha_ram"
+based_on = "m1"
+name = "Breacha ram"
+description = "Breacha ram. Made for breaking through walls."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_breacha_ram.png"
+side_sprite = "assets/weapons/side_wh_breacha_ram.png"
+stats = { bulk = 16, jam = 0 }
+melee_damage = 60
+
+[[weapons]]
+tag = "wh_stikka"
+based_on = "k98"
+name = "Stikka"
+description = "Stikka. A spear, thrown from the saddle at big beasts."
+kind = "launcher"
+top_sprite = "assets/weapons/top_wh_grabba_stikk.png"
+side_sprite = "assets/weapons/side_wh_grabba_stikk.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "lobingSound"
+stats = { action = "bolt", class = "", maxAmmo = 3, range = 160, damage = 120, recoil = 0, bulk = 8, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+fires = "stikka"
+reload_time = 5
+
+[[weapons]]
+tag = "wh_teeth"
+based_on = "m1"
+name = "Teeth"
+description = "Teeth. A weak bite."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_teeth.png"
+side_sprite = "assets/weapons/side_wh_teeth.png"
+stats = { bulk = 0, jam = 0 }
+melee_damage = -10
+melee_skill = 5
+
+[[weapons]]
+tag = "wh_pointy_bits"
+based_on = "m1"
+name = "Pointy bits"
+description = "Pointy bits. Almost harmless."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_pointy_bits.png"
+side_sprite = "assets/weapons/side_wh_pointy_bits.png"
+stats = { bulk = 0, jam = 0 }
+melee_damage = -40
+
+# -------------------- Tyranids
+
+[[weapons]]
+tag = "wh_fleshborer"
+based_on = "m1Carbine"
+name = "Fleshborer"
+description = "Fleshborer. Fires beetles that bite."
+kind = "living"
+top_sprite = "assets/weapons/top_wh_fleshborer.png"
+side_sprite = "assets/weapons/side_wh_fleshborer.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "kitchenSinkHit"
+stats = { action = "auto", class = "", maxAmmo = 10, range = 235, damage = 50, recoil = 2, bulk = 4, rof = 3, rofTime = 0.2, jam = 0, rgCapable = 0 }
+
+[[weapons]]
+tag = "wh_devourer"
+based_on = "m3"
+name = "Devourer"
+description = "Devourer. Fires a stream of worms that bite."
+kind = "living"
+top_sprite = "assets/weapons/top_wh_devourer.png"
+side_sprite = "assets/weapons/side_wh_devourer.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "gunPop7"
+stats = { action = "auto", class = "", maxAmmo = 40, range = 200, damage = 22, recoil = 1, bulk = 4, rof = 16, rofTime = 0.07, jam = 0, rgCapable = 0 }
+
+[[weapons]]
+tag = "wh_deathspitter"
+based_on = "m1"
+name = "Deathspitter"
+description = "Deathspitter. Its acid keeps burning."
+kind = "living"
+top_sprite = "assets/weapons/top_wh_deathspitter.png"
+side_sprite = "assets/weapons/side_wh_deathspitter.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "smokePop2"
+stats = { action = "auto", class = "", maxAmmo = 21, range = 310, damage = 45, recoil = 0, bulk = 10, rof = 3, rofTime = 0.4, jam = 0, rgCapable = 0 }
+fires = "deathspitter"
+
+[[weapons]]
+tag = "wh_venom_cannon"
+based_on = "k98"
+name = "Venom cannon"
+description = "Venom cannon. Fires a shard of green crystal."
+kind = "living"
+top_sprite = "assets/weapons/top_wh_venom_cannon.png"
+side_sprite = "assets/weapons/side_wh_venom_cannon.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "kitchenSinkBounce"
+stats = { action = "bolt", class = "", maxAmmo = 5, range = 420, damage = 135, recoil = 0, bulk = 20, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+fires = "venom_cannon"
+
+[[weapons]]
+tag = "wh_heavy_venom_cannon"
+based_on = "k98"
+name = "Heavy venom cannon"
+description = "Heavy venom cannon. Fires a shard of green crystal."
+kind = "living"
+top_sprite = "assets/weapons/top_wh_heavy_venom_cannon.png"
+side_sprite = "assets/weapons/side_wh_heavy_venom_cannon.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "kitchenSinkBounce"
+stats = { action = "bolt", class = "", maxAmmo = 5, range = 420, damage = 160, recoil = 0, bulk = 24, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+fires = "heavy_venom_cannon"
+
+[[weapons]]
+tag = "wh_barblauncher"
+based_on = "k98"
+name = "Barblauncher"
+description = "Barblauncher. Its hooks slow down whoever they hit."
+kind = "living"
+top_sprite = "assets/weapons/top_wh_barblauncher.png"
+side_sprite = "assets/weapons/side_wh_barblauncher.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "smokePop1"
+stats = { action = "bolt", class = "", maxAmmo = 4, range = 330, damage = 55, recoil = 0, bulk = 12, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+fires = "barblauncher"
+
+[[weapons]]
+tag = "wh_warp_blast"
+based_on = "k98"
+name = "Warp blast"
+description = "Warp blast. Psychic energy that gets through any armour."
+kind = "living"
+top_sprite = "assets/weapons/top_wh_warp_blast.png"
+side_sprite = "assets/weapons/side_wh_warp_blast.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "precisionFire"
+stats = { action = "bolt", class = "", maxAmmo = 4, range = 400, damage = 120, recoil = 0, bulk = 20, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+vehicle_damage = { armor_0 = [40, 120], armor_1 = [40, 120], armor_2 = [40, 120] }
+
+[[weapons]]
+tag = "wh_impaler_cannon"
+based_on = "k98"
+name = "Impaler cannon"
+description = "Impaler cannon. Its spines turn in flight."
+kind = "living"
+top_sprite = "assets/weapons/top_wh_impaler_cannon.png"
+side_sprite = "assets/weapons/side_wh_impaler_cannon.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "lobingSound"
+stats = { action = "bolt", class = "", maxAmmo = 4, range = 430, damage = 95, recoil = 0, bulk = 20, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+fires = "impaler_cannon"
+
+[[weapons]]
+tag = "wh_flamespurt"
+based_on = "m1"
+name = "Flamespurt"
+description = "Flamespurt. Sprays burning slime."
+kind = "flame"
+top_sprite = "assets/weapons/top_wh_flamespurt.png"
+side_sprite = "assets/weapons/side_wh_flamespurt.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "flamerSound3"
+stats = { action = "auto", class = "", maxAmmo = 5, range = 130, damage = 10, recoil = 0, bulk = 8, rof = 5, rofTime = 0.3, jam = 0, rgCapable = 0 }
+
+[[weapons]]
+tag = "wh_psychic_scream"
+based_on = "k98"
+name = "Psychic scream"
+description = "Psychic scream. Hits everybody close by at once."
+kind = "living"
+top_sprite = "assets/weapons/top_wh_psychic_scream.png"
+side_sprite = "assets/weapons/side_wh_psychic_scream.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "silence"
+stats = { action = "bolt", class = "", maxAmmo = 4, range = 250, damage = 40, recoil = 0, bulk = 20, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+
+[[weapons]]
+tag = "wh_bio_plasma"
+based_on = "k98"
+name = "Bio-plasma"
+description = "Bio-plasma. A burning green blob."
+kind = "living"
+top_sprite = "assets/weapons/top_wh_bio_plasma.png"
+side_sprite = "assets/weapons/side_wh_bio_plasma.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "blendkorperThrow"
+stats = { action = "bolt", class = "", maxAmmo = 1, range = 240, damage = 120, recoil = 0, bulk = 14, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+fires = "bio_plasma"
+
+[[weapons]]
+tag = "wh_bio_plasmic_cannon"
+based_on = "k98"
+name = "Bio-plasmic cannon"
+description = "Bio-plasmic cannon. Lobs balls of plasma over a long distance."
+kind = "living"
+top_sprite = "assets/weapons/top_wh_bio_plasmic_cannon.png"
+side_sprite = "assets/weapons/side_wh_bio_plasmic_cannon.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "rocketFire6"
+stats = { action = "bolt", class = "", maxAmmo = 3, range = 520, damage = 170, recoil = 0, bulk = 30, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+fires = "bio_plasmic_cannon"
+
+[[weapons]]
+tag = "wh_rupture_cannon"
+based_on = "k98"
+name = "Rupture cannon"
+description = "Rupture cannon. The first shot sticks, the second sets it off."
+kind = "living"
+top_sprite = "assets/weapons/top_wh_rupture_cannon.png"
+side_sprite = "assets/weapons/side_wh_rupture_cannon.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "shrekShot"
+stats = { action = "bolt", class = "", maxAmmo = 2, range = 600, damage = 230, recoil = 0, bulk = 30, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+fires = "rupture_cannon"
+
+[[weapons]]
+tag = "wh_spore_mine"
+based_on = "k98"
+name = "Spore mines"
+description = "Spore mines. Lobbed, and burst where they land."
+kind = "living"
+top_sprite = "assets/weapons/top_wh_spore_mine.png"
+side_sprite = "assets/weapons/side_wh_spore_mine.png"
+mag_sprite = "assets/weapons/top_wh_living.png"
+sound = "smokePop3"
+stats = { action = "bolt", class = "", maxAmmo = 1, range = 500, damage = 90, recoil = 0, bulk = 20, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+fires = "spore_mine"
+
+[[weapons]]
+tag = "wh_explosion"
+based_on = "m1"
+name = "Mucolid spore"
+description = "Mucolid spore. Has no weapon but itself."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_living.png"
+side_sprite = "assets/weapons/top_wh_living.png"
+stats = { bulk = 0, jam = 0 }
+melee_damage = -100
+
+[[weapons]]
+tag = "wh_scything_talons"
+based_on = "m1"
+name = "Scything talons"
+description = "Scything talons. Light and very fast."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_scything_talons.png"
+side_sprite = "assets/weapons/side_wh_scything_talons.png"
+stats = { bulk = 0, jam = 0 }
+melee_damage = 20
+melee_skill = 10
+
+[[weapons]]
+tag = "wh_talons"
+based_on = "m1"
+name = "Talons"
+description = "Talons. Long and sharp."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_talons.png"
+side_sprite = "assets/weapons/side_wh_talons.png"
+stats = { bulk = 4, jam = 0 }
+melee_damage = 40
+melee_skill = 10
+
+[[weapons]]
+tag = "wh_claws"
+based_on = "m1"
+name = "Claws"
+description = "Claws. Small and weak."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_claws.png"
+side_sprite = "assets/weapons/side_wh_claws.png"
+stats = { bulk = 0, jam = 0 }
+melee_damage = -20
+
+[[weapons]]
+tag = "wh_rending_claws"
+based_on = "m1"
+name = "Rending claws"
+description = "Rending claws. Fast, and get through any armour."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_rending_claws.png"
+side_sprite = "assets/weapons/side_wh_rending_claws.png"
+stats = { bulk = 0, jam = 0 }
+melee_damage = 40
+melee_skill = 20
+
+[[weapons]]
+tag = "wh_boneswords"
+based_on = "m1"
+name = "Boneswords"
+description = "Boneswords. Slow, and get through any armour."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_boneswords.png"
+side_sprite = "assets/weapons/side_wh_boneswords.png"
+stats = { bulk = 18, jam = 0 }
+melee_damage = 90
+melee_skill = 5
+melee_defense = 10
+
+[[weapons]]
+tag = "wh_lash_whip"
+based_on = "m1"
+name = "Lash whip"
+description = "Lash whip. Keeps attackers at a distance."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_lash_whip.png"
+side_sprite = "assets/weapons/side_wh_lash_whip.png"
+stats = { bulk = 6, jam = 0 }
+melee_damage = 20
+melee_skill = 10
+melee_defense = 20
+
+[[weapons]]
+tag = "wh_toxic_lashes"
+based_on = "m1"
+name = "Toxic lashes"
+description = "Toxic lashes. Long, stinging tentacles."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_toxic_lashes.png"
+side_sprite = "assets/weapons/side_wh_toxic_lashes.png"
+stats = { bulk = 4, jam = 0 }
+melee_damage = 5
+melee_defense = 10
+
+[[weapons]]
+tag = "wh_crushing_claws"
+based_on = "m1"
+name = "Crushing claws"
+description = "Crushing claws. Very slow, and kill almost anything they hit."
+kind = "blade"
+top_sprite = "assets/weapons/top_wh_crushing_claws.png"
+side_sprite = "assets/weapons/side_wh_crushing_claws.png"
+stats = { bulk = 26, jam = 0 }
+melee_damage = 140

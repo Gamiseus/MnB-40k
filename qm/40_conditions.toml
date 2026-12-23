@@ -1,0 +1,1816 @@
+#:schema https://gamiseus.github.io/schemas/qm.schema.json
+# The battle conditions. Generated: don't edit it by hand.
+# Each has weight = 0, so the base game never draws one.
+
+[manifest]
+version = "0.1.0"
+
+[conditions.ashfall]
+title = "Ashfall"
+text = "Ash blows across the field in gusts, about one a minute. Everyone sees half as far while a gust lasts."
+weight = 0
+
+[conditions.night]
+title = "Night"
+text = "It's dark and nobody sees far. A soldier who fires gives himself away with his muzzle flash."
+weight = 0
+bc_mods = { night = 1 }
+
+[conditions.black_rain]
+title = "Black Rain"
+text = "Heavy rain puts fires out within seconds and cuts the range of las weapons by a quarter."
+weight = 0
+bc_mods = { rain = 1 }
+
+[conditions.ground_fog]
+title = "Ground Fog"
+text = "Nobody can see further than 300 pixels, but anyone who fires can be spotted from 900."
+weight = 0
+buffs = { both = { detect_bonus = -70 } }
+
+[conditions.whiteout]
+title = "Whiteout"
+text = "Snow cuts sight to 250 pixels. Everyone leaves footprints that last a minute, so both sides can be tracked."
+weight = 0
+buffs = { both = { detect_bonus = -75 } }
+
+[conditions.dust_wall]
+title = "Dust Wall"
+text = "Every three minutes a wall of dust rolls across the map. For 20 seconds nobody can see into it, which makes it a good moment to cross open ground."
+weight = 0
+
+[conditions.lightning_storm]
+title = "Lightning Storm"
+text = "Lightning strikes every 40 seconds and always hits the tallest thing on the map, such as a walker, a monster or a vox mast. Anyone standing next to it gets hurt too."
+weight = 0
+
+[conditions.low_sun]
+title = "Low Sun"
+text = "The sun is low on one side of the map, and anyone shooting towards it is a third less accurate. After six minutes it sets and the rest of the battle is fought in the dark."
+weight = 0
+
+[conditions.acid_drizzle]
+title = "Acid Drizzle"
+text = "Acid rain takes one health every two seconds from anyone out in the open. Roofs and wrecks keep it off."
+weight = 0
+bc_mods = { rain = 1 }
+
+[conditions.crosswind]
+title = "Crosswind"
+text = "A strong wind blows across the map. Smoke, gas and fire drift with it, and shells land slightly to that side. An arrow on screen shows the direction."
+weight = 0
+
+[conditions.heat_shimmer]
+title = "Heat Shimmer"
+text = "The hot air makes long shots difficult. Anything further away than 400 pixels is a third harder to hit, and nobody can run for more than ten seconds at a time."
+weight = 0
+
+[conditions.hard_frost]
+title = "Hard Frost"
+text = "Weapons jam twice as often, and anyone who has stood still for 20 seconds is stiff and slow when he starts to move. Rivers and pools are frozen and can be walked on."
+weight = 0
+bc_mods = { allies_jam = 100, axis_jam = 100 }
+
+[conditions.witch_light]
+title = "Witch-Light"
+text = "Psychic powers recharge twice as fast, but every use makes it more likely that the next one backfires."
+weight = 0
+
+[conditions.warp_storm]
+title = "Warp Storm"
+text = "Psychic powers are twice as strong, and twice as likely to hurt the psyker using them."
+weight = 0
+
+[conditions.orbital_debris]
+title = "Orbital Debris"
+text = "Wreckage falls from orbit about once a minute. Its shadow shows where it will land."
+weight = 0
+
+[conditions.eclipse]
+title = "Eclipse"
+text = "Halfway through the battle it goes dark for four minutes. The clock at the top of the screen shows when it starts and ends."
+weight = 0
+
+[conditions.red_dawn]
+title = "Red Dawn"
+text = "The battle starts at night, and it gets light over the first five minutes."
+weight = 0
+
+[conditions.spore_fall]
+title = "Spore Fall"
+text = "Clouds of spores drift across the map on the wind. Anyone inside one chokes and loses health, except Tyranids."
+weight = 0
+
+[conditions.heavy_smog]
+title = "Heavy Smog"
+text = "Poisonous smog fills the low parts of the map. Roofs and high ground are clear."
+weight = 0
+
+[conditions.thin_air]
+title = "Thin Air"
+text = "The air is too thin to run for long. Soldiers and creatures are out of breath after five seconds. Vehicles aren't affected."
+weight = 0
+
+[conditions.clear_skies]
+title = "Clear Skies"
+text = "Everyone sees half again as far as usual, and artillery lands exactly where it's aimed."
+weight = 0
+buffs = { both = { detect_bonus = 50 } }
+
+[conditions.flares]
+title = "Flares"
+text = "It's night, but flares light up the middle of the map for ten seconds out of every thirty."
+weight = 0
+bc_mods = { night = 1 }
+
+[conditions.falling_embers]
+title = "Falling Embers"
+text = "Burning ash floats down and sets fire to trees, crops and anything else that's dry."
+weight = 0
+
+[conditions.pumps_off]
+title = "Pumps Off"
+text = "The air pumps have stopped, and without their noise it's very quiet. A single shot alerts every enemy on the map."
+weight = 0
+
+[conditions.deep_mud]
+title = "Deep Mud"
+text = "Mud slows down everyone except walkers."
+weight = 0
+buffs = { both = { move_bonus = -20 } }
+
+[conditions.promethium_leak]
+title = "Promethium Leak"
+text = "There are pools of fuel on the ground, and any shot or spark can light them."
+weight = 0
+place = [{ object = "decal", image = "oilLeak1", size = 40, count = 2, spread = 90, at = "anywhere" }, { object = "decal", image = "oilLeak1", size = 40, count = 2, spread = 90, at = "anywhere" }, { object = "decal", image = "oilLeak1", size = 40, count = 2, spread = 90, at = "anywhere" }, { object = "decal", image = "oilLeak1", size = 40, count = 2, spread = 90, at = "anywhere" }, { object = "decal", image = "oilLeak1", size = 40, count = 2, spread = 90, at = "anywhere" }, { object = "decal", image = "oilLeak1", size = 40, count = 2, spread = 90, at = "anywhere" }, { object = "decal", image = "oilLeak1", size = 40, count = 2, spread = 90, at = "anywhere" }, { object = "decal", image = "oilLeak1", size = 40, count = 2, spread = 90, at = "anywhere" }]
+
+[conditions.vermin]
+title = "Vermin"
+text = "Giant rats live in the ruins and attack anyone who goes in alone. They don't bother groups of two or more."
+weight = 0
+
+[conditions.hallowed_ground]
+title = "Hallowed Ground"
+text = "An energy shield protects a shrine here from anything that comes from above, so neither side can call in artillery or aircraft."
+weight = 0
+blocks = { both = ["artillery", "airstrike", "spotter"] }
+
+[conditions.old_minefield]
+title = "Old Minefield"
+text = "There's an old minefield here. A few signs show where it starts, but not where the mines are. When someone steps on a mine, the three closest to it are revealed."
+weight = 0
+
+[conditions.shell_holed]
+title = "Shell-Holed"
+text = "The map is covered in craters. They're good cover for infantry, but vehicles can't drive through them."
+weight = 0
+place = [{ object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere", cover = { shape = "round", value = 45, radius = 65 } }]
+
+[conditions.moving_fire]
+title = "Moving Fire"
+text = "A line of fire slowly burns its way across a third of the map. You can see which way it's going."
+weight = 0
+
+[conditions.flooded]
+title = "Flooded"
+text = "Deep channels of water cut through the map. Wading is slow, there's no cover, and nobody can lie down in them. A few crossings are dry."
+weight = 0
+
+[conditions.one_clear_road]
+title = "One Clear Road"
+text = "Rubble blocks most of the map for vehicles, so they can only use one road."
+weight = 0
+
+[conditions.rotten_floors]
+title = "Rotten Floors"
+text = "The buildings are barely standing. If more than eight soldiers go into one, it collapses."
+weight = 0
+
+[conditions.unexploded]
+title = "Unexploded"
+text = "Dud shells lie around the map. Shooting one sets it off, and it can set off others close by."
+weight = 0
+bc_mods = { uxo = 16 }
+
+[conditions.wire_everywhere]
+title = "Wire Everywhere"
+text = "Barbed wire blocks every way forward. It takes wire cutters or a tank to get through, though some creatures can jump over it."
+weight = 0
+place = [{ object = "barbWire", count = 4, line = true, at = "anywhere" }, { object = "barbWire", count = 4, line = true, at = "anywhere" }, { object = "barbWire", count = 4, line = true, at = "anywhere" }, { object = "barbWire", count = 4, line = true, at = "anywhere" }, { object = "barbWire", count = 4, line = true, at = "anywhere" }, { object = "barbWire", count = 4, line = true, at = "anywhere" }, { object = "barbWire", count = 4, line = true, at = "anywhere" }, { object = "barbWire", count = 4, line = true, at = "anywhere" }, { object = "barbWire", count = 4, line = true, at = "anywhere" }, { object = "barbWire", count = 4, line = true, at = "anywhere" }, { object = "barbWire", count = 4, line = true, at = "anywhere" }, { object = "barbWire", count = 4, line = true, at = "anywhere" }, { object = "barbWire", count = 4, line = true, at = "anywhere" }, { object = "barbWire", count = 4, line = true, at = "anywhere" }, { object = "entanglement", count = 2, spread = 220, at = "anywhere" }, { object = "entanglement", count = 2, spread = 220, at = "anywhere" }, { object = "entanglement", count = 2, spread = 220, at = "anywhere" }, { object = "entanglement", count = 2, spread = 220, at = "anywhere" }, { object = "entanglement", count = 2, spread = 220, at = "anywhere" }]
+
+[conditions.overgrown]
+title = "Overgrown"
+text = "Thick plants hide anyone standing in them. They also burn easily."
+weight = 0
+place = [{ object = "prop", image = "plant", destroyed = "plant_destroyed", size = 24, count = 4, spread = 220, at = "anywhere", cover = false, aura = { buff = { stealth = 70 }, radius = 110, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 24, count = 4, spread = 220, at = "anywhere", cover = false, aura = { buff = { stealth = 70 }, radius = 110, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 24, count = 4, spread = 220, at = "anywhere", cover = false, aura = { buff = { stealth = 70 }, radius = 110, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 24, count = 4, spread = 220, at = "anywhere", cover = false, aura = { buff = { stealth = 70 }, radius = 110, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 24, count = 4, spread = 220, at = "anywhere", cover = false, aura = { buff = { stealth = 70 }, radius = 110, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 24, count = 4, spread = 220, at = "anywhere", cover = false, aura = { buff = { stealth = 70 }, radius = 110, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 24, count = 4, spread = 220, at = "anywhere", cover = false, aura = { buff = { stealth = 70 }, radius = 110, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 24, count = 4, spread = 220, at = "anywhere", cover = false, aura = { buff = { stealth = 70 }, radius = 110, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 24, count = 4, spread = 220, at = "anywhere", cover = false, aura = { buff = { stealth = 70 }, radius = 110, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 24, count = 4, spread = 220, at = "anywhere", cover = false, aura = { buff = { stealth = 70 }, radius = 110, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 24, count = 4, spread = 220, at = "anywhere", cover = false, aura = { buff = { stealth = 70 }, radius = 110, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 24, count = 4, spread = 220, at = "anywhere", cover = false, aura = { buff = { stealth = 70 }, radius = 110, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 24, count = 4, spread = 220, at = "anywhere", cover = false, aura = { buff = { stealth = 70 }, radius = 110, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 24, count = 4, spread = 220, at = "anywhere", cover = false, aura = { buff = { stealth = 70 }, radius = 110, targets = "all" } }]
+
+[conditions.loose_scree]
+title = "Loose Scree"
+text = "Explosions on the slopes cause rockfalls. The rocks follow channels you can see on the map."
+weight = 0
+
+[conditions.live_rails]
+title = "Live Rails"
+text = "Freight trains cross the map on a timetable and run over anything on the tracks."
+weight = 0
+
+[conditions.dead_ground]
+title = "Dead Ground"
+text = "The land is all ridges and dips. You can see from one ridge to the next, but not down into the dips."
+weight = 0
+
+[conditions.tunnels_below]
+title = "Tunnels Below"
+text = "Six hatches lead into tunnels under the map. Both sides can use them to get behind each other. An explosion closes a hatch for good."
+weight = 0
+place = [{ object = "prop", image = "trapDoor_closed", destroyed = "trapDoorDestroyed", size = 4, spread = 200, at = "start", cover = false }, { object = "prop", image = "trapDoor_closed", destroyed = "trapDoorDestroyed", size = 4, spread = 200, at = "start", cover = false }, { object = "prop", image = "trapDoor_closed", destroyed = "trapDoorDestroyed", size = 4, spread = 200, at = "anywhere", cover = false }, { object = "prop", image = "trapDoor_closed", destroyed = "trapDoorDestroyed", size = 4, spread = 200, at = "anywhere", cover = false }, { object = "prop", image = "trapDoor_closed", destroyed = "trapDoorDestroyed", size = 4, spread = 200, at = "enemy", cover = false }, { object = "prop", image = "trapDoor_closed", destroyed = "trapDoorDestroyed", size = 4, spread = 200, at = "enemy", cover = false }]
+
+[conditions.machine_graveyard]
+title = "Machine Graveyard"
+text = "The map is full of dead vehicles. If soldiers spend some time inside one, they can get its gun working again."
+weight = 0
+place = [{ object = "tanker", image = "vehicles/guard/leman_russ/husk.png", destroyed = "vehicles/guard/leman_russ/husk.png", size = 14, count = 2, spread = 320, at = "anywhere" }, { object = "tanker", image = "vehicles/guard/leman_russ/husk.png", destroyed = "vehicles/guard/leman_russ/husk.png", size = 14, count = 2, spread = 320, at = "anywhere" }, { object = "tanker", image = "vehicles/guard/leman_russ/husk.png", destroyed = "vehicles/guard/leman_russ/husk.png", size = 14, count = 2, spread = 320, at = "anywhere" }, { object = "tanker", image = "vehicles/guard/chimera/husk.png", destroyed = "vehicles/guard/chimera/husk.png", size = 14, count = 2, spread = 320, at = "anywhere" }, { object = "tanker", image = "vehicles/guard/chimera/husk.png", destroyed = "vehicles/guard/chimera/husk.png", size = 14, count = 2, spread = 320, at = "anywhere" }, { object = "tanker", image = "vehicles/guard/chimera/husk.png", destroyed = "vehicles/guard/chimera/husk.png", size = 14, count = 2, spread = 320, at = "anywhere" }, { object = "tanker", image = "vehicles/orks/looted_wagon/husk.png", destroyed = "vehicles/orks/looted_wagon/husk.png", size = 14, count = 2, spread = 320, at = "anywhere" }, { object = "tanker", image = "vehicles/orks/looted_wagon/husk.png", destroyed = "vehicles/orks/looted_wagon/husk.png", size = 14, count = 2, spread = 320, at = "anywhere" }, { object = "tanker", image = "vehicles/orks/trukk/husk.png", destroyed = "vehicles/orks/trukk/husk.png", size = 12, count = 2, spread = 320, at = "anywhere" }, { object = "tanker", image = "vehicles/orks/trukk/husk.png", destroyed = "vehicles/orks/trukk/husk.png", size = 12, count = 2, spread = 320, at = "anywhere" }, { object = "tanker", image = "vehicles/orks/trukk/husk.png", destroyed = "vehicles/orks/trukk/husk.png", size = 12, count = 2, spread = 320, at = "anywhere" }]
+
+[conditions.marked_ice]
+title = "Marked Ice"
+text = "Some of the ice is thin, and you can see the cracks in it. It breaks under vehicles and large creatures, or when something explodes on it."
+weight = 0
+
+[conditions.sick_ground]
+title = "Sick Ground"
+text = "Some patches of ground are radioactive and glow. Every five seconds spent in one lowers a soldier's maximum health for the rest of the battle."
+weight = 0
+
+[conditions.live_pylons]
+title = "Live Pylons"
+text = "Power lines run across the map. If a pylon comes down, the ground around it is electrified for ten seconds."
+weight = 0
+
+[conditions.supply_litter]
+title = "Supply Litter"
+text = "A supply convoy broke up here. Its crates are scattered across the map, and either side can open them."
+weight = 0
+
+[conditions.high_ground]
+title = "High Ground"
+text = "A ridge runs down the middle of the map. Whoever is on top of it sees and shoots further."
+weight = 0
+
+[conditions.yesterdays_dead]
+title = "Yesterday's Dead"
+text = "The map is already covered in bodies from an earlier battle. They can be searched for ammunition or burned, and Tyranids can eat them."
+weight = 0
+
+[conditions.people_in_the_way]
+title = "People in the Way"
+text = "Civilians are trying to get across the battlefield. The Guard lose Command for every one they kill. Tyranids can eat them for Biomass."
+weight = 0
+
+[conditions.old_lines]
+title = "Old Lines"
+text = "Trenches and bunkers from an earlier war run across the map. Either side can use them."
+weight = 0
+place = [{ object = "trench", count = 3, line = true, at = "anywhere" }, { object = "trench", count = 3, line = true, at = "anywhere" }, { object = "trench", count = 3, line = true, at = "anywhere" }, { object = "trench", count = 3, line = true, at = "anywhere" }, { object = "trench", count = 3, line = true, at = "anywhere" }, { object = "trench", count = 3, line = true, at = "anywhere" }, { object = "trench", count = 3, line = true, at = "anywhere" }, { object = "trench", count = 3, line = true, at = "anywhere" }, { object = "trench", count = 3, line = true, at = "anywhere" }, { object = "woodBunker", spread = 200, at = "anywhere" }, { object = "woodBunker", spread = 200, at = "anywhere" }, { object = "woodBunker", spread = 200, at = "anywhere" }, { object = "concreteBunker", spread = 200, at = "anywhere" }, { object = "concreteBunker", spread = 200, at = "anywhere" }]
+
+[conditions.delaying_action]
+title = "Delaying Action"
+text = "The enemy has twice as many troops, but only half the usual time to win."
+weight = 0
+
+[conditions.local_militia]
+title = "Local Militia"
+text = "A dozen armed locals fight on your side. They're scared, and they'll run if it goes badly."
+weight = 0
+
+[conditions.head_on]
+title = "Head-On"
+text = "Both sides start scattered across the map in twos and threes, mixed in with each other."
+weight = 0
+
+[conditions.surrounded]
+title = "Surrounded"
+text = "The enemy attacks from three sides."
+weight = 0
+
+[conditions.late_arrival]
+title = "Late Arrival"
+text = "You start with half your force. The other half arrives after three minutes."
+weight = 0
+
+[conditions.they_knew]
+title = "They Knew"
+text = "The enemy knew what you were bringing and picked its force to counter it."
+weight = 0
+
+[conditions.we_knew]
+title = "We Knew"
+text = "Before the battle you're shown the enemy's whole force and where its first attack will come from."
+weight = 0
+
+[conditions.no_briefing]
+title = "No Brief"
+text = "The briefing doesn't tell you what the other two conditions are."
+weight = 0
+bc_mods = { blind = 1 }
+
+[conditions.against_the_clock]
+title = "Against the Clock"
+text = "The battle ends after ten minutes, and whoever is ahead by then wins."
+weight = 0
+
+[conditions.not_a_shot]
+title = "Not a Shot"
+text = "The enemy doesn't know you're there until somebody fires, so you have time to get everyone into position."
+weight = 0
+
+[conditions.split_force]
+title = "Split Force"
+text = "Your force starts in two halves, a long way apart."
+weight = 0
+
+[conditions.broken_column]
+title = "Broken Column"
+text = "The enemy is marching down a road in a long column and isn't ready to fight."
+weight = 0
+
+[conditions.somebody_elses_guns]
+title = "Somebody Else's Guns"
+text = "Another battle is going on nearby. Every 90 seconds a few of its shells land in the middle of your map."
+weight = 0
+
+[conditions.leave_nobody]
+title = "Leave Nobody"
+text = "Eight wounded soldiers are lying between the two sides, some of them yours and some theirs. You can carry yours to safety and take the others prisoner."
+weight = 0
+
+[conditions.leader_missing]
+title = "Leader Missing"
+text = "Your leader starts wounded and alone in the middle of the map, and you have to get to him before the enemy does."
+weight = 0
+
+[conditions.they_have_one_of_ours]
+title = "They Have One of Ours"
+text = "The enemy has captured one of your soldiers and is holding him on the map. If his guards are alarmed they'll kill him, so you have to get close quietly."
+weight = 0
+
+[conditions.all_night_to_dig]
+title = "All Night to Dig"
+text = "The enemy has had all night to dig in, and its guns cover the obvious ways to attack. It has no reserves."
+weight = 0
+place = [{ object = "sandBags", count = 4, line = true, gap = 130, at = "enemy", cover = 70 }, { object = "sandBags", count = 4, line = true, gap = 130, at = "enemy", cover = 70 }, { object = "sandBags", count = 4, line = true, gap = 130, at = "enemy", cover = 70 }, { object = "sandBags", count = 4, line = true, gap = 130, at = "enemy", cover = 70 }, { object = "sandBags", count = 4, line = true, gap = 130, at = "enemy", cover = 70 }, { object = "trench", count = 2, line = true, at = "enemy" }, { object = "trench", count = 2, line = true, at = "enemy" }, { object = "trench", count = 2, line = true, at = "enemy" }, { object = "trench", count = 2, line = true, at = "enemy" }, { object = "barbWire", count = 3, line = true, at = "enemy" }, { object = "barbWire", count = 3, line = true, at = "enemy" }, { object = "barbWire", count = 3, line = true, at = "enemy" }, { object = "barbWire", count = 3, line = true, at = "enemy" }, { object = "barbWire", count = 3, line = true, at = "enemy" }, { object = "woodBunker", spread = 200, at = "enemy" }, { object = "woodBunker", spread = 200, at = "enemy" }]
+
+[conditions.overstretched]
+title = "Overstretched"
+text = "The enemy has half again as many troops as usual, but no support cards."
+weight = 0
+blocks = { axis = ["artillery", "airstrike", "spotter", "armour"] }
+
+[conditions.worn_out]
+title = "Worn Out"
+text = "Both sides are exhausted. Everyone starts with half morale, and nobody can run for the first two minutes."
+weight = 0
+
+[conditions.feint]
+title = "Feint"
+text = "The enemy's first attack is a distraction. The real one comes two minutes later from another direction."
+weight = 0
+
+[conditions.bait]
+title = "Bait"
+text = "Something valuable has been left out in the open. The enemy is watching it and waiting for you."
+weight = 0
+
+[conditions.two_at_once]
+title = "Two at Once"
+text = "There are two objectives, and you have to take them within a minute of each other."
+weight = 0
+
+[conditions.no_way_back]
+title = "No Way Back"
+text = "Neither side can retreat. Nobody's morale breaks, and you can't withdraw from the battle."
+weight = 0
+buffs = { both = { morale_resist = 1 } }
+
+[conditions.a_minutes_peace]
+title = "A Minute's Peace"
+text = "Halfway through there's a truce that lasts 90 seconds. You can break it and get the first shots in, but your enemies will remember that in later battles."
+weight = 0
+
+[conditions.known_face]
+title = "Known Face"
+text = "One of the enemy commanders from the campaign leads this battle in person. If he gets away, he'll be back."
+weight = 0
+
+[conditions.relief_for_one]
+title = "Relief for One"
+text = "Whichever side holds the middle of the map at eight minutes gets 150 points of reinforcements."
+weight = 0
+
+[conditions.deserters]
+title = "Deserters"
+text = "Twelve armed deserters are hiding on the map. They join whichever side reaches them first."
+weight = 0
+
+[conditions.skeleton_force]
+title = "Skeleton Force"
+text = "Both sides bring half as many points as usual. Kills give double experience, so it's a good battle for training recruits."
+weight = 0
+
+[conditions.everything_we_have]
+title = "Everything We Have"
+text = "Both sides bring half again as many points as usual, all on the map from the start."
+weight = 0
+
+[conditions.point_blank]
+title = "Point Blank"
+text = "The two sides start very close together."
+weight = 0
+
+[conditions.wrong_map]
+title = "Wrong Map"
+text = "The map you were shown in the briefing is the wrong one. You don't see the real one until the battle starts."
+weight = 0
+
+[conditions.listening_in]
+title = "Listening In"
+text = "You've broken into the enemy's radio. Its orders appear on your map ten seconds before they're carried out."
+weight = 0
+
+[conditions.bad_signal]
+title = "Bad Signal"
+text = "Your orders take three seconds to reach anyone."
+weight = 0
+
+[conditions.second_wave]
+title = "Second Wave"
+text = "Once half of the enemy's force is dead, a second one arrives."
+weight = 0
+
+[conditions.vox_blackout]
+title = "Vox Blackout"
+text = "No support cards for the first four minutes. After that they only work for short periods."
+weight = 0
+
+[conditions.empty_racks]
+title = "Empty Racks"
+text = "Everyone starts with half a magazine. There are crates on the map with more ammunition."
+weight = 0
+
+[conditions.fresh_stock]
+title = "Fresh Stock"
+text = "Both sides carry twice as many grenades."
+weight = 0
+
+[conditions.once_each]
+title = "Once Each"
+text = "Every support card can be used only once."
+weight = 0
+
+[conditions.open_sky]
+title = "Open Sky"
+text = "Aircraft cost half as much to call in."
+weight = 0
+
+[conditions.grounded]
+title = "Grounded"
+text = "Neither side can use aircraft."
+weight = 0
+blocks = { both = ["airstrike", "spotter"] }
+
+[conditions.guns_in_range]
+title = "Guns in Range"
+text = "Artillery costs half as much and lands five seconds sooner."
+weight = 0
+
+[conditions.short_rounds]
+title = "Short Rounds"
+text = "One in five of your barrages falls short and lands on your own side."
+weight = 0
+
+[conditions.no_beds_left]
+title = "No Beds Left"
+text = "Soldiers who go down can't be treated on the field. They have to be carried off the map to survive."
+weight = 0
+
+[conditions.field_hospital]
+title = "Field Hospital"
+text = "There's a hospital tent on the map. Wounded soldiers who are brought to it are fully healed, so both sides will want to hold it."
+weight = 0
+
+[conditions.dry_tanks]
+title = "Dry Tanks"
+text = "Vehicles run out of fuel after five minutes. There are fuel cans around the map."
+weight = 0
+
+[conditions.spare_parts]
+title = "Spare Parts"
+text = "Any soldier can repair a wrecked vehicle, given enough time."
+weight = 0
+
+[conditions.contested_drop]
+title = "Contested Drop"
+text = "A supply crate lands in the middle of the map every two minutes."
+weight = 0
+
+[conditions.somebody_selling]
+title = "Somebody Selling"
+text = "A trader is hiding in one of the buildings. He has one good item, and he charges a lot for it."
+weight = 0
+
+[conditions.stolen_codes]
+title = "Stolen Codes"
+text = "Each side can also use the other's cheapest support card."
+weight = 0
+
+[conditions.good_food]
+title = "Good Food"
+text = "For the first five minutes nobody's morale drops below half."
+weight = 0
+
+[conditions.last_crate]
+title = "Last Crate"
+text = "There's a single crate with a heavy weapon in it, right in the middle of the map."
+weight = 0
+
+[conditions.good_batch]
+title = "Good Batch"
+text = "Every fifth shot is an armour-piercing round with a white tracer. It gets one more point of penetration."
+weight = 0
+
+[conditions.duds]
+title = "Duds"
+text = "One explosion in four doesn't go off. Some of those go off later."
+weight = 0
+
+[conditions.reserves_forward]
+title = "Reserves Forward"
+text = "Reserves arrive twice as fast, but both sides have fewer of them."
+weight = 0
+
+[conditions.cut_off]
+title = "Cut Off"
+text = "There's a supply depot on the map. Until one side holds it, neither side earns anything to pay for support."
+weight = 0
+
+[conditions.mixed_bag]
+title = "Mixed Bag"
+text = "Weapon crates around the map are full of guns from other armies."
+weight = 0
+loot = [{ item = "side_wh_plasma_gun", count = 1, at = "anywhere" }, { item = "side_wh_meltagun", count = 1, at = "anywhere" }, { item = "side_wh_flamer", count = 2, at = "anywhere" }, { item = "side_wh_shoota", count = 2, at = "anywhere" }, { item = "side_wh_big_shoota", count = 2, at = "anywhere" }, { item = "side_wh_rokkit_launcha", count = 1, at = "anywhere" }, { item = "side_wh_devourer", count = 2, at = "anywhere" }, { item = "side_wh_deathspitter", count = 1, at = "anywhere" }]
+
+[conditions.priority_target]
+title = "Priority Target"
+text = "One enemy is marked. Killing him earns you enough for a support card."
+weight = 0
+
+[conditions.rationed]
+title = "Rationed"
+text = "Every support card costs one more than usual."
+weight = 0
+
+[conditions.cranes_still_working]
+title = "Cranes Still Working"
+text = "The harbour cranes are still swinging containers across the map along a fixed route. Every now and then one drops its load."
+weight = 0
+
+[conditions.quarantine_bells]
+title = "Quarantine Bells"
+text = "An alarm bell rings from time to time, and every door on the map locks for a minute."
+weight = 0
+
+[conditions.low_tide]
+title = "Low Tide"
+text = "The harbour floor is dry for the first six minutes, so you can cross it. Then the water comes back."
+weight = 0
+
+[conditions.lifts_running]
+title = "Lifts Running"
+text = "Four lifts between the levels of the city are working. Both sides can use them."
+weight = 0
+
+[conditions.smokestack_street]
+title = "Smokestack Street"
+text = "Factory chimneys keep two of the streets full of smoke, so troops can move along them unseen."
+weight = 0
+
+[conditions.the_signal_is_loud]
+title = "The Signal Is Loud"
+text = "The ore ship's distress signal is coming through on every vox and drowning everything else out. Officers' Orders reach half as far."
+weight = 0
+
+[conditions.cell_doors_open]
+title = "Cell Doors Open"
+text = "The cell doors are open. Prisoners come out in groups and join whichever side is closest to them."
+weight = 0
+
+[conditions.searchlights]
+title = "Searchlights"
+text = "Three searchlights sweep the map. Everyone can see whoever is caught in one, and the lights can be shot out."
+weight = 0
+
+[conditions.quarry_blast]
+title = "Quarry Blast"
+text = "Old mining charges go off one terrace after another, starting at the top."
+weight = 0
+
+[conditions.lockdown]
+title = "Lockdown"
+text = "Gates divide the map into three parts until someone finds the switch."
+weight = 0
+
+[conditions.wardens_turrets]
+title = "Wardens' Turrets"
+text = "Six automatic guns shoot at both sides. Whoever reaches the control room first takes them over."
+weight = 0
+
+[conditions.echoes]
+title = "Echoes"
+text = "Every shot echoes off the quarry walls. Nobody can hear where an enemy is firing from, so you only find him by seeing him."
+weight = 0
+
+[conditions.flare_stacks]
+title = "Flare Stacks"
+text = "Once a minute the refinery burns off gas and lights up the whole map for five seconds. Anyone in the open can be seen."
+weight = 0
+
+[conditions.pressure_rising]
+title = "Pressure Rising"
+text = "Every two minutes a pipeline bursts into flames somewhere new. Gauges on the pipes show which one is about to go."
+weight = 0
+
+[conditions.black_sand]
+title = "Black Sand"
+text = "Vehicles and heavy creatures sink into the sand and slow down. Infantry has no trouble with it."
+weight = 0
+
+[conditions.burning_sea]
+title = "Burning Sea"
+text = "The water along one edge of the map is on fire, and the fire slowly moves inwards."
+weight = 0
+
+[conditions.full_tanks]
+title = "Full Tanks"
+text = "Every fuel tank on the map is full. If one gets hit, the explosion destroys the whole street."
+weight = 0
+
+[conditions.ash_to_the_knee]
+title = "Ash to the Knee"
+text = "The ash is knee-deep, so nobody can run. It also muffles footsteps, and new ash covers any tracks straight away."
+weight = 0
+
+[conditions.pilgrims_at_prayer]
+title = "Pilgrims at Prayer"
+text = "Two hundred pilgrims are kneeling in the open and refuse to move. You have to fight around them."
+weight = 0
+
+[conditions.candle_night]
+title = "Candle Night"
+text = "It's night, and the ground is covered in thousands of candles. They go out when someone walks through them, so you can see where people have been."
+weight = 0
+bc_mods = { night = 1 }
+
+[conditions.the_bells_toll]
+title = "The Bells Toll"
+text = "The church bells ring now and then during the battle. Each time, the Guard gain morale and the Orks' itch goes up."
+weight = 0
+
+[conditions.sunken_graves]
+title = "Sunken Graves"
+text = "Vehicles and large creatures fall through the ground wherever there are old graves. The paths are safe."
+weight = 0
+place = [{ object = "decal", image = "freshGrave", size = 4, count = 5, spread = 190, at = "anywhere" }, { object = "decal", image = "freshGrave", size = 4, count = 5, spread = 190, at = "anywhere" }, { object = "decal", image = "freshGrave", size = 4, count = 5, spread = 190, at = "anywhere" }, { object = "decal", image = "freshGrave", size = 4, count = 5, spread = 190, at = "anywhere" }, { object = "decal", image = "freshGrave", size = 4, count = 5, spread = 190, at = "anywhere" }, { object = "decal", image = "freshGrave", size = 4, count = 5, spread = 190, at = "anywhere" }, { object = "decal", image = "freshGrave", size = 4, count = 5, spread = 190, at = "anywhere" }, { object = "decal", image = "freshGrave", size = 4, count = 5, spread = 190, at = "anywhere" }, { object = "decal", image = "freshGrave", size = 4, count = 5, spread = 190, at = "anywhere" }, { object = "decal", image = "freshGrave", size = 4, count = 5, spread = 190, at = "anywhere" }]
+
+[conditions.open_tombs]
+title = "Open Tombs"
+text = "Creatures come out of the tombs and attack both sides."
+weight = 0
+place = [{ object = "tomb", count = 4, spread = 200, at = "anywhere" }, { object = "tomb", count = 4, spread = 200, at = "anywhere" }, { object = "tomb", count = 4, spread = 200, at = "anywhere" }, { object = "tomb", count = 4, spread = 200, at = "anywhere" }, { object = "tomb", count = 4, spread = 200, at = "anywhere" }]
+
+[conditions.relic_procession]
+title = "Relic Procession"
+text = "A shrine on wheels crosses the map. Soldiers walking next to it can't be pinned."
+weight = 0
+
+[conditions.hull_breach]
+title = "Hull Breach"
+text = "Part of the station loses its air. Warning lights come on ten seconds before, and anyone still in there dies."
+weight = 0
+
+[conditions.light_gravity]
+title = "Light Gravity"
+text = "Gravity is weak here. Grenades fly twice as far, jumps go further, and bodies float away."
+weight = 0
+
+[conditions.docking_claws]
+title = "Docking Claws"
+text = "A ship docks in the middle of the battle, and its docking clamps crush everything along one edge of the map."
+weight = 0
+
+[conditions.emergency_bulkheads]
+title = "Emergency Bulkheads"
+text = "Blast doors shut behind each group that passes through, so you may not be able to go back the way you came."
+weight = 0
+
+[conditions.power_to_the_lamps]
+title = "Power to the Lamps"
+text = "There's only enough power to light half of the deck at a time. The light switches between the two halves."
+weight = 0
+
+[conditions.refugees_at_the_gate]
+title = "Refugees at the Gate"
+text = "A crowd of refugees gathers on the map and keeps growing until someone opens the gate for them."
+weight = 0
+
+[conditions.harvest_time]
+title = "Harvest Time"
+text = "Harvesting machines the size of houses drive across the fields with nobody in them. They cut down the crops and run over anyone in the way."
+weight = 0
+
+[conditions.tall_grain]
+title = "Tall Grain"
+text = "Anyone who crouches in the grain is hidden."
+weight = 0
+
+[conditions.grain_dust]
+title = "Grain Dust"
+text = "The air inside the silos and barns is full of dust. One flame inside blows up the whole building."
+weight = 0
+
+[conditions.broken_dyke]
+title = "Broken Dyke"
+text = "A dyke has burst, and the fields flood one after another, starting in the south."
+weight = 0
+
+[conditions.loose_herds]
+title = "Loose Herds"
+text = "Herds of grox, which are farmed for their meat, are loose on the map. Loud noises scare them, and they trample whatever is in front of them."
+weight = 0
+
+[conditions.tithe_day]
+title = "Tithe Day"
+text = "Carts loaded with goods stand all over the map, and both sides want to carry off as many as they can."
+weight = 0
+place = [{ object = "bigCart", spread = 200, at = "anywhere" }, { object = "bigCart", spread = 200, at = "anywhere" }, { object = "bigCart", spread = 200, at = "anywhere" }, { object = "bigCart", spread = 200, at = "anywhere" }, { object = "bigCart", spread = 200, at = "anywhere" }, { object = "bigCart", spread = 200, at = "anywhere" }, { object = "bigCart", spread = 200, at = "anywhere" }, { object = "bigCart", spread = 200, at = "anywhere" }, { object = "cart", spread = 200, at = "anywhere" }, { object = "cart", spread = 200, at = "anywhere" }, { object = "cart", spread = 200, at = "anywhere" }, { object = "cart", spread = 200, at = "anywhere" }]
+
+[conditions.the_line_is_moving]
+title = "The Line Is Moving"
+text = "The conveyor belts are running. Anyone standing on one gets carried along."
+weight = 0
+
+[conditions.molten_pour]
+title = "Molten Pour"
+text = "Channels in the factory floor fill with molten metal at regular intervals. You can cross in between."
+weight = 0
+
+[conditions.servitors_working]
+title = "Servitors Working"
+text = "The factory's servitors, who are half human and half machine, carry on working and ignore the battle. If someone shoots at them, they fight back."
+weight = 0
+
+[conditions.machine_spirits_angry]
+title = "Machine Spirits Angry"
+text = "Vehicles on both sides sometimes fire at a target you didn't choose, and it isn't always an enemy."
+weight = 0
+
+[conditions.rad_leak]
+title = "Rad Leak"
+text = "Radiation is leaking into the factory and hurts everyone outside the control rooms."
+weight = 0
+
+[conditions.assembly_complete]
+title = "Assembly Complete"
+text = "After six minutes a finished tank rolls off the assembly line. It belongs to whoever is holding the end of the line."
+weight = 0
+
+[conditions.hungry_plants]
+title = "Hungry Plants"
+text = "Some of the plants grab anyone who comes near. You can burn a way through."
+weight = 0
+place = [{ object = "prop", image = "plant", destroyed = "plant_destroyed", size = 13, count = 3, spread = 170, at = "enemy", cover = false, aura = { buff = { move_bonus = -60, damage_per_second = 2 }, radius = 60, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 13, count = 3, spread = 170, at = "enemy", cover = false, aura = { buff = { move_bonus = -60, damage_per_second = 2 }, radius = 60, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 13, count = 3, spread = 170, at = "enemy", cover = false, aura = { buff = { move_bonus = -60, damage_per_second = 2 }, radius = 60, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 13, count = 3, spread = 170, at = "enemy", cover = false, aura = { buff = { move_bonus = -60, damage_per_second = 2 }, radius = 60, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 13, count = 3, spread = 170, at = "enemy", cover = false, aura = { buff = { move_bonus = -60, damage_per_second = 2 }, radius = 60, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 13, count = 3, spread = 170, at = "enemy", cover = false, aura = { buff = { move_bonus = -60, damage_per_second = 2 }, radius = 60, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 13, count = 3, spread = 170, at = "enemy", cover = false, aura = { buff = { move_bonus = -60, damage_per_second = 2 }, radius = 60, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 13, count = 3, spread = 170, at = "enemy", cover = false, aura = { buff = { move_bonus = -60, damage_per_second = 2 }, radius = 60, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 13, count = 3, spread = 170, at = "enemy", cover = false, aura = { buff = { move_bonus = -60, damage_per_second = 2 }, radius = 60, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 13, count = 3, spread = 170, at = "enemy", cover = false, aura = { buff = { move_bonus = -60, damage_per_second = 2 }, radius = 60, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 13, count = 3, spread = 170, at = "enemy", cover = false, aura = { buff = { move_bonus = -60, damage_per_second = 2 }, radius = 60, targets = "all" } }, { object = "prop", image = "plant", destroyed = "plant_destroyed", size = 13, count = 3, spread = 170, at = "enemy", cover = false, aura = { buff = { move_bonus = -60, damage_per_second = 2 }, radius = 60, targets = "all" } }]
+
+[conditions.river_in_flood]
+title = "River in Flood"
+text = "There's only one place to cross the river, and it moves during the battle because the banks keep collapsing."
+weight = 0
+
+[conditions.insects]
+title = "Insects"
+text = "Swarms of insects settle on anyone who stands still for too long and slowly hurt him."
+weight = 0
+
+[conditions.canopy]
+title = "Canopy"
+text = "The trees are too thick for artillery or aircraft, so neither side can use them."
+weight = 0
+blocks = { both = ["artillery", "airstrike", "spotter"] }
+
+[conditions.drums_in_the_trees]
+title = "Drums in the Trees"
+text = "The locals are following you and use drums to tell the enemy where you are. Every so often one of your groups is revealed."
+weight = 0
+
+[conditions.poison_fruit]
+title = "Poison Fruit"
+text = "Some of the fruit here heals and some of it is poisonous. A medic can tell them apart."
+weight = 0
+
+[conditions.pack_ice]
+title = "Pack Ice"
+text = "You're fighting on floating sheets of ice. They drift around, and you can only cross where two of them touch."
+weight = 0
+
+[conditions.under_the_ice]
+title = "Under the Ice"
+text = "A huge animal is swimming under the ice. It follows heavy vehicles and creatures and breaks through beneath them."
+weight = 0
+
+[conditions.heat_is_life]
+title = "Heat Is Life"
+text = "It's cold enough to kill. Everyone slowly loses health unless they're near a fire or a running engine."
+weight = 0
+
+[conditions.avalanche_bell]
+title = "Avalanche Bell"
+text = "Too many explosions bring an avalanche down onto part of the map. A bell rings when it's about to happen."
+weight = 0
+
+[conditions.snow_blind]
+title = "Snow Blind"
+text = "Around midday the sun on the snow is blinding. Only soldiers with goggles or lenses can still see normally."
+weight = 0
+
+[conditions.icebreaker]
+title = "Icebreaker"
+text = "An icebreaker ship crosses the map and leaves open water behind it, which splits the battlefield in two."
+weight = 0
+
+[conditions.water_rights]
+title = "Water Rights"
+text = "There are wells on the map. Each one heals the troops of whoever holds it."
+weight = 0
+place = [{ object = "prop", image = "well", destroyed = "wellDestroyed", size = 5, spread = 200, at = "anywhere", cover = false }, { object = "prop", image = "well", destroyed = "wellDestroyed", size = 5, spread = 200, at = "anywhere", cover = false }, { object = "prop", image = "well", destroyed = "wellDestroyed", size = 5, spread = 200, at = "anywhere", cover = false }, { object = "prop", image = "well", destroyed = "wellDestroyed", size = 5, spread = 200, at = "anywhere", cover = false }]
+
+[conditions.walking_dunes]
+title = "Walking Dunes"
+text = "The dunes move, so the high ground is in a different place every few minutes."
+weight = 0
+
+[conditions.glass_desert]
+title = "Glass Desert"
+text = "Explosions melt the sand into broken glass, which slows down and cuts anyone who walks over it."
+weight = 0
+
+[conditions.crawler_on_the_horizon]
+title = "Crawler on the Horizon"
+text = "The mining city drives past in the distance and shoots at both sides."
+weight = 0
+ordnance = [{ id = "crawler_shells", every = [70, 110], first = 45, by = "axis", at = "squad" }, { id = "crawler_shells", every = [70, 110], first = 75, by = "allied", at = "squad" }]
+
+[conditions.mirage]
+title = "Mirage"
+text = "Some of the enemies you see aren't real. The fake ones have no shadow."
+weight = 0
+
+[conditions.noon]
+title = "Noon"
+text = "It's so hot that heavily armoured troops lose health whenever they're out in the open."
+weight = 0
+
+[conditions.magnet_crane]
+title = "Magnet Crane"
+text = "A crane with a giant magnet picks up vehicles and drops them somewhere else. Either side can take control of it."
+weight = 0
+
+[conditions.squig_pens_open]
+title = "Squig Pens Open"
+text = "Squigs, the round animals with big teeth that Orks breed, have got out and bite anyone they come across."
+weight = 0
+
+[conditions.fight_night]
+title = "Fight Night"
+text = "Other Orks have turned up to watch. After a while some of them join in, on either side."
+weight = 0
+
+[conditions.scrap_slide]
+title = "Scrap Slide"
+text = "Heavy vehicles that drive too close to the scrap heaps can bring them down."
+weight = 0
+
+[conditions.everything_is_loaded]
+title = "Everything Is Loaded"
+text = "Any wreck on the map might blow up when it's hit, or start up and drive off."
+weight = 0
+
+[conditions.ring_in_the_way]
+title = "Ring in the Way"
+text = "There's a fighting ring in the middle of the map. Win a fight in it and your whole army gains morale."
+weight = 0
+
+[conditions.nothing_left]
+title = "Nothing Left"
+text = "The swarm has eaten nearly everything, so there are no crates and hardly any cover."
+weight = 0
+
+[conditions.digestion_pools]
+title = "Digestion Pools"
+text = "Pools of acid dissolve bodies and badly hurt anyone who falls in."
+weight = 0
+place = [{ object = "bigWater", spread = 200, at = "enemy", aura = { buff = { damage_per_second = 5 }, radius = 230, targets = "all" } }, { object = "bigWater", spread = 200, at = "enemy", aura = { buff = { damage_per_second = 5 }, radius = 230, targets = "all" } }, { object = "bigWater", spread = 200, at = "enemy", aura = { buff = { damage_per_second = 5 }, radius = 230, targets = "all" } }, { object = "bigWater", spread = 200, at = "enemy", aura = { buff = { damage_per_second = 5 }, radius = 230, targets = "all" } }, { object = "bigWater", spread = 200, at = "enemy", aura = { buff = { damage_per_second = 5 }, radius = 230, targets = "all" } }]
+
+[conditions.capillary_towers]
+title = "Capillary Towers"
+text = "Living towers feed the swarm extra Biomass for as long as they stand. When one is destroyed, it flattens a path where it falls."
+weight = 0
+
+[conditions.thin_atmosphere]
+title = "Thin Atmosphere"
+text = "Most of the air is gone. Anyone without a mask is slow and recovers morale at half the usual rate. Creatures aren't affected."
+weight = 0
+
+[conditions.bones_of_the_city]
+title = "Bones of the City"
+text = "The walls here are made of bone, and they grow back a while after you destroy them."
+weight = 0
+
+[conditions.last_broadcast]
+title = "Last Broadcast"
+text = "One building still has power. If you search it, you learn the weakness of a Tyranid commander."
+weight = 0
+
+[conditions.no_sky]
+title = "No Sky"
+text = "You're deep inside the hulk, so there's no artillery, no aircraft and no supply drops."
+weight = 0
+blocks = { both = ["artillery", "airstrike", "spotter", "supply"] }
+
+[conditions.lights_failing]
+title = "Lights Failing"
+text = "The lights go out one room at a time. Lamps you carry still work."
+weight = 0
+
+[conditions.shifting_decks]
+title = "Shifting Decks"
+text = "Corridors open and close as the wrecks grind together, so the way you came in may not be there any more."
+weight = 0
+
+[conditions.old_defences]
+title = "Old Defences"
+text = "Automatic turrets from several different ships are still working. They shoot at everyone, including each other."
+weight = 0
+
+[conditions.frozen_hold]
+title = "Frozen Hold"
+text = "The hold is full of frozen bodies, and some of them have good weapons on them."
+weight = 0
+loot = [{ item = "side_wh_hot_shot_lasgun", count = 2, at = "anywhere" }, { item = "side_wh_plasma_gun", count = 1, at = "anywhere" }, { item = "side_wh_meltagun", count = 1, at = "anywhere" }, { item = "side_wh_heavy_bolter", count = 1, at = "anywhere" }]
+
+[conditions.warp_echo]
+title = "Warp Echo"
+text = "Ghosts from an old battle show up now and then. Some of them can hurt you."
+weight = 0
+
+[conditions.full_strength]
+title = "Full Strength"
+text = "You get one extra section of Cadians for free."
+weight = 0
+
+[conditions.whiteshields]
+title = "Whiteshields"
+text = "A third of your infantry is replaced with recruits, but you get two for every soldier they replace."
+weight = 0
+
+[conditions.inspection]
+title = "Inspection"
+text = "A senior officer has come to watch. Medals count double, and you aren't allowed to withdraw."
+weight = 0
+
+[conditions.clear_vox]
+title = "Clear Vox"
+text = "Officers' Orders reach the whole map."
+weight = 0
+
+[conditions.letters_from_home]
+title = "Letters From Home"
+text = "Morale is a third higher until you lose your first soldier."
+weight = 0
+
+[conditions.no_officers]
+title = "No Officers"
+text = "Your officers are all away. Sergeants can give any Order in their place, but it lasts half as long."
+weight = 0
+
+[conditions.two_captains]
+title = "Two Captains"
+text = "You have two senior officers who don't agree with each other. If they're within 400 pixels of each other, neither one's Orders work."
+weight = 0
+
+[conditions.penal_detail]
+title = "Penal Detail"
+text = "Twenty convicts in explosive collars fight for you in this battle. Their morale never breaks."
+weight = 0
+
+[conditions.armour_attached]
+title = "Armour Attached"
+text = "You get a Leman Russ for the first six minutes. Then it's needed somewhere else."
+weight = 0
+
+[conditions.fire_plan]
+title = "Fire Plan"
+text = "Before the battle you pick three spots. Artillery called in on any of them lands immediately."
+weight = 0
+
+[conditions.sappers_forward]
+title = "Sappers Forward"
+text = "Your trenches and wire are already in place when the battle starts, and you choose where."
+weight = 0
+
+[conditions.by_the_book]
+title = "By the Book"
+text = "Orders recharge twice as fast, but only soldiers in cover follow them."
+weight = 0
+
+[conditions.fix_bayonets_all_of_them]
+title = "Fix Bayonets, All of Them"
+text = "Your ammunition was sent to another regiment. Everyone has half a magazine, but close combat does double damage."
+weight = 0
+buffs = { allied = { max_ammo_bonus = -0.5 } }
+
+[conditions.priest_on_the_line]
+title = "Priest on the Line"
+text = "A Ministorum Priest joins you with a banner. Nobody who can see it can be pinned."
+weight = 0
+
+[conditions.overlapping_fire]
+title = "Overlapping Fire"
+text = "When two of your groups shoot at the same target, they do a quarter more damage."
+weight = 0
+
+[conditions.lost_company]
+title = "Lost Company"
+text = "The survivors of another regiment are hiding on the map with a heavy weapon. If you reach them, they join you."
+weight = 0
+
+[conditions.rough_passage]
+title = "Rough Passage"
+text = "Your vehicles were damaged on the way here. They start with half their health and cost half the points."
+weight = 0
+
+[conditions.tanks_to_the_rear]
+title = "Tanks to the Rear"
+text = "You can't bring any vehicles, but you get 100 extra points for infantry."
+weight = 0
+
+[conditions.the_quota]
+title = "The Quota"
+text = "The Munitorum, which hands out the Imperium's supplies, wants some of them back. Bring four crates home and you get paid double for the battle."
+weight = 0
+
+[conditions.nobody_is_coming]
+title = "Nobody Is Coming"
+text = "You have no reserves, so your whole force starts on the map. Groups that lose half their people fight harder."
+weight = 0
+
+[conditions.big_breakfast]
+title = "Big Breakfast"
+text = "Everybody has eaten well. The itch builds half as fast, so your mobs behave for longer."
+weight = 0
+
+[conditions.no_breakfast]
+title = "No Breakfast"
+text = "The itch builds twice as fast, but hungry Boyz hit harder."
+weight = 0
+
+[conditions.two_bosses]
+title = "Two Bosses"
+text = "You start with two Warbosses who can't stand each other. If they get close, they'll fight."
+weight = 0
+
+[conditions.red_paint]
+title = "Red Paint"
+text = "Everything has been painted red. Your troops and vehicles go a fifth faster, but take longer to stop."
+weight = 0
+buffs = { allied = { move_bonus = 20 } }
+
+[conditions.da_boss_iz_watchin]
+title = "Da Boss Iz Watchin'"
+text = "A bigger boss has come to watch. Kills earn double teef, and you lose some every time a mob runs away."
+weight = 0
+
+[conditions.grot_uprising]
+title = "Grot Uprising"
+text = "Your Grots have chosen a leader of their own. They fight well and follow orders for as long as he's alive."
+weight = 0
+
+[conditions.moons_out]
+title = "Moon's Out"
+text = "Weirdboyz are stronger than usual, and more dangerous to stand next to."
+weight = 0
+
+[conditions.borrowed_tanks]
+title = "Borrowed Tanks"
+text = "You start with two of the enemy's vehicles, badly repainted. The enemy won't shoot at them until they get close."
+weight = 0
+
+[conditions.too_many_meks]
+title = "Too Many Meks"
+text = "Every vehicle has an extra gun, but one of those guns points backwards."
+weight = 0
+
+[conditions.drums]
+title = "Drums"
+text = "You have a group of drummers. As long as they're alive, the Waaagh! bar keeps filling by itself."
+weight = 0
+
+[conditions.loot_first]
+title = "Loot First"
+text = "Your Boyz go for crates before they go for the enemy."
+weight = 0
+
+[conditions.proppa_sneaky]
+title = "Proppa Sneaky"
+text = "Every mob can hide, as long as it moves slowly."
+weight = 0
+
+[conditions.somebody_pinched_da_ammo]
+title = "Somebody Pinched Da Ammo"
+text = "Half of your guns have no ammunition."
+weight = 0
+
+[conditions.squigs_for_everybody]
+title = "Squigs for Everybody"
+text = "Each mob brings a squig along. It bites whatever is closest, which is usually the enemy."
+weight = 0
+
+[conditions.beef]
+title = "Beef"
+text = "Two of your mobs are having an argument. The one with more kills at the end wins, and the other mob joins it."
+weight = 0
+
+[conditions.fresh_off_da_rok]
+title = "Fresh Off Da Rok"
+text = "Your first mob arrives inside a falling asteroid. It lands roughly where you point and hurts whatever it lands on."
+weight = 0
+
+[conditions.doks_day_off]
+title = "Dok's Day Off"
+text = "You can't bring any Painboyz. Orks who go down sometimes get back up by themselves, and they come back angrier."
+weight = 0
+
+[conditions.best_seats]
+title = "Best Seats"
+text = "Mobs that aren't fighting cheer for the ones that are, which makes those hit harder."
+weight = 0
+
+[conditions.biggest_hat]
+title = "Biggest Hat"
+text = "There's a very big hat in the middle of the map. Whichever Ork picks it up becomes boss of his mob."
+weight = 0
+
+[conditions.go_on_then]
+title = "Go On Then"
+text = "The Waaagh! bar starts at 60, but it drains twice as fast."
+weight = 0
+
+[conditions.fresh_from_the_pool]
+title = "Fresh From the Pool"
+text = "Your whole swarm is newly spawned. You get a fifth more creatures, but no veterans."
+weight = 0
+
+[conditions.starved]
+title = "Starved"
+text = "You start with no Biomass, but every body is worth twice as much."
+weight = 0
+
+[conditions.gorged]
+title = "Gorged"
+text = "You start with full Biomass, but your creatures are slow for the first two minutes."
+weight = 0
+
+[conditions.one_mind]
+title = "One Mind"
+text = "You have only one synapse creature. It has twice the health and twice the reach."
+weight = 0
+
+[conditions.many_voices]
+title = "Many Voices"
+text = "You get three extra Warriors to use as synapse creatures, but every synapse creature reaches half as far."
+weight = 0
+
+[conditions.shadow_deepens]
+title = "Shadow Deepens"
+text = "You can use the Shadow in the Warp twice in this battle."
+weight = 0
+
+[conditions.trail_of_scent]
+title = "Trail of Scent"
+text = "Lictors scouted the map before you arrived and marked one path across it. Creatures moving along it can't be seen."
+weight = 0
+
+[conditions.hibernating]
+title = "Hibernating"
+text = "Half of your creatures start asleep on the map. They wake up when an enemy comes near."
+weight = 0
+
+[conditions.feral_tide]
+title = "Feral Tide"
+text = "Creatures that leave synapse range hit twice as hard, but you can't get them back under control."
+weight = 0
+
+[conditions.old_prey]
+title = "Old Prey"
+text = "You've fought this enemy before, so you start with one adaptation against it."
+weight = 0
+
+[conditions.brood_mother]
+title = "Brood Mother"
+text = "You have a Tervigon in the middle of the map. It can't move, but it keeps giving birth to Termagants."
+weight = 0
+
+[conditions.burrowers]
+title = "Burrowers"
+text = "A third of your force starts underground and can come up behind the enemy."
+weight = 0
+
+[conditions.winged_night]
+title = "Winged Night"
+text = "Gargoyles cost half as much, and the enemy can't hear them coming."
+weight = 0
+
+[conditions.acid_blood]
+title = "Acid Blood"
+text = "When one of your creatures is killed in close combat, its blood burns whoever killed it."
+weight = 0
+
+[conditions.silent_approach]
+title = "Silent Approach"
+text = "Your synapse creatures wait off the map until you've made your first kill, so the others have to manage without them until then."
+weight = 0
+
+[conditions.changing_skin]
+title = "Changing Skin"
+text = "Every three minutes your basic creatures switch between being better armoured and being faster."
+weight = 0
+
+[conditions.wounded_node]
+title = "Wounded Node"
+text = "Your strongest synapse creature starts with a third of its health. It heals by eating."
+weight = 0
+
+[conditions.ripper_tide]
+title = "Ripper Tide"
+text = "Free Rippers keep arriving for the whole battle. They only eat, so you get plenty of Biomass."
+weight = 0
+
+[conditions.splintered]
+title = "Splintered"
+text = "You have two synapse creatures from different hive fleets. Each brood only obeys the one it came with."
+weight = 0
+
+[conditions.last_of_the_tendril]
+title = "Last of the Tendril"
+text = "You have no reserves. Every creature you lose makes the rest a little faster."
+weight = 0
+
+[conditions.gun_line]
+title = "Gun Line"
+text = "Three heavy bolters cover the longest open lane on the map."
+weight = 0
+
+[conditions.registered_targets]
+title = "Registered Targets"
+text = "If one of your groups stands still for 15 seconds, shells land on it."
+weight = 0
+
+[conditions.commissars]
+title = "Commissars"
+text = "Every enemy section has a Commissar with it, and won't break until he's dead."
+weight = 0
+
+[conditions.armoured_fist]
+title = "Armoured Fist"
+text = "Every enemy section rides in its own Chimera."
+weight = 0
+
+[conditions.snipers_in_the_ruins]
+title = "Snipers in the Ruins"
+text = "Four Ratling snipers are hiding on the map, and they're looking for your leader."
+weight = 0
+
+[conditions.fortress_company]
+title = "Fortress Company"
+text = "The enemy holds a line of bunkers. The firing slits all face the same way, so attack from the side."
+weight = 0
+place = [{ object = "concreteBunker", count = 4, line = true, gap = 260, at = "enemy" }]
+
+[conditions.counter_attack]
+title = "Counter-Attack"
+text = "Whenever you take a position, the enemy tries to take it back within a minute."
+weight = 0
+
+[conditions.airborne]
+title = "Airborne"
+text = "Every three minutes a Valkyrie transport lands Scions, who are elite infantry, behind you."
+weight = 0
+
+[conditions.tank_ace]
+title = "Tank Ace"
+text = "The enemy has a Leman Russ with a veteran crew, faster and more accurate than a normal one."
+weight = 0
+
+[conditions.minefields_marked]
+title = "Minefields Marked"
+text = "There are mines on the map, and the enemy knows the safe paths through them. Watch where its soldiers walk and you'll know them too."
+weight = 0
+place = [{ object = "minefield", at = "enemy" }, { object = "minefield", at = "enemy" }, { object = "minefield", at = "enemy" }, { object = "minefield", at = "enemy" }, { object = "minefield", at = "enemy" }, { object = "minefield", at = "enemy" }, { object = "minefield", at = "enemy" }, { object = "minefield", at = "enemy" }]
+
+[conditions.short_of_everything]
+title = "Short of Everything"
+text = "The enemy has no support cards at all."
+weight = 0
+blocks = { axis = ["artillery", "airstrike", "spotter", "armour"] }
+
+[conditions.vox_relay]
+title = "Vox Relay"
+text = "Three vox masts carry the enemy's Orders. Each one you destroy cuts off more of its sections."
+weight = 0
+place = [{ object = "radar", spread = 200, at = "enemy", side = "axis" }, { object = "radar", spread = 200, at = "enemy", side = "axis" }, { object = "radar", spread = 200, at = "enemy", side = "axis" }]
+
+[conditions.conscript_wave]
+title = "Conscript Wave"
+text = "The enemy has twice as many soldiers, but they're only half as good."
+weight = 0
+
+[conditions.final_protective_fire]
+title = "Final Protective Fire"
+text = "Once half of the enemy's force is dead, it fires all its remaining artillery at the ground in front of its own lines."
+weight = 0
+
+[conditions.green_tide]
+title = "Green Tide"
+text = "The enemy has half again as many Boyz as usual, but no vehicles or heavy weapons."
+weight = 0
+
+[conditions.speed_freeks]
+title = "Speed Freeks"
+text = "Everything the enemy has is on wheels."
+weight = 0
+
+[conditions.kommandos_about]
+title = "Kommandos About"
+text = "Six Kommandos are already behind your lines when the battle starts."
+weight = 0
+
+[conditions.dread_mob]
+title = "Dread Mob"
+text = "The enemy has four walkers and only a few Boyz."
+weight = 0
+
+[conditions.da_big_red_button]
+title = "Da Big Red Button"
+text = "A Mek is building a superweapon at the back of the map. It's finished after seven minutes unless you get to him."
+weight = 0
+
+[conditions.nob_squad]
+title = "Nob Squad"
+text = "One of the enemy's mobs is made up entirely of Nobz. They're tough, but they keep fighting each other over who's in charge."
+weight = 0
+
+[conditions.drums_in_the_distance]
+title = "Drums in the Distance"
+text = "The enemy's Waaagh! bar fills a third faster. You can hear how full it is from the drums."
+weight = 0
+
+[conditions.looted_armour]
+title = "Looted Armour"
+text = "The enemy is driving tanks it has captured from your side."
+weight = 0
+
+[conditions.fightin_over_loot]
+title = "Fightin' Over Loot"
+text = "Two of the enemy's mobs are already fighting each other when you arrive. They'll stop if you attack them."
+weight = 0
+
+[conditions.rokkits]
+title = "Rokkits"
+text = "Every other Boy has a rokkit launcha. They're terrible shots, but with that many rokkits some of them will hit."
+weight = 0
+
+[conditions.squig_stampede]
+title = "Squig Stampede"
+text = "A herd of squigs charges you first, with the Orks right behind it."
+weight = 0
+
+[conditions.stormboyz_overhead]
+title = "Stormboyz Overhead"
+text = "Stormboyz keep landing at the back of your lines, where your heavy weapons and support troops are."
+weight = 0
+
+[conditions.bubblechukka]
+title = "Bubblechukka"
+text = "The biggest mob advances inside a force field that stops shots from outside. You can still walk into it."
+weight = 0
+
+[conditions.cant_be_bothered]
+title = "Can't Be Bothered"
+text = "Half of the Orks are asleep. Loud noises wake them up."
+weight = 0
+
+[conditions.endless]
+title = "Endless"
+text = "Gaunts keep coming out of spawning pools until you destroy the pools."
+weight = 0
+
+[conditions.lictor_loose]
+title = "Lictor Loose"
+text = "A Lictor is on the map from the start, hunting anyone who's on their own."
+weight = 0
+
+[conditions.under_your_feet]
+title = "Under Your Feet"
+text = "Every two minutes Raveners dig their way up into the middle of your lines."
+weight = 0
+
+[conditions.living_artillery]
+title = "Living Artillery"
+text = "Biovores, which are living artillery, are shelling you from the back of the map, and you have to send someone to find them."
+weight = 0
+
+[conditions.alpha_beast]
+title = "Alpha Beast"
+text = "The swarm has a Carnifex that has survived earlier battles. It's bigger, faster and tougher than a normal one."
+weight = 0
+
+[conditions.psychic_scream]
+title = "Psychic Scream"
+text = "Every 90 seconds a psychic scream stops you from giving any orders for ten seconds."
+weight = 0
+
+[conditions.spore_chimneys]
+title = "Spore Chimneys"
+text = "Living chimneys fill the air with spores that hide the swarm. You can destroy them."
+weight = 0
+place = [{ object = "prop", image = "rock1", destroyed = "crater", size = 14, spread = 200, at = "enemy", side = "axis", cover = false, aura = { buff = { stealth = 75 }, radius = 550, targets = "allies" } }, { object = "prop", image = "rock1", destroyed = "crater", size = 14, spread = 200, at = "enemy", side = "axis", cover = false, aura = { buff = { stealth = 75 }, radius = 550, targets = "allies" } }, { object = "prop", image = "rock1", destroyed = "crater", size = 14, spread = 200, at = "enemy", side = "axis", cover = false, aura = { buff = { stealth = 75 }, radius = 550, targets = "allies" } }, { object = "prop", image = "rock1", destroyed = "crater", size = 14, spread = 200, at = "enemy", side = "axis", cover = false, aura = { buff = { stealth = 75 }, radius = 550, targets = "allies" } }]
+
+[conditions.hidden_among_us]
+title = "Hidden Among Us"
+text = "Some of the civilians on the map belong to the swarm and attack when you get close."
+weight = 0
+
+[conditions.it_remembers]
+title = "It Remembers"
+text = "The swarm has learned from your last battle and attacks from the side you defended worst."
+weight = 0
+
+[conditions.adapted]
+title = "Adapted"
+text = "The swarm adapts to whichever weapon you use most, so that weapon does less and less damage."
+weight = 0
+
+[conditions.genestealer_night]
+title = "Genestealer Night"
+text = "None of the enemy's creatures shoot. They're all fast and fight up close."
+weight = 0
+
+[conditions.winged_swarm]
+title = "Winged Swarm"
+text = "For the first three minutes you only face flying creatures, led by a Winged Prime."
+weight = 0
+
+[conditions.feeding_frenzy]
+title = "Feeding Frenzy"
+text = "Whenever something dies, the creatures near it stop to eat, which makes them easy targets."
+weight = 0
+
+[conditions.the_node_runs]
+title = "The Node Runs"
+text = "The swarm's main synapse creature keeps running away from you. If you catch it, the rest of the swarm falls apart."
+weight = 0
+
+[conditions.friendly_fire]
+title = "Friendly Fire"
+text = "Both sides wear the same uniform. Soldiers hesitate before they shoot at anyone further away than 300 pixels."
+weight = 0
+
+[conditions.same_codes]
+title = "Same Codes"
+text = "Both sides use the same vox codes, so each hears the other's Orders as they're given."
+weight = 0
+
+[conditions.old_comrades]
+title = "Old Comrades"
+text = "One of the enemy soldiers wants to talk. If you reach him before his Commissar does, he tells you where the enemy's troops are."
+weight = 0
+
+[conditions.loyalty_test]
+title = "Loyalty Test"
+text = "A section on either side may change sides if it loses its Sergeant."
+weight = 0
+
+[conditions.artillery_duel]
+title = "Artillery Duel"
+text = "Both sides shell each other for the whole battle, until one of them knocks out the other's guns."
+weight = 0
+
+[conditions.thin_line]
+title = "Thin Line"
+text = "The Orks outnumber you two to one, but you can put up as much barbed wire as you like."
+weight = 0
+
+[conditions.ladz_at_the_wire]
+title = "Ladz at the Wire"
+text = "Boyz throw themselves onto barbed wire so the ones behind them can run across."
+weight = 0
+
+[conditions.wounded_boss]
+title = "Wounded Boss"
+text = "The Ork boss starts the battle badly hurt, and his own Nobz have noticed. If you leave him alive, they may start fighting each other."
+weight = 0
+
+[conditions.stolen_standard]
+title = "Stolen Standard"
+text = "The Orks have stolen your regiment's banner. Your troops gain a lot of morale if you get it back."
+weight = 0
+
+[conditions.loud_enough_for_two]
+title = "Loud Enough for Two"
+text = "When the Waaagh! bar goes over 60, the Orks are so loud that nobody can hear your Orders."
+weight = 0
+
+[conditions.hold_the_pyres]
+title = "Hold the Pyres"
+text = "Three large fires are burning the dead. As long as you keep them lit, the swarm can't collect any Biomass."
+weight = 0
+
+[conditions.nerves]
+title = "Nerves"
+text = "Your soldiers have never seen Tyranids before. They lose morale each time a new kind of creature shows up."
+weight = 0
+
+[conditions.last_magazine]
+title = "Last Magazine"
+text = "Your soldiers only have the magazine that's already in their guns, and the swarm is a big one."
+weight = 0
+
+[conditions.sample_wanted]
+title = "Sample Wanted"
+text = "The Ordo Xenos, the part of the Inquisition that deals with aliens, will pay well if you bring back a live Tyranid."
+weight = 0
+
+[conditions.synaptic_static]
+title = "Synaptic Static"
+text = "Your vox operator can listen in on the swarm. It shows you where the synapse creatures are, but it costs morale for as long as you listen."
+weight = 0
+
+[conditions.shooting_gallery]
+title = "Shooting Gallery"
+text = "The Guard are behind walls, and the Boyz hate being shot at when they can't hit anyone. The itch builds twice as fast while they're under fire."
+weight = 0
+
+[conditions.officers_hat]
+title = "Officer's Hat"
+text = "Every officer's hat you bring back is worth three teef."
+weight = 0
+
+[conditions.nice_tanks]
+title = "Nice Tanks"
+text = "If one of your Meks reaches a disabled Guard vehicle, you get to keep it."
+weight = 0
+
+[conditions.tunnel_under]
+title = "Tunnel Under"
+text = "Your Grots have dug a tunnel towards the Guard's lines, but nobody is sure where it comes out."
+weight = 0
+
+[conditions.big_shouty_box]
+title = "Big Shouty Box"
+text = "If you capture one of the Guard's voxes, you can shout into it, and their sections can't hear any Orders while you do."
+weight = 0
+
+[conditions.whose_waaagh]
+title = "Whose Waaagh"
+text = "Both sides fill the same Waaagh! bar. When it's full, the side with more Orks in the fight gets the Waaagh!"
+weight = 0
+
+[conditions.swapping_sides]
+title = "Swapping Sides"
+text = "When a boss is killed, his mob joins the mob that killed him."
+weight = 0
+
+[conditions.winner_takes_the_lot]
+title = "Winner Takes the Lot"
+text = "Both sides' teef are in one pile on the map, and only the side holding it can spend them."
+weight = 0
+
+[conditions.proppa_rules]
+title = "Proppa Rules"
+text = "Shooting isn't allowed for the first three minutes. If anyone does it, both sides attack him."
+weight = 0
+
+[conditions.family]
+title = "Family"
+text = "Some of these Orks know each other. Every now and then two mobs stop fighting to have a chat."
+weight = 0
+
+[conditions.crunchy_ones]
+title = "Crunchy Ones"
+text = "A Boy who kills a large creature wears a piece of its shell, which gives him better armour."
+weight = 0
+
+[conditions.dead_bugs]
+title = "Dead Bugs"
+text = "Dead Tyranids fill your Waaagh! bar."
+weight = 0
+
+[conditions.bug_hunt]
+title = "Bug Hunt"
+text = "The camp wants the heads of three particular creatures. Bring them back."
+weight = 0
+
+[conditions.no_shouting_back]
+title = "No Shouting Back"
+text = "Tyranids don't shout back, and the Orks find that boring. The itch builds faster whenever it's quiet."
+weight = 0
+
+[conditions.spores_in_the_beer]
+title = "Spores in the Beer"
+text = "Tyranid spores have got into the beer. Now and then a Boy starts following an enemy synapse creature until one of your Nobz hits him."
+weight = 0
+
+[conditions.soft_shells]
+title = "Soft Shells"
+text = "Guardsmen lose twice as much morale when your creatures reach them."
+weight = 0
+
+[conditions.voice_in_the_vox]
+title = "Voice in the Vox"
+text = "Your swarm has learned to call for help over the vox. You can use it to lure a Guard section to a spot you choose."
+weight = 0
+
+[conditions.burning_ground]
+title = "Burning Ground"
+text = "The Guard have brought a lot of flamers, and they burn the bodies so that you can't eat them."
+weight = 0
+
+[conditions.the_officers_mind]
+title = "The Officer's Mind"
+text = "If you eat an officer, the swarm learns where all the Guard's troops are."
+weight = 0
+
+[conditions.shelter_full]
+title = "Shelter Full"
+text = "Four hundred civilians are hiding in a shelter on the map. If you break in, you start your next few battles with extra Biomass."
+weight = 0
+
+[conditions.too_much_noise]
+title = "Too Much Noise"
+text = "The Orks are so loud that synapse reaches a third less far while their Waaagh! bar is high."
+weight = 0
+
+[conditions.good_eating]
+title = "Good Eating"
+text = "Dead Orks are worth twice as much Biomass."
+weight = 0
+
+[conditions.they_think_its_funny]
+title = "They Think It's Funny"
+text = "The Orks are enjoying themselves too much to run. Morale has no effect on either side."
+weight = 0
+buffs = { both = { morale_resist = 1 } }
+
+[conditions.green_spores]
+title = "Green Spores"
+text = "Where an Ork dies, a new one may grow later in the battle. Eating the body prevents it."
+weight = 0
+
+[conditions.big_head]
+title = "Big Head"
+text = "The Orks' Weirdboy can sense your swarm, and your swarm can sense him. Until he's dead, neither side can surprise the other."
+weight = 0
+
+[conditions.cannibals]
+title = "Cannibals"
+text = "Two hive fleets are after the same food. Whichever eats more takes over some of the other's broods."
+weight = 0
+
+[conditions.crossed_minds]
+title = "Crossed Minds"
+text = "Where the two sides' synapse ranges overlap, broods stop obeying anyone."
+weight = 0
+
+[conditions.stolen_shape]
+title = "Stolen Shape"
+text = "Whenever you kill a kind of creature you haven't killed before, your swarm learns its ability for the rest of the battle."
+weight = 0
+
+[conditions.pool_war]
+title = "Pool War"
+text = "There are four spawning pools on the map. Each one makes extra creatures for whichever side holds it."
+weight = 0
+
+[conditions.one_survives]
+title = "One Survives"
+text = "Every synapse creature on the map can see where all the others are."
+weight = 0
+
+[conditions.hatch_you_left_open]
+title = "Hatch You Left Open"
+text = "You never sealed the tunnels here, so the enemy uses them to come up behind you."
+weight = 0
+
+[conditions.hatch_you_shut]
+title = "Hatch You Shut"
+text = "You sealed the tunnels here earlier, so nothing can attack you from that side."
+weight = 0
+
+[conditions.hes_back]
+title = "He's Back"
+text = "A rival who got away from you has come back, and he's ready for whatever beat him last time."
+weight = 0
+
+[conditions.their_last_hero]
+title = "Their Last Hero"
+text = "You killed one of their heroes where his own troops could see it. They fight harder now."
+weight = 0
+buffs = { axis = { skill_bonus = 15, reaction_bonus = 15, pin_resist = 25, morale_resist = 0.5 } }
+
+[conditions.hungry_column]
+title = "Hungry Column"
+text = "You've lost the place your supplies come from. There are no crates on the map, and everyone has half the usual grenades."
+weight = 0
+
+[conditions.well_fed]
+title = "Well Fed"
+text = "You hold a place that keeps you well supplied. You get one extra support card, free, to use once."
+weight = 0
+
+[conditions.volunteers]
+title = "Volunteers"
+text = "You saved the people here in an earlier battle, and some of them have come to fight for you. They're badly armed but keen."
+weight = 0
+
+[conditions.nobody_opens_a_door]
+title = "Nobody Opens a Door"
+text = "You abandoned the people here earlier. They won't help you, and they tell the enemy where you are."
+weight = 0
+
+[conditions.known_by_name]
+title = "Known by Name"
+text = "One of your soldiers has made a name for himself, and the enemy is trying to kill him in particular."
+weight = 0
+
+[conditions.green_replacements]
+title = "Green Replacements"
+text = "You've lost a lot of people lately, so a third of your line troops have never been in a battle."
+weight = 0
+
+[conditions.old_hands]
+title = "Old Hands"
+text = "You've fought here at least twice before, so you know where the traps and shortcuts are."
+weight = 0
+
+[conditions.same_trenches]
+title = "Same Trenches"
+text = "You're back on an old battlefield. The wrecks, craters and graves from last time are still there."
+weight = 0
+place = [{ object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere" }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere" }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere" }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere" }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere" }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere" }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere" }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere" }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere" }, { object = "decal", image = "crater", count = 3, spread = 250, at = "anywhere" }, { object = "decal", image = "freshGrave", size = 4, count = 4, spread = 190, at = "anywhere" }, { object = "decal", image = "freshGrave", size = 4, count = 4, spread = 190, at = "anywhere" }, { object = "decal", image = "freshGrave", size = 4, count = 4, spread = 190, at = "anywhere" }, { object = "decal", image = "freshGrave", size = 4, count = 4, spread = 190, at = "anywhere" }, { object = "decal", image = "freshGrave", size = 4, count = 4, spread = 190, at = "anywhere" }, { object = "trench", count = 2, line = true, at = "anywhere" }, { object = "trench", count = 2, line = true, at = "anywhere" }, { object = "trench", count = 2, line = true, at = "anywhere" }, { object = "trench", count = 2, line = true, at = "anywhere" }, { object = "trench", count = 2, line = true, at = "anywhere" }, { object = "tanker", image = "vehicles/guard/chimera/husk.png", destroyed = "vehicles/guard/chimera/husk.png", size = 14, spread = 300, at = "anywhere" }, { object = "tanker", image = "vehicles/guard/chimera/husk.png", destroyed = "vehicles/guard/chimera/husk.png", size = 14, spread = 300, at = "anywhere" }, { object = "tanker", image = "vehicles/guard/chimera/husk.png", destroyed = "vehicles/guard/chimera/husk.png", size = 14, spread = 300, at = "anywhere" }, { object = "tanker", image = "vehicles/orks/trukk/husk.png", destroyed = "vehicles/orks/trukk/husk.png", size = 12, spread = 300, at = "anywhere" }, { object = "tanker", image = "vehicles/orks/trukk/husk.png", destroyed = "vehicles/orks/trukk/husk.png", size = 12, spread = 300, at = "anywhere" }, { object = "tanker", image = "vehicles/orks/trukk/husk.png", destroyed = "vehicles/orks/trukk/husk.png", size = 12, spread = 300, at = "anywhere" }]
+
+[conditions.captured_guns]
+title = "Captured Guns"
+text = "You left weapons behind when you withdrew in a hurry, and the enemy is using them."
+weight = 0
+
+[conditions.yours_now]
+title = "Yours Now"
+text = "You captured one of the enemy's heavy weapons earlier. You can use it here, but you only have one crate of ammunition."
+weight = 0
+
+[conditions.burnt_bridge]
+title = "Burnt Bridge"
+text = "You blew up the bridge yourself, so your reserves can't reach you for the first five minutes."
+weight = 0
+
+[conditions.their_supplies_burn]
+title = "Their Supplies Burn"
+text = "You sabotaged the enemy's depot, so it can't use support cards for the first five minutes."
+weight = 0
+
+[conditions.sleepless]
+title = "Sleepless"
+text = "This is your fourth battle in a row without a rest. Everyone starts with a quarter less morale."
+weight = 0
+
+[conditions.rested]
+title = "Rested"
+text = "You gave everyone time to sleep. The wounded are back, and nobody can be pinned for the first minute."
+weight = 0
+
+[conditions.theyve_learned]
+title = "They've Learned"
+text = "You keep using the same support card, so the enemy has brought something to stop it."
+weight = 0
+
+[conditions.debt_called_in]
+title = "Debt Called In"
+text = "Someone you helped earlier pays you back. You choose between troops, supplies and information about the enemy."
+weight = 0

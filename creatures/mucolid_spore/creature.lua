@@ -1,0 +1,33 @@
+-- Drifts up to aircraft and tall walkers and bursts.
+return {
+  name = "Mucolid Spore", plan = "floater", size = 18.6,
+  parts = {
+    chest    = { long = 1.8, wide = 2, art = "sac", box = { 9, 11 }, shape = "blob" },
+    head     = false,
+    mandible = false,
+    lash1    = { pair = true, on = "chest", at = { 1.2, 3.65 }, turn = 20, long = 0.9, wide = 0.7, size = 1, bend = 0, wave = { 45, 1, 0 }, slices = 8, art = "tendril", order = 12, h = 8 },
+    lash2    = { pair = true, on = "chest", at = { 3.03, 1.94 }, turn = 60, long = 0.9, wide = 0.7, size = 1, bend = 0, wave = { 45, 1, 0 }, slices = 8, art = "tendril", order = 12, h = 8 },
+    lash3    = { pair = true, on = "chest", at = { 3.45, -0.68 }, turn = 100, long = 0.9, wide = 0.7, bend = 0, wave = { 45, 1, 0 }, slices = 8, art = "tendril", box = { 3, 23.5 }, shape = "link", order = 12, h = 8 },
+    lash4    = { pair = true, on = "chest", at = { 2.25, -2.98 }, turn = 140, long = 0.9, wide = 0.7, bend = 0, wave = { 45, 1, 0 }, slices = 8, art = "tendril", box = { 3, 23.5 }, shape = "link", order = 12, h = 8 },
+    lash5    = { on = "chest", at = { 0, -4 }, turn = 180, long = 0.9, wide = 0.7, wave = { 45, 1, 0 }, slices = 8, art = "tendril", box = { 3, 23.5 }, shape = "link", order = 12, h = 8 },
+    rim1     = { pair = true, on = "chest", at = { 1.87, 3.61 }, turn = 30, size = 0.8, art = "plate", box = { 13, 11 }, shape = "plate", order = 28, h = 14 },
+    rim2     = { pair = true, on = "chest", at = { 3.75, 0 }, turn = 90, size = 0.8, art = "plate", box = { 13, 11 }, shape = "plate", order = 28, h = 14 },
+    rim3     = { pair = true, on = "chest", at = { 1.87, -3.61 }, turn = 150, size = 0.8, art = "plate", box = { 13, 11 }, shape = "plate", order = 28, h = 14 },
+    spike    = { on = "chest", at = { 0, -4.4 }, turn = 180, size = 0.88, art = "spine", box = { 6.5, 12 }, shape = "spike", order = 34, h = 14 },
+    spike1   = { pair = true, on = "chest", at = { 1.75, 3.99 }, turn = 26, size = 0.88, art = "spine", box = { 6.5, 12 }, shape = "spike", order = 34, h = 14 },
+    spike2   = { pair = true, on = "chest", at = { 3.9, 1 }, turn = 77, size = 0.88, art = "spine", box = { 6.5, 12 }, shape = "spike", order = 34, h = 14 },
+    spike3   = { pair = true, on = "chest", at = { 3.11, -2.8 }, turn = 129, size = 0.88, art = "spine", box = { 6.5, 12 }, shape = "spike", order = 34, h = 14 },
+    cap      = { on = "chest", at = { 0, 0 }, long = 0.85, wide = 0.8, art = "plate", box = { 13, 11 }, shape = "plate", order = 45, h = 14 },
+    eye      = { on = "chest", at = { 0, 0.8 }, size = 0.5, art = "bore", box = { 7.5, 6 }, shape = "eye", order = 46, h = 14, glow = true },
+    eye2     = { pair = true, on = "chest", at = { 1.9, 0.8 }, size = 0.5, art = "bore", box = { 7.5, 6 }, shape = "eye", order = 46, h = 14, glow = true },
+  },
+  roles = { cord = "886664", sac = "f1dcbe" },
+  skins = {
+    kraken = { cord = "88635a", sac = "f0d4a6" },
+    behemoth = { cord = "702227", sac = "b63226" },
+    gorgon = { cord = "726356", sac = "b9d49a" },
+    jormungandr = { cord = "422632", sac = "423c42" },
+    tiamet = { cord = "834135", sac = "e48149" },
+  },
+  body = { health = 80, skill = 0, speed = 50 },
+}

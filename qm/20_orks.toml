@@ -1,0 +1,92 @@
+#:schema https://gamiseus.github.io/schemas/qm.schema.json
+# Orks: resource, buffs, shells, support cards, vehicles and sound lines.
+
+[manifest]
+version = "0.1.0"
+
+# What a mob gives everybody in it. lua/orks.lua hands these out and takes them away, so none runs out by itself.
+[buffs.mob_brave]
+name = "Big mob"
+time = "lasting"
+stack = false
+pin_resist = 100
+
+[buffs.mob_fast]
+name = "Bigger mob"
+time = "lasting"
+stack = false
+move_bonus = 15
+
+[buffs.stuck_in]
+name = "Get stuck in"
+time = "lasting"
+stack = false
+move_bonus = 30
+
+[buffs.waaagh]
+name = "Waaagh!"
+time = "lasting"
+stack = false
+pin_resist = 100
+move_bonus = 45
+
+# What only some of them have.
+[buffs.ork_hidden]
+name = "Hidden"
+time = "lasting"
+stack = false
+stealth = 100
+
+[buffs.steady_grots]
+name = "The Runtherd is watching"
+time = "lasting"
+stack = false
+pin_resist = 60
+
+# An explosion has its weapon's id, so that armour knows what hit it.
+[[explosions]]
+id = "stikkbomb"
+based_on = "frag"
+frag_damage = 75
+
+[[ordnance]]
+id = "stikkbomb"
+sprite = "assets/weapons/top_wh_stikkbomb.png"
+explosion = "stikkbomb"
+range = 300
+
+[[explosions]]
+id = "tankbusta_bomb"
+based_on = "at_grenade"
+at_damage = 320
+at_radius = 70
+frag_damage = 60
+frag_radius = 70
+blast_radius = 0
+blast_damage = 0
+
+[[explosions]]
+id = "bomb_squig"
+based_on = "at_grenade"
+at_damage = 200
+at_radius = 70
+frag_damage = 90
+frag_radius = 80
+blast_radius = 0
+blast_damage = 0
+
+# A Meganob's klaw against a wall. It hurts nobody, and the wall is what comes down.
+[[explosions]]
+id = "klaw_through_a_wall"
+based_on = "strafe"
+frag_damage = 0
+frag_radius = 0
+blast_radius = 0
+blast_damage = 0
+at_damage = 0
+at_radius = 0
+demo_radius = 60
+crater = 0
+size = 0.6
+morale_hit = 0
+stun_range = 0

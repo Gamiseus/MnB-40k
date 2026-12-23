@@ -1,0 +1,269 @@
+#:schema https://gamiseus.github.io/schemas/qm.schema.json
+# What the support cards drop, fire and leave behind. When, where and for whom is in lua/cards.lua.
+
+[manifest]
+version = "0.1.0"
+
+# Shells and bombs. ---------------------------------------------------------------------------------------------------
+[[explosions]]
+id = "card_mortar"
+based_on = "mortar"
+frag_damage = 80
+frag_radius = 60
+blast_radius = 0
+blast_damage = 0
+at_damage = 60
+at_radius = 60
+
+[[explosions]]
+id = "card_basilisk"
+based_on = "artillery"
+frag_damage = 260
+frag_radius = 130
+blast_radius = 120
+blast_damage = 260
+at_damage = 260
+at_radius = 110
+demo_radius = 110
+crater = 14
+size = 5
+morale_hit = 35
+
+# One round of an aircraft's guns.
+[[explosions]]
+id = "card_autocannon"
+based_on = "strafe"
+frag_damage = 75
+frag_radius = 28
+blast_radius = 0
+blast_damage = 0
+at_damage = 45
+at_radius = 34
+demo_radius = 2
+crater = 1
+size = 0.3
+
+[[explosions]]
+id = "card_dakka"
+based_on = "strafe"
+frag_damage = 48
+frag_radius = 30
+blast_radius = 0
+blast_damage = 0
+at_damage = 25
+at_radius = 34
+demo_radius = 2
+crater = 1
+size = 0.3
+
+[[explosions]]
+id = "card_lobba"
+based_on = "mortar"
+frag_damage = 110
+frag_radius = 75
+blast_radius = 0
+blast_damage = 0
+at_damage = 90
+at_radius = 70
+demo_radius = 30
+crater = 6
+size = 1.6
+
+[[explosions]]
+id = "card_burna"
+based_on = "mortar"
+frag_damage = 40
+frag_radius = 55
+blast_radius = 0
+blast_damage = 0
+at_damage = 40
+at_radius = 55
+demo_radius = 10
+crater = 3
+size = 1
+
+# Something heavy that comes down on somebody: scrap, a pod, a crate of squigs.
+[[explosions]]
+id = "card_thump"
+based_on = "strafe"
+frag_damage = 90
+frag_radius = 45
+blast_radius = 0
+blast_damage = 0
+at_damage = 60
+at_radius = 40
+demo_radius = 5
+crater = 0
+size = 0.3
+morale_hit = 10
+
+[[explosions]]
+id = "card_bio"
+based_on = "strafe"
+frag_damage = 120
+frag_radius = 40
+blast_radius = 0
+blast_damage = 0
+at_damage = 110
+at_radius = 40
+demo_radius = 4
+crater = 1
+size = 0.1
+morale_hit = 8
+
+[[explosions]]
+id = "card_mine"
+based_on = "frag"
+frag_damage = 110
+frag_radius = 45
+blast_radius = 0
+blast_damage = 0
+at_damage = 250
+at_radius = 55
+crater = 4
+
+[[explosions]]
+id = "card_hunter"
+based_on = "faust"
+frag_damage = 450
+frag_radius = 30
+blast_radius = 0
+blast_damage = 0
+at_damage = 450
+at_radius = 50
+crater = 4
+size = 1
+
+[[explosions]]
+id = "card_lance"
+based_on = "bomb"
+frag_damage = 500
+frag_radius = 150
+blast_radius = 200
+blast_damage = 500
+at_damage = 1500
+at_radius = 150
+demo_radius = 150
+crater = 18
+size = 6
+morale_hit = 50
+
+[[explosions]]
+id = "card_rok"
+based_on = "bomb"
+frag_damage = 220
+frag_radius = 170
+blast_radius = 110
+blast_damage = 220
+at_damage = 300
+at_radius = 120
+demo_radius = 110
+crater = 15
+size = 5
+morale_hit = 30
+
+[[explosions]]
+id = "card_grot"
+based_on = "artillery"
+frag_damage = 200
+frag_radius = 85
+blast_radius = 40
+blast_damage = 200
+at_damage = 220
+at_radius = 70
+crater = 8
+size = 2.5
+
+[[explosions]]
+id = "card_stikkbomb"
+based_on = "frag"
+frag_damage = 75
+frag_radius = 50
+blast_radius = 0
+blast_damage = 0
+at_damage = 30
+at_radius = 40
+crater = 2
+size = 0.6
+
+[[explosions]]
+id = "card_crash"
+based_on = "bomb"
+frag_damage = 120
+frag_radius = 90
+blast_radius = 0
+blast_damage = 0
+at_damage = 100
+at_radius = 70
+size = 3
+
+# What steers by itself. ----------------------------------------------------------------------------------------------
+[[ordnance]]
+id = "card_rokkit"
+kind = "launcher"
+sprite = "assets/weapons/side_wh_rokkit_launcha.png"
+explosion = "rokkit_launcha"
+speed = 480
+range = 1600
+guided = { turn_rate = 70, seek = 150, targets = "both" }
+
+[[ordnance]]
+id = "card_hunter"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "card_hunter"
+speed = 650
+range = 1600
+guided = { turn_rate = 240, seek = 200, targets = "both", top_attack = true }
+
+[[ordnance]]
+id = "card_grot"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_big_bomb.png"
+explosion = "card_grot"
+speed = 260
+range = 1600
+guided = { turn_rate = 200, seek = 300, targets = "both" }
+
+[[ordnance]]
+id = "card_spore_mine"
+kind = "loiter"
+sprite = "assets/weapons/top_wh_spore_mine.png"
+explosion = "spore_mine"
+speed = 160
+loiter = 4
+radius = 60
+guided = { turn_rate = 180, seek = 260, targets = "both" }
+
+# What it does to people. ---------------------------------------------------------------------------------------------
+[buffs.card_shaken]
+name = "Shaken"
+time = 10
+stack = false
+move_bonus = -45
+skill_bonus = -20
+
+[buffs.card_tendrils]
+name = "Tendrils"
+time = 2
+stack = false
+move_bonus = -50
+
+[buffs.card_hidden]
+name = "Spore cloud"
+time = 2
+stack = false
+stealth = 85
+
+[buffs.card_beer]
+name = "Fungus beer"
+time = 20
+stack = false
+skill_bonus = -60
+
+[buffs.card_bloom]
+name = "Adrenal bloom"
+time = 10
+stack = false
+pin_resist = 100
+move_bonus = 25

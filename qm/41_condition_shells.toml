@@ -1,0 +1,21 @@
+#:schema https://gamiseus.github.io/schemas/qm.schema.json
+# What falls on a battle because of its conditions.
+
+[manifest]
+version = "0.1.0"
+
+# The mining city that drives past Calder's Thirst and shoots at both sides.
+[[explosions]]
+id = "crawler_shell"
+based_on = "artillery"
+frag_damage = 90
+frag_radius = 120
+
+[[ordnance]]
+id = "crawler_shells"
+kind = "artillery"
+explosion = "crawler_shell"
+shots = 4
+spread = 160
+delay = 4
+interval = 1.5

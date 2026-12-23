@@ -1,0 +1,17 @@
+#:schema https://gamiseus.github.io/schemas/qm.schema.json
+# Astra Militarum: resource, buffs, shells, support cards, vehicles and sound lines.
+
+[manifest]
+version = "0.1.0"
+
+# An explosion has its weapon's id, so that armour knows what hit it.
+[[explosions]]
+id = "frag_grenade"
+based_on = "frag"
+frag_damage = 75
+
+[[ordnance]]
+id = "frag_grenade"
+sprite = "assets/weapons/top_wh_frag_grenade.png"
+explosion = "frag_grenade"
+range = 300

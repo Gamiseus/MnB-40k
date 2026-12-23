@@ -1,0 +1,315 @@
+#:schema https://gamiseus.github.io/schemas/qm.schema.json
+# Mud and Blood 40000: the module lines, the few patches, and tables every army shares.
+# Each army's own tables are in qm/.
+
+[manifest]
+version = "0.1.0"
+
+# Start-up, once the game's own files are loaded. core.lua loads the rest.
+[[patches]]
+[patches.pattern]
+id = "mud_and_blood_40000:require"
+target = "main.lua"
+pattern = 'require "includes/directives"'
+position = "after"
+payload = 'require "mud_and_blood_40000/core"'
+
+# Once main.lua is through: the first frame then checks the packs, with every image and weapon there.
+[[patches]]
+[patches.copy]
+id = "mud_and_blood_40000:boot"
+target = "main.lua"
+position = "append"
+payload = """
+
+if MnB40k and MnB40k.boot then MnB40k.boot() end
+"""
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:core"
+source = "lua/core.lua"
+name = "mud_and_blood_40000/core"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:shots"
+source = "lua/weapons.lua"
+name = "mud_and_blood_40000/shots"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:army"
+source = "lua/army.lua"
+name = "mud_and_blood_40000/army"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:groups"
+source = "lua/groups.lua"
+name = "mud_and_blood_40000/groups"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:hands"
+source = "lua/hands.lua"
+name = "mud_and_blood_40000/hands"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:guard_rules"
+source = "lua/guard.lua"
+name = "mud_and_blood_40000/guard"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:orks_rules"
+source = "lua/orks.lua"
+name = "mud_and_blood_40000/orks"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:swarm_rules"
+source = "lua/swarm.lua"
+name = "mud_and_blood_40000/swarm"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:muster"
+source = "lua/muster.lua"
+name = "mud_and_blood_40000/muster"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:battle"
+source = "lua/battle.lua"
+name = "mud_and_blood_40000/battle"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:director"
+source = "lua/director.lua"
+name = "mud_and_blood_40000/director"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:missions"
+source = "lua/missions.lua"
+name = "mud_and_blood_40000/missions"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes"
+source = "lua/modes.lua"
+name = "mud_and_blood_40000/modes"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign"
+source = "lua/campaign.lua"
+name = "mud_and_blood_40000/campaign"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_effects"
+source = "lua/campaign/effects.lua"
+name = "mud_and_blood_40000/campaign/effects"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_sites"
+source = "lua/campaign/sites.lua"
+name = "mud_and_blood_40000/campaign/sites"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_front"
+source = "lua/campaign/front.lua"
+name = "mud_and_blood_40000/campaign/front"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_people"
+source = "lua/campaign/people.lua"
+name = "mud_and_blood_40000/campaign/people"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_money"
+source = "lua/campaign/money.lua"
+name = "mud_and_blood_40000/campaign/money"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_rivals"
+source = "lua/campaign/rivals.lua"
+name = "mud_and_blood_40000/campaign/rivals"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_types"
+source = "lua/campaign/types.lua"
+name = "mud_and_blood_40000/campaign/types"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_causes"
+source = "lua/campaign/causes.lua"
+name = "mud_and_blood_40000/campaign/causes"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_generator"
+source = "lua/campaign/generator.lua"
+name = "mud_and_blood_40000/campaign/generator"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_offers"
+source = "lua/campaign/offers.lua"
+name = "mud_and_blood_40000/campaign/offers"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_story"
+source = "lua/campaign/story.lua"
+name = "mud_and_blood_40000/campaign/story"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_events"
+source = "lua/campaign/events.lua"
+name = "mud_and_blood_40000/campaign/events"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_event_rules"
+source = "lua/campaign/event_rules.lua"
+name = "mud_and_blood_40000/campaign/event_rules"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_custom"
+source = "lua/campaign/custom.lua"
+name = "mud_and_blood_40000/campaign/custom"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:world"
+source = "lua/world.lua"
+name = "mud_and_blood_40000/world"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay"
+source = "lua/freeplay.lua"
+name = "mud_and_blood_40000/freeplay"
+before = "main.lua"
+
+# The pages: what they are drawn with, and then each family of them. ui.lua loads those in pages/.
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:ui"
+source = "lua/ui.lua"
+name = "mud_and_blood_40000/ui"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_looks"
+source = "lua/pages/looks.lua"
+name = "mud_and_blood_40000/pages/looks"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_cards"
+source = "lua/pages/cards.lua"
+name = "mud_and_blood_40000/pages/cards"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_armies"
+source = "lua/pages/armies.lua"
+name = "mud_and_blood_40000/pages/armies"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_debrief"
+source = "lua/pages/debrief.lua"
+name = "mud_and_blood_40000/pages/debrief"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_gallery"
+source = "lua/pages/gallery.lua"
+name = "mud_and_blood_40000/pages/gallery"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:screens"
+source = "lua/screens.lua"
+name = "mud_and_blood_40000/screens"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:synapse"
+source = "lua/synapse.lua"
+name = "mud_and_blood_40000/synapse"
+before = "main.lua"
+
+# The armies.
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:guard"
+source = "factions/guard.lua"
+name = "mud_and_blood_40000/factions/guard"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:orks"
+source = "factions/orks.lua"
+name = "mud_and_blood_40000/factions/orks"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:tyranids"
+source = "factions/tyranids.lua"
+name = "mud_and_blood_40000/factions/tyranids"
+before = "main.lua"

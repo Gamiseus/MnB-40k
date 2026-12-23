@@ -1,0 +1,48 @@
+-- Every body part the Tyranids share, on parts.png. Each: { x, y, width, height, joint x, joint y, far joint x, far joint y }.
+-- The joints are counted from the upper left corner of the box: where the part hangs, and where the next one hangs on it.
+-- Everything faces down and is a left part. art: painted pixels for one pixel of the plan.
+-- "bore@glow" and "brain@glow" are only the light that is added to those two; "wing@folded" is the wing laid back.
+-- mask.png says which colour is which: red shell, green skin, blue under, yellow cord, cyan sac, magenta acid.
+return {
+  art = 4,
+  roles = { shell = "59376d", skin = "f1dcbe", under = "886664", cord = "d79e88", sac = "d79e88", acid = "b9d652" },
+  mask = { "shell", "skin", "under", "cord", "sac", "acid" },
+  pieces = {
+    barrel = { 596, 10, 78, 162, 39, 60, 39, 150, art = 6 },
+    belly = { 212, 10, 112, 120, 56, 60 },
+    bore = { 712, 305, 63, 54, 31.2, 27, art = 6 },
+    ["bore@glow"] = { 10, 399, 63, 54, 31.2, 27, art = 6 },
+    brain = { 380, 182, 64, 72, 32, 36 },
+    ["brain@glow"] = { 454, 182, 64, 72, 32, 36 },
+    chest = { 10, 182, 64, 102, 32, 53.2 },
+    chest_broad = { 334, 10, 102, 116, 50.8, 59.6 },
+    chimney = { 136, 305, 40, 58, 20, 25.2, 20, 47.2 },
+    crown = { 260, 305, 70, 56, 34.8, 28 },
+    fan = { 10, 305, 68, 61, 34.8, 18.4 },
+    fangs = { 129, 399, 75, 42, 37.8, 13.2, 37.8, 30, art = 6 },
+    foot = { 664, 305, 38, 48, 16.8, 16.8, 20.8, 38.8 },
+    forearm = { 498, 305, 36, 52, 18, 18, 18, 40.8 },
+    gullet = { 340, 305, 90, 84, 45, 42, art = 6 },
+    hand = { 682, 182, 58, 68, 32, 22.8, 32, 44.8 },
+    head = { 528, 182, 56, 68, 28, 20, 28, 58 },
+    head_dome = { 234, 182, 56, 72, 28, 24, 28, 62 },
+    leg_spike = { 640, 182, 32, 68, 16, 10, 10.8, 60.8 },
+    limb = { 594, 182, 36, 68, 18, 16, 18, 56 },
+    link = { 544, 305, 68, 48, 34, 16, 34, 36 },
+    mandible = { 83, 399, 36, 51, 16.8, 13.2, 13.8, 39, art = 6 },
+    mantle = { 504, 10, 82, 110, 46, 10.8, 66, 102 },
+    petal = { 300, 182, 70, 72, 34.8, 16, 34, 62 },
+    pincer = { 152, 182, 72, 113, 25.8, 21, 45, 97.2, art = 6 },
+    plate = { 186, 305, 64, 56, 32, 30 },
+    sac = { 440, 305, 48, 56, 24, 28 },
+    scythe = { 84, 182, 58, 90, 24, 14, 8.8, 82, spine = { { 24, 14 }, { 40.8, 34 }, { 38, 54 }, { 25.2, 70 }, { 8.8, 82 } } },
+    shield = { 10, 10, 80, 134, 40, 66.8 },
+    spine = { 88, 305, 38, 60, 18.8, 17.2, 16.8, 51.2 },
+    sword = { 684, 10, 40, 106, 12, 14, 10, 98 },
+    tail_tip = { 622, 305, 32, 48, 14, 10, 22, 40 },
+    tendril = { 734, 10, 24, 106, 12, 13.2, 12, 92.4 },
+    wing = { 100, 10, 102, 122, 53.2, 9.2, 8.4, 112 },
+    ["wing@folded"] = { 446, 10, 48, 112, 18, 14, 26, 102 },
+    wound = { 750, 182, 60, 64, 28, 34 },
+  },
+}

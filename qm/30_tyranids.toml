@@ -1,0 +1,5 @@
+#:schema https://gamiseus.github.io/schemas/qm.schema.json
+# Tyranids: resource, buffs, shells, support cards and sound lines.
+
+[manifest]
+version = "0.1.0"

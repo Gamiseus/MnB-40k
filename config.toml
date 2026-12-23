@@ -1,0 +1,24 @@
+# Options and keys. The keys that choose a group are in lua/hands.lua, since they only count in our battles.
+# All of them can be changed under Controls.
+#
+# An option looks like this:
+#
+# [[options]]
+# id = "rowdiness"
+# label = "Rowdy Orks"
+# type = "cycle"
+# options = ["well_behaved", "proppa", "ladz"]
+# labels = ["Well-behaved", "Proppa", "Ladz will be ladz"]
+# default = "proppa"
+# description = "How often Orks fight each other."
+#
+# And a key:
+#
+# [[keybinds]]
+# id = "mud_and_blood_40000_example"
+# name = "Example"
+# tab = "Mud and Blood 40000"
+# default = "g"
+# on_trigger = "MnB40k.example"
+
+name = "Mud and Blood 40000"
