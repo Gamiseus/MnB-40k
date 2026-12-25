@@ -1,0 +1,30 @@
+-- The Barbgaunt's own: half of it is the launcher, and everything it does goes by its weight.
+return {
+  idle = { like = "idle",
+    {},
+    { gun = { wide = 1.05 }, loop = { size = 1.04 } },
+    {},
+  },
+  -- Drawn together and flung back so that it nearly sits down.
+  fire = { like = "fire", times = { 0.1, 0.16, 0.2 },
+    { chest = { y = -4.5, turn = 8 }, head = { y = -1, turn = -12 }, gun = { y = -4.5, long = 0.9, wide = 1.14 }, bore = { size = 1.4, glow = 2 }, loop = { bend = -16, size = 1.08 }, barb1 = 24, barb2 = 30, barb3 = 36, mid = 20, tail = { bend = 40 } },
+    { chest = { y = -2.4, turn = 4 }, gun = { y = -2, wide = 1.06 }, loop = { size = 1.03 }, barb1 = 10, barb2 = 12, barb3 = 14, mid = 8, tail = { bend = 20 } },
+    { chest = { y = -0.8, turn = 1 }, gun = { y = -0.6 } },
+  },
+  cower = { like = "cower",
+    { gun = { y = -2, long = 0.92, h = 5 }, bore = { h = 5 }, mid = { turn = -34, h = 4 } },
+    { gun = { y = -2, long = 0.92, h = 5 }, bore = { h = 5 }, mid = { turn = -34, h = 4 } },
+  },
+  -- It has no arms to strike with: the launcher comes round like a club.
+  slash = { hit = 2, times = { 0.27, 0.08, 0.22 }, with = "gun",
+    { chest = { turn = -20, y = -2.5 }, head = 12, gun = { turn = -10, y = -2 }, loop = { bend = -10 }, mid = 10, tail = { bend = 40 } },
+    { chest = { turn = 26, y = 4 }, head = { turn = -14, y = 1 }, gun = { turn = 14, y = 4 }, loop = { bend = -30 }, mid = 24, tail = { bend = -50 } },
+    { chest = { turn = 12, y = 1.5 }, head = -6, gun = { turn = 6, y = 1 }, tail = { bend = -16 } },
+  },
+  slash2 = { like = "slash" },
+  dead = { like = "dead",
+    {},
+    { gun = { turn = -8, h = 5 }, loop = { bend = 16, h = 5 } },
+    { gun = { turn = -26, x = -3, h = 1 }, bore = { glow = false, h = 1 }, loop = { bend = 60, h = 1 }, brain = { h = 3 } },
+  },
+}

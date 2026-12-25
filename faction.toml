@@ -167,11 +167,11 @@ stun_range = 24
 [[explosions]]
 id = "rokkit_launcha"
 based_on = "faust"
-frag_damage = 160
+frag_damage = 210
 frag_radius = 32
 blast_radius = 0
 blast_damage = 0
-at_damage = 160
+at_damage = 210
 at_radius = 32
 demo_radius = 25
 crater = 4
@@ -915,7 +915,7 @@ top_sprite = "assets/weapons/top_wh_rokkit_launcha.png"
 side_sprite = "assets/weapons/side_wh_rokkit_launcha.png"
 mag_sprite = "assets/weapons/top_wh_living.png"
 sound = "shrekShot"
-stats = { action = "bolt", class = "", maxAmmo = 1, range = 360, damage = 160, recoil = 0, bulk = 14, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
+stats = { action = "bolt", class = "", maxAmmo = 1, range = 360, damage = 210, recoil = 0, bulk = 14, rof = 1, rofTime = 99, jam = 0, rgCapable = 0 }
 fires = "rokkit_launcha"
 
 [[weapons]]
@@ -1143,7 +1143,7 @@ top_sprite = "assets/weapons/top_wh_fleshborer.png"
 side_sprite = "assets/weapons/side_wh_fleshborer.png"
 mag_sprite = "assets/weapons/top_wh_living.png"
 sound = "kitchenSinkHit"
-stats = { action = "auto", class = "", maxAmmo = 10, range = 235, damage = 50, recoil = 2, bulk = 4, rof = 3, rofTime = 0.2, jam = 0, rgCapable = 0 }
+stats = { action = "auto", class = "", maxAmmo = 10, range = 235, damage = 36, recoil = 2, bulk = 4, rof = 3, rofTime = 0.2, jam = 0, rgCapable = 0 }
 
 [[weapons]]
 tag = "wh_devourer"
@@ -1155,7 +1155,7 @@ top_sprite = "assets/weapons/top_wh_devourer.png"
 side_sprite = "assets/weapons/side_wh_devourer.png"
 mag_sprite = "assets/weapons/top_wh_living.png"
 sound = "gunPop7"
-stats = { action = "auto", class = "", maxAmmo = 40, range = 200, damage = 22, recoil = 1, bulk = 4, rof = 16, rofTime = 0.07, jam = 0, rgCapable = 0 }
+stats = { action = "auto", class = "", maxAmmo = 40, range = 200, damage = 17, recoil = 1, bulk = 4, rof = 16, rofTime = 0.07, jam = 0, rgCapable = 0 }
 
 [[weapons]]
 tag = "wh_deathspitter"
@@ -1417,3 +1417,6 @@ top_sprite = "assets/weapons/top_wh_crushing_claws.png"
 side_sprite = "assets/weapons/side_wh_crushing_claws.png"
 stats = { bulk = 26, jam = 0 }
 melee_damage = 140
+
+[hooks]
+lua = "lua/sounds/hook.lua"

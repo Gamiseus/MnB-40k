@@ -125,7 +125,7 @@ crater = 4
 [[explosions]]
 id = "card_hunter"
 based_on = "faust"
-frag_damage = 450
+frag_damage = 200
 frag_radius = 30
 blast_radius = 0
 blast_damage = 0
@@ -197,12 +197,41 @@ at_damage = 100
 at_radius = 70
 size = 3
 
+# As a Rokkit Boy's, and as a Biovore's: a table in qm/ can't name an explosion of faction.toml.
+[[explosions]]
+id = "card_rokkit"
+based_on = "faust"
+frag_damage = 160
+frag_radius = 32
+blast_radius = 0
+blast_damage = 0
+at_damage = 160
+at_radius = 32
+demo_radius = 25
+crater = 4
+size = 0.8
+morale_hit = 12
+
+[[explosions]]
+id = "card_spore_mine"
+based_on = "contact"
+frag_damage = 90
+frag_radius = 50
+blast_radius = 0
+blast_damage = 0
+at_damage = 60
+at_radius = 50
+demo_radius = 5
+crater = 1
+size = 0.4
+morale_hit = 12
+
 # What steers by itself. ----------------------------------------------------------------------------------------------
 [[ordnance]]
 id = "card_rokkit"
 kind = "launcher"
-sprite = "assets/weapons/side_wh_rokkit_launcha.png"
-explosion = "rokkit_launcha"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "card_rokkit"
 speed = 480
 range = 1600
 guided = { turn_rate = 70, seek = 150, targets = "both" }
@@ -229,8 +258,9 @@ guided = { turn_rate = 200, seek = 300, targets = "both" }
 id = "card_spore_mine"
 kind = "loiter"
 sprite = "assets/weapons/top_wh_spore_mine.png"
-explosion = "spore_mine"
+explosion = "card_spore_mine"
 speed = 160
+shot_chance = 0
 loiter = 4
 radius = 60
 guided = { turn_rate = 180, seek = 260, targets = "both" }

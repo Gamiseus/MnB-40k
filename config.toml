@@ -1,18 +1,7 @@
 # Options and keys. The keys that choose a group are in lua/hands.lua, since they only count in our battles.
 # All of them can be changed under Controls.
 #
-# An option looks like this:
-#
-# [[options]]
-# id = "rowdiness"
-# label = "Rowdy Orks"
-# type = "cycle"
-# options = ["well_behaved", "proppa", "ladz"]
-# labels = ["Well-behaved", "Proppa", "Ladz will be ladz"]
-# default = "proppa"
-# description = "How often Orks fight each other."
-#
-# And a key:
+# A key looks like this:
 #
 # [[keybinds]]
 # id = "mud_and_blood_40000_example"
@@ -22,3 +11,104 @@
 # on_trigger = "MnB40k.example"
 
 name = "Mud and Blood 40000"
+
+[[options]]
+id = "rowdiness"
+label = "Rowdy Orks"
+type = "cycle"
+options = ["well_behaved", "proppa", "ladz"]
+labels = ["Well-behaved", "Proppa", "Ladz will be ladz"]
+default = "proppa"
+description = "How often Orks fight each other, on both sides. Well-behaved Orks mostly leave it at threats, and none of them dies of it. Ladz will be ladz makes it happen nearly twice as often."
+
+[[options]]
+id = "front"
+label = "Main menu"
+type = "cycle"
+options = ["ours", "game"]
+labels = ["Mud and Blood 40000", "The game's own"]
+default = "ours"
+description = "Which main menu you see. With the game's own, Campaign, Classic, Mazocore and Trench are back in their places, and this mod's modes are on the Mods page, under Operations. Nothing you have earned in either is changed."
+
+[[options]]
+id = "field_cap"
+label = "People on the field"
+type = "cycle"
+options = [120, 200, 300]
+labels = ["120", "200", "300"]
+default = 200
+description = "How many people can be on the battlefield at once, both sides together. The rest of each force waits and comes on as others fall. A lower number runs better on a slower computer."
+
+[[options]]
+id = "our_music"
+label = "Music"
+type = "slider"
+min = 0
+max = 100
+step = 10
+default = 60
+description = "How loud this mod's music is on its pages and in the hubs, in percent. Battles have none. Turning off the game's own music turns this off as well."
+
+[[options]]
+id = "voices"
+label = "Voices"
+type = "slider"
+min = 0
+max = 100
+step = 10
+default = 100
+description = "How loud soldiers shout, in percent. At 0 nobody says anything. The Tyranids have a volume of their own, under Modular Creatures."
+
+[[options]]
+id = "blood"
+label = "Blood"
+type = "cycle"
+options = ["all", "some", "none"]
+labels = ["All", "Some", "None"]
+default = "all"
+description = "How much blood the wounded leave on the ground. What the Tyranids leave is set under Modular Creatures."
+
+[[options]]
+id = "text_size"
+label = "Size of longer texts"
+type = "cycle"
+options = [100, 110, 120]
+labels = ["Normal", "Larger", "Largest"]
+default = 100
+description = "How large the longer texts on this mod's pages are. A text that wouldn't fit its place any more is drawn as large as it can be."
+
+[[options]]
+id = "hints"
+label = "Hints"
+type = "cycle"
+options = ["on", "off"]
+labels = ["On", "Off"]
+default = "on"
+description = "Short hints in your battles about how to command. Each goes away for good once you have done what it says. You can read all of them again in a battle: open the pause menu and choose Keys and hints."
+
+[[options]]
+id = "shake"
+label = "Screen shake"
+type = "cycle"
+options = ["on", "off"]
+labels = ["On", "Off"]
+default = "on"
+description = "Whether the screen shakes when something large explodes."
+
+[[options]]
+id = "captions"
+label = "Captions for warning sounds"
+type = "cycle"
+options = ["off", "on"]
+labels = ["Off", "On"]
+default = "off"
+description = "Sounds that warn you are also written on the screen: a shell on its way down, an aircraft, Orks working themselves up, the ground about to crack."
+
+[[options]]
+id = "side_colours"
+label = "Colours of the two sides"
+type = "cycle"
+options = ["blue_orange", "yellow_blue", "turquoise_red"]
+labels = ["Blue and orange", "Yellow and blue", "Turquoise and red"]
+default = "blue_orange"
+description = "The colours of the markers and zones in a battle, yours first and the enemy's second. Pick another pair if you find these two hard to tell apart."

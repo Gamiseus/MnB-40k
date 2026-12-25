@@ -1,0 +1,857 @@
+#:schema https://gamiseus.github.io/schemas/qm.schema.json
+# The map types: ice. The places every map names are listed in 50_maps_a.toml.
+
+[manifest]
+version = "0.1.0"
+
+# Frozen Harbour ---------------------------------------------------------------------------------
+# Grain ships that never got away, frozen in beside each other with their bows to the quay. On the quay
+# there is a road and there are cranes. Out on the ice it is quick going, with nothing but the hulls to hide behind.
+[map_types.frozen_harbour]
+name = "Frozen Harbour"
+length = 9000
+height = 2160
+background = "bgSnow"
+ground = { spots = 0, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 400, to = 1100, top = 389, bottom = 1771 },
+  { kind = "place", name = "defender_start", from = 8000, to = 8850, top = 389, bottom = 1771 },
+  { kind = "place", name = "objective_a", x = 2400, y = 1100, radius = 260 },
+  { kind = "place", name = "objective_b", x = 4500, y = 980, radius = 400 },
+  { kind = "place", name = "objective_c", x = 6600, y = 1100, radius = 260 },
+  { kind = "place", name = "flank_north", from = 1100, to = 8000, top = 60, bottom = 400 },
+  { kind = "place", name = "flank_south", from = 1100, to = 8000, top = 1900, bottom = 2130 },
+  { kind = "place", name = "landing", x = 7800, y = 1000, radius = 200 },
+  { kind = "place", name = "road", from = 0, to = 9000, top = 1740, bottom = 1860 },
+]
+fixed = [
+  { image = "burnedSpot", as = "decal", x = 7800, y = 1000, scale = 1.7 },
+  { group = "holds", x = 2400, y = 1100 },
+  { group = "berths", x = 4500, y = 980 },
+  { group = "holds", x = 6600, y = 1100 },
+]
+
+[map_types.frozen_harbour.groups.quay_road]
+span = "along"
+road = "cobble"
+area = { top = 1800, bottom = 1800 }
+
+# The quay.
+[map_types.frozen_harbour.groups.quay]
+members = [{ image = "cobblePad", layer = "ground" }]
+pattern = { kind = "grid", spacing = [382, 87] }
+area = { from = 31, to = 8923, top = 1789, bottom = 1952 }
+scale = 0.62
+rotation = 0
+keep_start_clear = 0
+priority = 96
+
+[map_types.frozen_harbour.groups.quay_edge]
+members = [{ image = "brestWall", layer = "ground" }]
+span = "along"
+area = { top = 1650, bottom = 1650 }
+priority = 95
+
+# Objective B, the middle: a ship they were unloading, two that froze together, or one the ice has crushed.
+[map_types.frozen_harbour.groups.berths]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "unloading", prefab = [
+    { image = "lvcpSprite", dx = -60, dy = -60, rotation = 90, size = 25, cover = { shape = "box", value = 55, width = 340, length = 1159 } },
+    { image = "hbeam", dx = -60, dy = -330, rotation = 90, size = 36, cover = false },
+    { image = "cargoCrate", dx = 250, dy = -200, size = 20, cover = { shape = "box", value = 50, width = 120, length = 120 } },
+    { image = "cargoCrate", dx = 260, dy = -60, size = 17, cover = { shape = "box", value = 50, width = 110, length = 110 } },
+    { image = "cargoCrate", dx = -330, dy = 120, size = 20, cover = { shape = "box", value = 50, width = 120, length = 120 } },
+    { image = "coil1", dx = 300, dy = 170, cover = { shape = "round", value = 50, radius = 85 } },
+    { object = "sandBags", dx = 330, dy = -330, rotation = 90 },
+    { object = "sandBags", dx = -360, dy = -200, rotation = 90 },
+    { object = "sandBags", dx = -330, dy = 300, rotation = 90 },
+    { object = "sandBags", dx = 300, dy = 330, rotation = 90 },
+  ] },
+  { id = "frozen_together", prefab = [
+    { image = "lvcpSprite", dx = -220, dy = -120, rotation = 90, size = 19, cover = { shape = "box", value = 55, width = 258, length = 881 } },
+    { image = "lvcpSprite", dx = 110, dy = 40, rotation = 97, size = 19, cover = { shape = "box", value = 55, width = 258, length = 881 } },
+    { image = "bridgeVertical", dx = -60, dy = -60, rotation = 90, size = 3.5, cover = false },
+    { object = "sandBags", dx = -460, dy = -200, rotation = 90 },
+    { object = "sandBags", dx = -460, dy = 150, rotation = 90 },
+    { object = "sandBags", dx = 360, dy = -180, rotation = 90 },
+    { object = "sandBags", dx = 350, dy = 240, rotation = 90 },
+    { object = "barrelWall", dx = -40, dy = 350 },
+    { object = "barrelWall", dx = 260, dy = -330 },
+  ] },
+  { id = "crushed", prefab = [
+    { image = "lvcpSprite", dx = -90, dy = -230, rotation = 80, size = 17, cover = { shape = "box", value = 55, width = 231, length = 788 } },
+    { image = "lvcpSprite", dx = 80, dy = 260, rotation = 104, size = 14, cover = { shape = "box", value = 55, width = 210, length = 560 } },
+    { image = "deepCrater", as = "decal", dx = 20, dy = 60 },
+    { image = "rock4", dx = -280, dy = 60, size = 11, cover = { shape = "box", value = 60, width = 134, length = 106 } },
+    { image = "rock2", dx = 300, dy = -60, size = 12, cover = { shape = "box", value = 60, width = 113, length = 143 } },
+    { image = "rock5", dx = -240, dy = 280, size = 11, cover = { shape = "box", value = 60, width = 99, length = 98 } },
+    { object = "rubble", dx = 200, dy = 90 },
+    { object = "sandBags", dx = -380, dy = -220, rotation = 90 },
+    { object = "sandBags", dx = 270, dy = -280, rotation = 90 },
+    { object = "sandBags", dx = -90, dy = 240, rotation = 90 },
+    { object = "sandBags", dx = 370, dy = 200, rotation = 90 },
+  ] },
+]
+
+# Objectives A and C: a camp of the crews on the ice, or a crane that went through it.
+[map_types.frozen_harbour.groups.holds]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "camp", prefab = [
+    { image = "tent_roof", destroyed = "tent_destroyed", dx = -110, dy = -110, cover = { shape = "box", value = 50, width = 210, length = 210 } },
+    { image = "tent_roof", destroyed = "tent_destroyed", dx = 120, dy = -110, cover = { shape = "box", value = 50, width = 210, length = 210 } },
+    { image = "burnedSpot", as = "decal", dy = 110 },
+    { object = "barrelWall", dx = -190, dy = 120 },
+    { object = "sandBags", dx = -270, dy = -90, rotation = 90 },
+    { object = "sandBags", dx = 270, dy = -90, rotation = 90 },
+    { object = "sandBags", dx = 150, dy = 150, rotation = 90 },
+  ] },
+  { id = "crane", prefab = [
+    { image = "antena_destroyed", dy = -60, size = 24, cover = { shape = "box", value = 45, width = 350, length = 260 } },
+    { image = "coil1", dx = 190, dy = 110, size = 11, cover = { shape = "round", value = 50, radius = 90 } },
+    { object = "obstacle", dx = -190, dy = 120 },
+    { object = "sandBags", dx = -250, dy = -120, rotation = 90 },
+    { object = "sandBags", dx = 60, dy = 170, rotation = 90 },
+    { object = "sandBags", dx = 260, dy = -90, rotation = 90 },
+  ] },
+  { id = "boats", prefab = [
+    { image = "lvcpSprite", dx = -90, dy = -120, rotation = -8, size = 6.5, cover = { shape = "box", value = 50, width = 300, length = 100 } },
+    { image = "lvcpSprite", dx = 60, dy = 80, rotation = 12, size = 6.5, cover = { shape = "box", value = 50, width = 300, length = 100 } },
+    { object = "ammoCrate", dx = -170, dy = 60, rotation = 10 },
+    { object = "sandBags", dx = -270, dy = 20, rotation = 90 },
+    { object = "sandBags", dx = 240, dy = -90, rotation = 90 },
+    { object = "sandBags", dx = -40, dy = 190, rotation = 90 },
+  ] },
+]
+
+[map_types.frozen_harbour.groups.landing_yard]
+members = [{ id = "yard", image = "crater", as = "decal" }]
+count = 1
+area = { from = 7800, to = 7801, top = 1000, bottom = 1001 }
+priority = 80
+
+[map_types.frozen_harbour.groups.landing_yard.children.rim]
+members = [{ object = "sandBags", rotation = 90 }]
+by_parent = { yard = { pattern = "ring", pattern_count = 9, pattern_radius = 245 } }
+rotation = 0
+
+# The other ships, bows to the quay.
+[map_types.frozen_harbour.groups.ships]
+members = [
+  { image = "lvcpSprite", rotation = 90, size = 18, cover = { shape = "box", value = 55, width = 244, length = 834 } },
+  { image = "lvcpSprite", rotation = 90, size = 16, cover = { shape = "box", value = 55, width = 217, length = 742 } },
+]
+pattern = { kind = "grid", spacing = [1500, 12] }
+area = { from = 88, to = 7592, top = 1125, bottom = 1135 }
+rotation = 0
+rotation_jitter = 3
+near = [{ group = "landing_yard", weight = -10, range = 230 }]
+priority = 60
+
+[map_types.frozen_harbour.groups.outer_ships]
+members = [
+  { image = "lvcpSprite", rotation = 90, size = 13, cover = { shape = "box", value = 55, width = 176, length = 602 } },
+  { image = "lvcpSprite", rotation = 90, size = 11, cover = { shape = "box", value = 55, width = 149, length = 510 } },
+]
+count = 6
+area = { from = 1500, to = 7600, top = 420, bottom = 560 }
+spacing = { min = 780 }
+rotation = 0
+rotation_jitter = 12
+priority = 58
+
+# Where the ice is thin, with the cracks round it.
+[map_types.frozen_harbour.groups.thin_ice]
+members = [{ image = "bigWater", as = "decal" }]
+count = 13
+scale = { average = 0.33, min = 0.24, max = 0.45 }
+area = { from = 1200, to = 7800, top = 120, bottom = 1560 }
+spacing = { min = 620 }
+near = [{ group = "landing_yard", weight = -10, range = 330 }, { group = "objects", weight = -10, range = 110 }]
+mark = { kind = "thin_ice", radius = 85, effects = ["mud_and_blood_40000:map_mire"] }
+priority = 57
+
+[map_types.frozen_harbour.groups.thin_ice.children.cracks]
+members = [{ image = "uxoCrater", as = "decal" }]
+per_parent = { min = 3, max = 5 }
+parent_distance = { min = 70, max = 150 }
+scale = { average = 2.2, min = 1.5, max = 3 }
+
+[map_types.frozen_harbour.groups.cracks]
+members = [{ image = "uxoCrater", as = "decal" }]
+count = 60
+scale = { average = 2.4, min = 1.4, max = 3.6 }
+spacing = 190
+area = { top = 40, bottom = 1610 }
+near = [{ group = "landing_yard", weight = -10, range = 200 }]
+priority = 33
+
+# Ridges of broken ice.
+[map_types.frozen_harbour.groups.pressure_ridges]
+members = [{ rock = 1 }, { rock = 2 }, { rock = 3 }, { rock = 4 }]
+count = 90
+scale = { average = 1.5, min = 0.9, max = 2.3 }
+area = { from = 1000, to = 8000, top = 40, bottom = 1580 }
+clumps = { count = 26, radius = 190 }
+spacing = { min = 80 }
+near = [{ group = "landing_yard", weight = -10, range = 260 }]
+priority = 42
+
+# The cranes on the quay.
+[map_types.frozen_harbour.groups.cranes]
+members = [{ image = "hbeam", layer = "over" }]
+pattern = { kind = "grid", spacing = [1080, 12] }
+area = { from = 790, to = 7391, top = 1755, bottom = 1765 }
+scale = 3.4
+rotation = 0
+overlap = true
+
+# Along the quay.
+[map_types.frozen_harbour.groups.quay_goods]
+members = [
+  { object = "sandBags", rotation = 90, weight = 2 },
+  { object = "barrelWall", weight = 2 },
+  { image = "cargoCrate", size = 20, cover = { shape = "box", value = 50, width = 120, length = 120 } },
+  { image = "coil1", cover = { shape = "round", value = 50, radius = 85 } },
+  { object = "workshop" },
+  { image = "supplyDepot", destroyed = "supplyDepotDestroyed", cover = { value = 50, length = 130, gap = 34 } },
+]
+count = 36
+area = { from = 800, to = 8200, top = 1955, bottom = 2090 }
+spacing = { min = 230 }
+rotation = 0
+priority = 45
+
+[map_types.frozen_harbour.groups.quay_side]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "barrelWall" }]
+count = 34
+area = { from = 800, to = 8200, top = 1625, bottom = 1642 }
+spacing = { min = 215 }
+rotation = 0
+priority = 47
+
+# Sledges, crates and boats left on the ice.
+[map_types.frozen_harbour.groups.on_the_ice]
+members = [
+  { object = "sandBags", rotation = 90, weight = 3 },
+  { object = "obstacle", weight = 2 },
+  { object = "barrelWall", weight = 2 },
+  { image = "cargoCrate", size = 17, cover = { shape = "box", value = 50, width = 110, length = 110 } },
+  { image = "lvcpSprite", size = 5, cover = { shape = "round", value = 45, radius = 90 } },
+  { image = "shellScrape", cover = { shape = "round", value = 50, radius = 60 } },
+]
+count = 100
+area = { from = 800, to = 8200, top = 80, bottom = 1600 }
+spacing = { min = 245 }
+rotation = 0
+near = [{ group = "landing_yard", weight = -10, range = 215 }]
+priority = 45
+
+[map_types.frozen_harbour.groups.north_ice]
+members = [
+  { object = "sandBags", rotation = 90, weight = 3 },
+  { object = "obstacle", weight = 2 },
+  { image = "lvcpSprite", size = 5, cover = { shape = "round", value = 45, radius = 90 } },
+]
+count = 24
+area = { from = 800, to = 8200, top = 80, bottom = 390 }
+spacing = { min = 260 }
+rotation = 0
+priority = 46
+
+# Glacier Steps ----------------------------------------------------------------------------------
+# A glacier that comes down in steps, split by four deep cracks. Each crack has two rope bridges and the
+# plank road, and they don't lie in line. Whoever holds the walls of ice above them sees the bridges.
+[map_types.glacier_steps]
+name = "Glacier Steps"
+length = 7000
+height = 2880
+background = "bgSnow"
+ground = { spots = 0, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 400, to = 1100, top = 518, bottom = 2362 },
+  { kind = "place", name = "defender_start", from = 6000, to = 6850, top = 518, bottom = 2362 },
+  { kind = "place", name = "objective_a", x = 2180, y = 1900, radius = 250 },
+  { kind = "place", name = "objective_b", x = 3500, y = 1440, radius = 340 },
+  { kind = "place", name = "objective_c", x = 4850, y = 1000, radius = 250 },
+  { kind = "place", name = "flank_north", from = 1100, to = 6000, top = 120, bottom = 760 },
+  { kind = "place", name = "flank_south", from = 1100, to = 6000, top = 2120, bottom = 2760 },
+  { kind = "place", name = "landing", x = 3500, y = 2420, radius = 210 },
+  { kind = "place", name = "road", from = 0, to = 7000, top = 1380, bottom = 1500 },
+  { kind = "heights", x = 3500, y = 900, radius = 260, effects = ["highGround"] },
+  { kind = "heights", x = 3500, y = 1980, radius = 260, effects = ["highGround"] },
+  { kind = "crevasse", from = 1515, to = 1625, top = 0, bottom = 180, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 1535, to = 1645, top = 180, bottom = 360, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 1555, to = 1665, top = 360, bottom = 380, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 1575, to = 1685, top = 620, bottom = 720, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 1595, to = 1705, top = 720, bottom = 900, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 1615, to = 1725, top = 900, bottom = 1080, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 1635, to = 1745, top = 1080, bottom = 1260, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 1655, to = 1765, top = 1260, bottom = 1300, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 1675, to = 1785, top = 1580, bottom = 1620, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 1695, to = 1805, top = 1620, bottom = 1800, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 1715, to = 1825, top = 1800, bottom = 1980, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 1735, to = 1845, top = 1980, bottom = 2160, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 1755, to = 1865, top = 2160, bottom = 2260, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 1775, to = 1885, top = 2500, bottom = 2520, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 1795, to = 1905, top = 2520, bottom = 2700, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 1815, to = 1925, top = 2700, bottom = 2880, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2815, to = 2925, top = 0, bottom = 180, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2795, to = 2905, top = 180, bottom = 360, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2775, to = 2885, top = 360, bottom = 540, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2755, to = 2865, top = 540, bottom = 620, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2735, to = 2845, top = 860, bottom = 900, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2715, to = 2825, top = 900, bottom = 1080, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2695, to = 2805, top = 1080, bottom = 1260, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2675, to = 2785, top = 1260, bottom = 1300, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2655, to = 2765, top = 1580, bottom = 1620, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2635, to = 2745, top = 1620, bottom = 1800, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2615, to = 2725, top = 1800, bottom = 1980, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2595, to = 2705, top = 1980, bottom = 2020, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2575, to = 2685, top = 2260, bottom = 2340, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2555, to = 2665, top = 2340, bottom = 2520, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2535, to = 2645, top = 2520, bottom = 2700, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 2515, to = 2625, top = 2700, bottom = 2880, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4375, to = 4485, top = 0, bottom = 180, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4355, to = 4465, top = 180, bottom = 360, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4335, to = 4445, top = 360, bottom = 540, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4315, to = 4425, top = 540, bottom = 620, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4295, to = 4405, top = 860, bottom = 900, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4275, to = 4385, top = 900, bottom = 1080, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4255, to = 4365, top = 1080, bottom = 1260, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4235, to = 4345, top = 1260, bottom = 1300, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4215, to = 4325, top = 1580, bottom = 1620, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4195, to = 4305, top = 1620, bottom = 1800, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4175, to = 4285, top = 1800, bottom = 1980, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4155, to = 4265, top = 1980, bottom = 2020, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4135, to = 4245, top = 2260, bottom = 2340, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4115, to = 4225, top = 2340, bottom = 2520, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4095, to = 4205, top = 2520, bottom = 2700, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 4075, to = 4185, top = 2700, bottom = 2880, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5115, to = 5225, top = 0, bottom = 180, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5135, to = 5245, top = 180, bottom = 360, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5155, to = 5265, top = 360, bottom = 380, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5175, to = 5285, top = 620, bottom = 720, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5195, to = 5305, top = 720, bottom = 900, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5215, to = 5325, top = 900, bottom = 1080, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5235, to = 5345, top = 1080, bottom = 1260, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5255, to = 5365, top = 1260, bottom = 1300, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5275, to = 5385, top = 1580, bottom = 1620, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5295, to = 5405, top = 1620, bottom = 1800, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5315, to = 5425, top = 1800, bottom = 1980, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5335, to = 5445, top = 1980, bottom = 2160, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5355, to = 5465, top = 2160, bottom = 2260, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5375, to = 5485, top = 2500, bottom = 2520, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5395, to = 5505, top = 2520, bottom = 2700, obstacle = true, margin = 16 },
+  { kind = "crevasse", from = 5415, to = 5525, top = 2700, bottom = 2880, obstacle = true, margin = 16 },
+]
+fixed = [
+  { image = "burnedSpot", as = "decal", x = 3500, y = 2420, scale = 1.8 },
+  { image = "bridgeVertical", as = "decal", x = 1620, y = 500, rotation = 90, scale = 0.55 },
+  { image = "bridgeVertical", as = "decal", x = 1820, y = 2380, rotation = 90, scale = 0.55 },
+  { image = "bridgeVertical", as = "decal", x = 2780, y = 740, rotation = 90, scale = 0.55 },
+  { image = "bridgeVertical", as = "decal", x = 2660, y = 2140, rotation = 90, scale = 0.55 },
+  { image = "bridgeVertical", as = "decal", x = 4340, y = 740, rotation = 90, scale = 0.55 },
+  { image = "bridgeVertical", as = "decal", x = 4220, y = 2140, rotation = 90, scale = 0.55 },
+  { image = "bridgeVertical", as = "decal", x = 5220, y = 500, rotation = 90, scale = 0.55 },
+  { image = "bridgeVertical", as = "decal", x = 5420, y = 2380, rotation = 90, scale = 0.55 },
+  { group = "camps", x = 2180, y = 1900 },
+  { group = "ledges", x = 3500, y = 1440 },
+  { group = "camps", x = 4850, y = 1000 },
+]
+
+[map_types.glacier_steps.groups.plank_road]
+span = "along"
+road = "dirt"
+area = { top = 1440, bottom = 1440 }
+
+# The cracks, with meltwater at the bottom.
+[map_types.glacier_steps.groups.crack_1]
+members = [{ id = "crack", image = "river", layer = "ground" }]
+line = { shape = { kind = "polygon", points = [[1560, 0], [1880, 2880], [1880, 2880]] }, piece_length = 300, pieces = { straight = "crack" } }
+overlap = true
+priority = 93
+
+[map_types.glacier_steps.groups.crack_2]
+members = [{ id = "crack", image = "river", layer = "ground" }]
+line = { shape = { kind = "polygon", points = [[2880, 0], [2560, 2880], [2560, 2880]] }, piece_length = 300, pieces = { straight = "crack" } }
+overlap = true
+priority = 93
+
+[map_types.glacier_steps.groups.crack_3]
+members = [{ id = "crack", image = "river", layer = "ground" }]
+line = { shape = { kind = "polygon", points = [[4440, 0], [4120, 2880], [4120, 2880]] }, piece_length = 300, pieces = { straight = "crack" } }
+overlap = true
+priority = 93
+
+[map_types.glacier_steps.groups.crack_4]
+members = [{ id = "crack", image = "river", layer = "ground" }]
+line = { shape = { kind = "polygon", points = [[5160, 0], [5480, 2880], [5480, 2880]] }, piece_length = 300, pieces = { straight = "crack" } }
+overlap = true
+priority = 93
+
+# Objective B, the middle: the rope station, an old gun position, or a lander that broke up on the ice.
+[map_types.glacier_steps.groups.ledges]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "rope_station", prefab = [
+    { object = "workshop", dy = -280 },
+    { image = "coil1", dx = -220, dy = -220, size = 12, cover = { shape = "round", value = 55, radius = 100 } },
+    { image = "coil1", dx = 220, dy = -220, size = 12, cover = { shape = "round", value = 55, radius = 100 } },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dy = 280, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { object = "sandBags", dx = -340, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = -120, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = 130, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = 340, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = -230, dy = 190, rotation = 90 },
+    { object = "sandBags", dx = 230, dy = 190, rotation = 90 },
+  ] },
+  { id = "gun_position", prefab = [
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dx = -190, dy = -270, cover = { shape = "round", value = 70, radius = 140 } },
+    { image = "tobruk", dx = 190, dy = -250, size = 15, cover = { shape = "round", value = 65, radius = 120 } },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = -160, dy = 280, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { image = "mortarPit", dx = 170, dy = 270, cover = { shape = "round", value = 60, radius = 95 } },
+    { object = "sandBags", dx = -360, dy = -150, rotation = 90 },
+    { object = "sandBags", dy = -160, rotation = 90 },
+    { object = "sandBags", dx = 360, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = -330, dy = 190, rotation = 90 },
+    { object = "sandBags", dx = 20, dy = 190, rotation = 90 },
+    { object = "sandBags", dx = 330, dy = 190, rotation = 90 },
+  ] },
+  { id = "lander", prefab = [
+    { image = "lvcpSprite", dx = -120, dy = -270, rotation = 14, size = 14, cover = { shape = "box", value = 60, width = 620, length = 180 } },
+    { image = "workshop_destroyed", dx = 280, dy = 280, cover = { shape = "box", value = 50, width = 360, length = 270 } },
+    { image = "deepCrater", as = "decal", dx = -200, dy = 260 },
+    { object = "rubble", dx = 240, dy = -200 },
+    { object = "obstacle", dx = -330, dy = 180 },
+    { object = "sandBags", dx = -370, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = 60, dy = -150, rotation = 90 },
+    { object = "sandBags", dy = 190, rotation = 90 },
+    { object = "sandBags", dx = 380, dy = -170, rotation = 90 },
+  ] },
+]
+
+# Objectives A and C: a climbers' camp, or a store dug into the ice.
+[map_types.glacier_steps.groups.camps]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "climbers", prefab = [
+    { image = "tent_roof", destroyed = "tent_destroyed", dx = -110, dy = -100, cover = { shape = "box", value = 50, width = 210, length = 210 } },
+    { image = "tent_roof", destroyed = "tent_destroyed", dx = 110, dy = -90, cover = { shape = "box", value = 50, width = 210, length = 210 } },
+    { image = "coil2", dx = -120, dy = 110, cover = { shape = "box", value = 50, width = 110, length = 150 } },
+    { image = "coilDebris1", as = "decal", dx = 20, dy = 120 },
+    { object = "sandBags", dx = -260, dy = -60, rotation = 90 },
+    { object = "sandBags", dx = 260, dy = -60, rotation = 90 },
+    { object = "sandBags", dx = 120, dy = 150, rotation = 90 },
+  ] },
+  { id = "store", prefab = [
+    { image = "trapDoor_closed", dy = -90, size = 13, cover = { shape = "box", value = 60, width = 210, length = 200 } },
+    { object = "ammoCrate", dx = -130, dy = 90, rotation = 0 },
+    { object = "ammoCrate", dx = 130, dy = 90, rotation = 0 },
+    { object = "sandBags", dx = -200, dy = -110, rotation = 90 },
+    { object = "sandBags", dx = 200, dy = -110, rotation = 90 },
+    { object = "sandBags", dy = 160, rotation = 90 },
+  ] },
+  { id = "lookout", prefab = [
+    { image = "tobruk", dy = -70, size = 14, cover = { shape = "round", value = 65, radius = 120 } },
+    { object = "barrelWall", dx = -170, dy = 110 },
+    { object = "sandBags", dx = -220, dy = -90, rotation = 90 },
+    { object = "sandBags", dx = 220, dy = -90, rotation = 90 },
+    { object = "sandBags", dx = 60, dy = 150, rotation = 90 },
+  ] },
+]
+
+[map_types.glacier_steps.groups.landing_yard]
+members = [{ id = "yard", image = "crater", as = "decal" }]
+count = 1
+area = { from = 3500, to = 3501, top = 2420, bottom = 2421 }
+priority = 80
+
+[map_types.glacier_steps.groups.landing_yard.children.rim]
+members = [{ object = "sandBags", rotation = 90 }]
+by_parent = { yard = { pattern = "ring", pattern_count = 9, pattern_radius = 255 } }
+rotation = 0
+
+# The walls of ice, across the steps.
+[map_types.glacier_steps.groups.ice_wall_1]
+members = [{ rock = 1 }, { rock = 2 }, { rock = 4 }, { rock = 3 }]
+pattern = { kind = "grid", spacing = [100, 12], jitter = 14 }
+area = { from = 1849, to = 2642, top = 695, bottom = 705 }
+scale = { average = 1.7, min = 1.3, max = 2.1 }
+vacant = 14
+near = [{ group = "objects", weight = -10, range = 20 }, { group = "crack_1", weight = -10, range = 6 }, { group = "crack_2", weight = -10, range = 6 }, { group = "crack_3", weight = -10, range = 6 }, { group = "crack_4", weight = -10, range = 6 }]
+priority = 62
+
+[map_types.glacier_steps.groups.ice_wall_2]
+members = [{ rock = 1 }, { rock = 2 }, { rock = 4 }, { rock = 3 }]
+pattern = { kind = "grid", spacing = [109, 12], jitter = 14 }
+area = { from = 1846, to = 2574, top = 1245, bottom = 1255 }
+scale = { average = 1.7, min = 1.3, max = 2.1 }
+vacant = 14
+near = [{ group = "objects", weight = -10, range = 20 }, { group = "crack_1", weight = -10, range = 6 }, { group = "crack_2", weight = -10, range = 6 }, { group = "crack_3", weight = -10, range = 6 }, { group = "crack_4", weight = -10, range = 6 }]
+priority = 62
+
+[map_types.glacier_steps.groups.ice_wall_3]
+members = [{ rock = 1 }, { rock = 2 }, { rock = 4 }, { rock = 3 }]
+pattern = { kind = "grid", spacing = [109, 12], jitter = 14 }
+area = { from = 1846, to = 2574, top = 2195, bottom = 2205 }
+scale = { average = 1.7, min = 1.3, max = 2.1 }
+vacant = 14
+near = [{ group = "objects", weight = -10, range = 20 }, { group = "crack_1", weight = -10, range = 6 }, { group = "crack_2", weight = -10, range = 6 }, { group = "crack_3", weight = -10, range = 6 }, { group = "crack_4", weight = -10, range = 6 }]
+priority = 62
+
+[map_types.glacier_steps.groups.ice_wall_4]
+members = [{ rock = 1 }, { rock = 2 }, { rock = 4 }, { rock = 3 }]
+pattern = { kind = "grid", spacing = [100, 12], jitter = 14 }
+area = { from = 2899, to = 4092, top = 1055, bottom = 1065 }
+scale = { average = 1.7, min = 1.3, max = 2.1 }
+vacant = 14
+near = [{ group = "objects", weight = -10, range = 20 }, { group = "crack_1", weight = -10, range = 6 }, { group = "crack_2", weight = -10, range = 6 }, { group = "crack_3", weight = -10, range = 6 }, { group = "crack_4", weight = -10, range = 6 }]
+priority = 62
+
+[map_types.glacier_steps.groups.ice_wall_5]
+members = [{ rock = 1 }, { rock = 2 }, { rock = 4 }, { rock = 3 }]
+pattern = { kind = "grid", spacing = [100, 12], jitter = 14 }
+area = { from = 2899, to = 4092, top = 1815, bottom = 1825 }
+scale = { average = 1.7, min = 1.3, max = 2.1 }
+vacant = 14
+near = [{ group = "objects", weight = -10, range = 20 }, { group = "crack_1", weight = -10, range = 6 }, { group = "crack_2", weight = -10, range = 6 }, { group = "crack_3", weight = -10, range = 6 }, { group = "crack_4", weight = -10, range = 6 }]
+priority = 62
+
+[map_types.glacier_steps.groups.ice_wall_6]
+members = [{ rock = 1 }, { rock = 2 }, { rock = 4 }, { rock = 3 }]
+pattern = { kind = "grid", spacing = [109, 12], jitter = 14 }
+area = { from = 4396, to = 5052, top = 695, bottom = 705 }
+scale = { average = 1.7, min = 1.3, max = 2.1 }
+vacant = 14
+near = [{ group = "objects", weight = -10, range = 20 }, { group = "crack_1", weight = -10, range = 6 }, { group = "crack_2", weight = -10, range = 6 }, { group = "crack_3", weight = -10, range = 6 }, { group = "crack_4", weight = -10, range = 6 }]
+priority = 62
+
+[map_types.glacier_steps.groups.ice_wall_7]
+members = [{ rock = 1 }, { rock = 2 }, { rock = 4 }, { rock = 3 }]
+pattern = { kind = "grid", spacing = [109, 12], jitter = 14 }
+area = { from = 4446, to = 5102, top = 1655, bottom = 1665 }
+scale = { average = 1.7, min = 1.3, max = 2.1 }
+vacant = 14
+near = [{ group = "objects", weight = -10, range = 20 }, { group = "crack_1", weight = -10, range = 6 }, { group = "crack_2", weight = -10, range = 6 }, { group = "crack_3", weight = -10, range = 6 }, { group = "crack_4", weight = -10, range = 6 }]
+priority = 62
+
+[map_types.glacier_steps.groups.ice_wall_8]
+members = [{ rock = 1 }, { rock = 2 }, { rock = 4 }, { rock = 3 }]
+pattern = { kind = "grid", spacing = [108, 12], jitter = 14 }
+area = { from = 4493, to = 5252, top = 2195, bottom = 2205 }
+scale = { average = 1.7, min = 1.3, max = 2.1 }
+vacant = 14
+near = [{ group = "objects", weight = -10, range = 20 }, { group = "crack_1", weight = -10, range = 6 }, { group = "crack_2", weight = -10, range = 6 }, { group = "crack_3", weight = -10, range = 6 }, { group = "crack_4", weight = -10, range = 6 }]
+priority = 62
+
+# Blocks that came down.
+[map_types.glacier_steps.groups.ice_blocks]
+members = [{ rock = 1 }, { rock = 2 }, { rock = 3 }, { rock = 5 }]
+count = 80
+scale = { average = 1.5, min = 0.9, max = 2.4 }
+area = { from = 1000, to = 6000 }
+clumps = { count = 24, radius = 180 }
+spacing = { min = 90 }
+near = [{ group = "roads", weight = -10, range = 60 }, { group = "landing_yard", weight = -10, range = 270 }, { group = "crack_1", weight = -10, range = 6 }, { group = "crack_2", weight = -10, range = 6 }, { group = "crack_3", weight = -10, range = 6 }, { group = "crack_4", weight = -10, range = 6 }]
+priority = 42
+
+[map_types.glacier_steps.groups.kerb_north]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "barrelWall", weight = 2 }, { object = "woodPile" }]
+count = 22
+area = { from = 800, to = 6250, top = 1262, bottom = 1284 }
+spacing = { min = 215 }
+rotation = 0
+near = [{ group = "crack_1", weight = -10, range = 6 }, { group = "crack_2", weight = -10, range = 6 }, { group = "crack_3", weight = -10, range = 6 }, { group = "crack_4", weight = -10, range = 6 }]
+priority = 47
+
+[map_types.glacier_steps.groups.kerb_south]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "barrelWall", weight = 2 }, { object = "woodPile" }]
+count = 22
+area = { from = 800, to = 6250, top = 1596, bottom = 1618 }
+spacing = { min = 215 }
+rotation = 0
+near = [{ group = "crack_1", weight = -10, range = 6 }, { group = "crack_2", weight = -10, range = 6 }, { group = "crack_3", weight = -10, range = 6 }, { group = "crack_4", weight = -10, range = 6 }]
+priority = 47
+
+# What the climbers and the soldiers after them dug in.
+[map_types.glacier_steps.groups.cover]
+members = [
+  { object = "sandBags", rotation = 90, weight = 4 },
+  { image = "shellScrape", cover = { shape = "round", value = 50, radius = 60 }, weight = 3 },
+  { object = "barrelWall", weight = 2 },
+  { object = "obstacle", weight = 2 },
+  { object = "plankPile" },
+  { image = "cargoCrate", size = 17, cover = { shape = "box", value = 50, width = 110, length = 110 } },
+]
+count = 175
+area = { from = 750, to = 6250, top = 70, bottom = 2810 }
+spacing = { min = 222 }
+rotation = 0
+near = [{ group = "crack_1", weight = -10, range = 6 }, { group = "crack_2", weight = -10, range = 6 }, { group = "crack_3", weight = -10, range = 6 }, { group = "crack_4", weight = -10, range = 6 }, { group = "landing_yard", weight = -10, range = 225 }]
+priority = 45
+
+[map_types.glacier_steps.groups.fissures]
+members = [{ image = "uxoCrater", as = "decal" }]
+count = 70
+scale = { average = 2.2, min = 1.3, max = 3.4 }
+spacing = 190
+near = [{ group = "landing_yard", weight = -10, range = 190 }, { group = "crack_1", weight = -10, range = 6 }, { group = "crack_2", weight = -10, range = 6 }, { group = "crack_3", weight = -10, range = 6 }, { group = "crack_4", weight = -10, range = 6 }]
+priority = 33
+
+[map_types.glacier_steps.groups.ropes]
+members = [{ image = "coilDebris1", as = "decal", weight = 2 }, { image = "coilDebris2", as = "decal" }, { image = "workshopProp6", as = "decal" }, { object = "crate" }]
+count = 50
+spacing = 170
+near = [{ group = "roads", weight = -10, range = 20 }]
+priority = 30
+
+# Listening Post ---------------------------------------------------------------------------------
+# Forty dishes in rows on a flat white plain, and a station with domes in the middle. The dishes are most
+# of the cover there is, and the station can see every one of them.
+[map_types.listening_post]
+name = "Listening Post"
+length = 9000
+height = 2160
+background = "bgSnow"
+ground = { spots = 0, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 400, to = 1100, top = 389, bottom = 1771 },
+  { kind = "place", name = "defender_start", from = 8000, to = 8850, top = 389, bottom = 1771 },
+  { kind = "place", name = "objective_a", x = 2500, y = 1080, radius = 240 },
+  { kind = "place", name = "objective_b", x = 4500, y = 1080, radius = 420 },
+  { kind = "place", name = "objective_c", x = 6500, y = 1080, radius = 240 },
+  { kind = "place", name = "flank_north", from = 1100, to = 8000, top = 100, bottom = 430 },
+  { kind = "place", name = "flank_south", from = 1100, to = 8000, top = 1730, bottom = 2060 },
+  { kind = "place", name = "landing", x = 7330, y = 1420, radius = 200 },
+  { kind = "place", name = "road", from = 0, to = 9000, top = 1020, bottom = 1140 },
+]
+fixed = [
+  { image = "burnedSpot", as = "decal", x = 7330, y = 1420, scale = 1.7 },
+  { group = "huts", x = 2500, y = 1080 },
+  { group = "stations", x = 4500, y = 1080 },
+  { group = "huts", x = 6500, y = 1080 },
+]
+
+[map_types.listening_post.groups.cleared_road]
+span = "along"
+road = "dirt"
+area = { top = 1080, bottom = 1080 }
+
+# Cables from row to row.
+[map_types.listening_post.groups.cable_runs]
+members = [{ image = "railBottom", layer = "ground" }]
+span = "across"
+scale = 0.18
+count = 4
+area = { from = 1700, to = 7300 }
+spacing = 1100
+
+# Objective B, the station: its domes, its great dish, or what was left after a raid.
+[map_types.listening_post.groups.stations]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "domes", prefab = [
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dx = -330, dy = -290, size = 14, cover = { shape = "round", value = 70, radius = 170 } },
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dy = -330, size = 16, cover = { shape = "round", value = 70, radius = 190 } },
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dx = 330, dy = -290, size = 14, cover = { shape = "round", value = 70, radius = 170 } },
+    { object = "workshop", dx = -170, dy = 290 },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 170, dy = 290, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { object = "sandBags", dx = -520, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = -180, dy = -140, rotation = 90 },
+    { object = "sandBags", dx = 180, dy = -140, rotation = 90 },
+    { object = "sandBags", dx = 520, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = -370, dy = 190, rotation = 90 },
+    { object = "sandBags", dy = 180, rotation = 90 },
+    { object = "sandBags", dx = 370, dy = 190, rotation = 90 },
+  ] },
+  { id = "great_dish", prefab = [
+    { image = "pillBox_floor", dy = -330, size = 15, cover = { shape = "round", value = 65, radius = 200 } },
+    { image = "radarTop", dy = -330, rotation = 20, size = 44, cover = false },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = -360, dy = -250, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 360, dy = -250, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dx = -240, dy = 310, size = 12, cover = { shape = "round", value = 70, radius = 150 } },
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dx = 240, dy = 310, size = 12, cover = { shape = "round", value = 70, radius = 150 } },
+    { object = "sandBags", dx = -220, dy = -140, rotation = 90 },
+    { object = "sandBags", dx = 220, dy = -140, rotation = 90 },
+    { object = "sandBags", dx = -430, dy = 180, rotation = 90 },
+    { object = "sandBags", dy = 190, rotation = 90 },
+    { object = "sandBags", dx = 430, dy = 180, rotation = 90 },
+  ] },
+  { id = "raided", prefab = [
+    { image = "pillBox_destroyed", dx = -300, dy = -310, size = 14, cover = { shape = "round", value = 60, radius = 170 } },
+    { image = "deepCrater", as = "decal", dx = 40, dy = -300 },
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dx = 340, dy = -290, size = 14, cover = { shape = "round", value = 70, radius = 170 } },
+    { image = "workshop_destroyed", dx = -180, dy = 300, cover = { shape = "box", value = 50, width = 370, length = 270 } },
+    { image = "antena_destroyed", dx = 240, dy = 290, size = 20, cover = { shape = "box", value = 45, width = 330, length = 240 } },
+    { object = "rubble", dx = 80, dy = -190 },
+    { object = "rubble", dx = 400, dy = 190 },
+    { object = "sandBags", dx = -480, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = -160, dy = -140, rotation = 90 },
+    { object = "sandBags", dx = 210, dy = -140, rotation = 90 },
+    { object = "sandBags", dx = -420, dy = 190, rotation = 90 },
+    { object = "sandBags", dx = 60, dy = 180, rotation = 90 },
+  ] },
+]
+
+# Objectives A and C: a generator hut, or a mast with its bunker.
+[map_types.listening_post.groups.huts]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "generators", prefab = [
+    { object = "workshop", dy = -250 },
+    { image = "tanker", destroyed = "tankerDestroyed", dx = -90, dy = 230, cover = { shape = "box", value = 50, width = 170, length = 190 } },
+    { image = "tanker", destroyed = "tankerDestroyed", dx = 90, dy = 230, cover = { shape = "box", value = 50, width = 170, length = 190 } },
+    { object = "sandBags", dx = -240, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = 240, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = -240, dy = 170, rotation = 90 },
+    { object = "sandBags", dx = 240, dy = 170, rotation = 90 },
+  ] },
+  { id = "mast", prefab = [
+    { image = "antena_roof", dx = -90, dy = -230, size = 30, cover = { shape = "box", value = 60, width = 140, length = 140 } },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 110, dy = -240, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dy = 250, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { object = "sandBags", dx = -240, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = 250, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = -180, dy = 170, rotation = 90 },
+    { object = "sandBags", dx = 180, dy = 170, rotation = 90 },
+  ] },
+  { id = "bunkers", prefab = [
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = -110, dy = -240, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { image = "trapDoor_closed", dx = 110, dy = -220, size = 11, cover = { shape = "box", value = 55, width = 190, length = 180 } },
+    { image = "tobruk", dy = 240, size = 14, cover = { shape = "round", value = 65, radius = 120 } },
+    { object = "sandBags", dx = -250, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = 250, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = -200, dy = 170, rotation = 90 },
+    { object = "sandBags", dx = 200, dy = 170, rotation = 90 },
+  ] },
+]
+
+[map_types.listening_post.groups.landing_yard]
+members = [{ id = "yard", image = "crater", as = "decal" }]
+count = 1
+area = { from = 7330, to = 7331, top = 1420, bottom = 1421 }
+priority = 80
+
+[map_types.listening_post.groups.landing_yard.children.rim]
+members = [{ object = "sandBags", rotation = 90 }]
+by_parent = { yard = { pattern = "ring", pattern_count = 9, pattern_radius = 245 } }
+rotation = 0
+
+# The dishes, all turned to the same spot of the sky.
+[map_types.listening_post.groups.dishes]
+members = [
+  { id = "dish_0", prefab = [
+    { image = "radarBase", size = 13, cover = { shape = "round", value = 50, radius = 85 } },
+    { image = "radarTop", dx = 6, rotation = 20, size = 22, cover = false },
+  ] },
+  { id = "dish_1", prefab = [
+    { image = "radarBase", size = 13, cover = { shape = "round", value = 50, radius = 85 } },
+    { image = "radarTop", dx = 6, rotation = 24, size = 22, cover = false },
+  ] },
+  { id = "dish_2", prefab = [
+    { image = "radarBase", size = 13, cover = { shape = "round", value = 50, radius = 85 } },
+    { image = "radarTop", dx = 6, rotation = 28, size = 22, cover = false },
+  ] },
+  { id = "fallen", weight = 0.6, prefab = [
+    { image = "radarBase", size = 13, cover = { shape = "round", value = 45, radius = 85 } },
+    { image = "antena_destroyed", dx = 50, dy = 40, rotation = 30, size = 9, cover = false },
+  ] },
+]
+pattern = { kind = "grid", spacing = [750, 415] }
+area = { from = 853, to = 8042, top = 175, bottom = 1913 }
+rotation = 0
+near = [{ group = "objects", weight = -10, range = 45 }, { group = "landing_yard", weight = -10, range = 230 }]
+priority = 62
+
+# Shallow scrapes in the snow. They hide a man who lies down.
+[map_types.listening_post.groups.drifts]
+members = [
+  { image = "shellScrape", cover = { shape = "round", value = 50, radius = 60 }, weight = 3 },
+  { object = "sandBags", rotation = 90, weight = 2 },
+  { image = "mortarPit", cover = { shape = "round", value = 50, radius = 80 }, size = 7 },
+]
+count = 70
+area = { from = 800, to = 8200, top = 90, bottom = 2070 }
+spacing = { min = 290 }
+rotation = 0
+near = [{ group = "landing_yard", weight = -10, range = 215 }]
+priority = 45
+
+[map_types.listening_post.groups.outer_north]
+members = [
+  { object = "sandBags", rotation = 90, weight = 3 },
+  { image = "shellScrape", cover = { shape = "round", value = 50, radius = 60 }, weight = 3 },
+  { object = "barrelWall" },
+  { object = "dragonTooth" },
+]
+count = 20
+area = { from = 900, to = 8100, top = 110, bottom = 420 }
+spacing = { min = 360 }
+rotation = 0
+priority = 47
+
+[map_types.listening_post.groups.outer_south]
+members = [
+  { object = "sandBags", rotation = 90, weight = 3 },
+  { image = "shellScrape", cover = { shape = "round", value = 50, radius = 60 }, weight = 3 },
+  { object = "barrelWall" },
+  { object = "dragonTooth" },
+]
+count = 20
+area = { from = 900, to = 8100, top = 1740, bottom = 2050 }
+spacing = { min = 360 }
+rotation = 0
+priority = 47
+
+[map_types.listening_post.groups.kerb_north]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "barrelWall" }]
+count = 44
+area = { from = 800, to = 8200, top = 902, bottom = 924 }
+spacing = { min = 195 }
+rotation = 0
+priority = 47
+
+[map_types.listening_post.groups.kerb_south]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "barrelWall" }]
+count = 44
+area = { from = 800, to = 8200, top = 1236, bottom = 1258 }
+spacing = { min = 195 }
+rotation = 0
+near = [{ group = "landing_yard", weight = -10, range = 215 }]
+priority = 47
+
+[map_types.listening_post.groups.ice]
+members = [{ rock = 3 }, { rock = 5 }, { rock = 1 }]
+count = 26
+scale = { average = 1, min = 0.7, max = 1.4 }
+spacing = 380
+near = [{ group = "roads", weight = -10, range = 60 }, { group = "landing_yard", weight = -10, range = 250 }]
+priority = 42
+
+[map_types.listening_post.groups.cables]
+members = [
+  { image = "coilDebris1", as = "decal", weight = 2 },
+  { image = "coil2", as = "decal" },
+  { image = "uxoCrater", as = "decal" },
+  { object = "crate" },
+  { image = "coilDebris2", as = "decal" },
+]
+count = 70
+spacing = 200
+near = [{ group = "roads", weight = -10, range = 15 }]
+priority = 30
+
+[map_types.listening_post.groups.shells]
+count = 8
+spacing = 600
+overlap = true
+near = [{ group = "roads", weight = -10, range = 60 }]
+shelling = { radius = 110, destroyed = 20, scorch = 50 }

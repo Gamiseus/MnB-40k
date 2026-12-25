@@ -1,0 +1,153 @@
+#:schema https://gamiseus.github.io/schemas/qm.schema.json
+# What vehicles fire that flies and bursts. Both armies' stand here, since either can take the other's.
+# Where their guns sit is in the packs, how they work in lua/vehicles.lua.
+
+[manifest]
+version = "0.1.0"
+
+# An explosion has its weapon's id, so that armour knows what hit it.
+[[explosions]]
+id = "battle_cannon"
+based_on = "faust"
+at_damage = 220
+at_radius = 34
+frag_damage = 130
+frag_radius = 85
+blast_radius = 0
+blast_damage = 0
+demo_radius = 60
+crater = 6
+size = 1.6
+morale_hit = 20
+stun_range = 85
+
+[[explosions]]
+id = "plasma_cannon"
+based_on = "strafe"
+at_damage = 130
+at_radius = 45
+frag_damage = 130
+frag_radius = 60
+blast_radius = 0
+blast_damage = 0
+demo_radius = 10
+crater = 2
+size = 0.01
+morale_hit = 12
+stun_range = 0
+
+[[explosions]]
+id = "kannon"
+based_on = "faust"
+at_damage = 150
+at_radius = 32
+frag_damage = 100
+frag_radius = 60
+blast_radius = 0
+blast_damage = 0
+demo_radius = 40
+crater = 4
+size = 1
+morale_hit = 15
+stun_range = 60
+
+[[explosions]]
+id = "bubblechukka"
+based_on = "strafe"
+at_damage = 110
+at_radius = 55
+frag_damage = 90
+frag_radius = 70
+blast_radius = 0
+blast_damage = 0
+demo_radius = 5
+crater = 1
+size = 0.01
+morale_hit = 12
+stun_range = 70
+
+[[explosions]]
+id = "wurrtower"
+based_on = "strafe"
+at_damage = 120
+at_radius = 45
+frag_damage = 110
+frag_radius = 50
+blast_radius = 0
+blast_damage = 0
+demo_radius = 10
+crater = 1
+size = 0.01
+morale_hit = 15
+stun_range = 0
+
+[[explosions]]
+id = "earthshaker_cannon"
+based_on = "artillery"
+at_damage = 260
+at_radius = 60
+frag_damage = 200
+frag_radius = 130
+blast_radius = 0
+blast_damage = 0
+
+[[explosions]]
+id = "big_bomb"
+based_on = "bomb"
+at_damage = 200
+at_radius = 70
+frag_damage = 160
+frag_radius = 110
+blast_radius = 0
+blast_damage = 0
+
+# What is left in a Hellhound's tanks.
+[[explosions]]
+id = "fuel_tanks"
+based_on = "bomb"
+at_damage = 120
+at_radius = 90
+frag_damage = 110
+frag_radius = 140
+blast_radius = 0
+blast_damage = 0
+
+[[ordnance]]
+id = "battle_cannon"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "battle_cannon"
+speed = 1300
+range = 1400
+
+[[ordnance]]
+id = "plasma_cannon"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "plasma_cannon"
+speed = 420
+range = 800
+
+[[ordnance]]
+id = "kannon"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "kannon"
+speed = 1000
+range = 1100
+
+[[ordnance]]
+id = "bubblechukka"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "bubblechukka"
+speed = 330
+range = 800
+
+[[ordnance]]
+id = "wurrtower"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "wurrtower"
+speed = 500
+range = 800

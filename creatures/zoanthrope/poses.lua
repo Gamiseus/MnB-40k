@@ -1,0 +1,23 @@
+-- The Zoanthrope's own: the brain lights up before it lets go, and the tail follows the body a little later.
+return {
+  idle = { like = "idle",
+    { tail = { bend = 0 } },
+    { tail = { bend = 14 }, brain = { size = 1.03 } },
+    { tail = { bend = 24 }, brain = { size = 1.05, glow = 0.8 } },
+    { tail = { bend = 12 }, brain = { size = 1.02 } },
+  },
+  walk = { like = "walk",
+    { tail = { turn = 26, bend = -40 } }, { tail = { turn = 34, bend = -60 } }, { tail = { turn = 30, bend = -30 } }, { tail = { turn = 22, bend = -20 } },
+  },
+  fire = { hit = 1, times = { 0.12, 0.16, 0.2 },
+    { chest = { y = -3.5, long = 0.92, wide = 1.1 }, head = { y = 2, size = 1.1 }, mandible = 34, brain = { size = 1.22, glow = 3 }, tuck1 = 20, tuck2 = 24, tuck3 = 28, tail = { turn = 20, bend = -60 } },
+    { chest = { y = -1.6, wide = 1.04 }, mandible = 16, brain = { size = 1.08, glow = 1.4 }, tuck1 = 8, tuck2 = 10, tuck3 = 12, tail = { bend = -20 } },
+    { chest = { y = -0.6 }, brain = { size = 0.96, glow = 0.1 } },
+  },
+  roar = { like = "roar",
+    { brain = { size = 1.08, glow = 1 }, tuck1 = -8, tuck2 = -8, tuck3 = -8, tail = { bend = 60 } },
+    { brain = { size = 1.16, glow = 2 }, tuck1 = 20, tuck2 = 26, tuck3 = 32, tail = { turn = 24, bend = -50 } },
+    { brain = { size = 1.26, glow = 3.5 }, tuck1 = 28, tuck2 = 34, tuck3 = 40, tail = { turn = 34, bend = -70 } },
+    { brain = { size = 0.96, glow = 0.2 }, tuck1 = 6, tuck2 = 6, tuck3 = 6 },
+  },
+}

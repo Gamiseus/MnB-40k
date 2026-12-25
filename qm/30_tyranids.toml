@@ -3,3 +3,39 @@
 
 [manifest]
 version = "0.1.0"
+
+# A brood that hears its node is never pinned. lua/swarm.lua gives it and takes it away.
+[buffs.synapse]
+name = "Synapse"
+time = "lasting"
+stack = false
+pin_resist = 100
+
+# Whoever is in a Venomthrope's cloud.
+[buffs.cloud]
+name = "In the cloud"
+time = 2
+stack = false
+stealth = 60
+
+# A Pyrovore that dies: the slime in it goes up. lua/swarm_units.lua adds the fires.
+[[explosions]]
+id = "pyrovore"
+based_on = "bomb"
+at_damage = 60
+at_radius = 60
+frag_damage = 80
+frag_radius = 75
+blast_radius = 0
+blast_damage = 0
+
+# A Mucolid Spore. What it does to whom it touches is in lua/swarm_monsters.lua.
+[[explosions]]
+id = "mucolid"
+based_on = "bomb"
+at_damage = 1
+at_radius = 10
+frag_damage = 40
+frag_radius = 45
+blast_radius = 0
+blast_damage = 0

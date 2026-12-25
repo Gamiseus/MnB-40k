@@ -2,7 +2,9 @@
 local W = MnB40k
 
 local BODY = 0.35                          -- a battle's money for each enemy who died, before the pack's own factor
-local SIZE = 400                           -- points of a battle that pays exactly what the pack says. Larger ones pay more
+local SIZE = 400                           -- points of a battle that pays exactly what the pack says. Larger ones pay more, but not twice as much for twice the size.
+                                           -- As the battles grow, so does what a turn brings by itself: recruits and the pack's money
+local FIRST, DEARER = 0.75, 0.2            -- what the first improvement costs, times the pack's price, and how much more each after it
 local POOR = 0.4                           -- the house rule "very little money"
 local POOL = 30                            -- recruits who wait at most
 local HUNGRY_AFTER = 1                     -- turns without a food site before your army goes hungry; with storage two more
@@ -13,11 +15,21 @@ local EXTRA_VEHICLE = 40                   -- for one more vehicle in one battle
 local TRUSTED = 4                          -- from this standing vehicles are a quarter cheaper
 local UNLUCKY_KIT = 25                     -- what a find is worth to an army that uses no equipment
 local EATEN_SITES, EATEN_TURNS = 4, 5       -- a place is eaten completely when an army that eats held so many of its sites for so long
+local PRISONER = 4                         -- for each enemy who was wounded and brought in
+local BITS = 1                             -- what a Mek wants after each battle for putting them back on
+local FAVOUR = "quills_little_favour"
+local OWNER_COMES = 0.5                    -- how often somebody wants back what was his
+local EYE = 0.15                           -- how many of the wounded have lost an eye
+local SWORD = 0.3                          -- how many families still have a sword
+local ROW_BLOWS = 0.25                     -- how many guns from Mek Row are worse than others
 local RARE = 20                            -- what somebody who trades for you takes for a rare piece
 local MEMORIAL = 0.001                     -- morale for each name on a bigger memorial, up to a tenth
 
 return function(C)
   local KIT, IMPROVE = W.data("kit"), W.data("campaign").improvements
+
+  --- How many times larger than usual the battles of this act are, 1 at least.
+  function C.grown(c) return math.max(1, C.battle_points(c) / SIZE) end
 
   -- Money. --------------------------------------------------------------------------------------------------------------
   --- Pays n, or takes it below 0. Never below nothing. An army whose money is one of its totals changes that too.
@@ -45,7 +57,7 @@ return function(C)
   --- What a turn pays: the army's own, and what your sites earn.
   function C.income(c)
     local own = C.own(c).money
-    local n = own.turn + C.tally(c).money
+    local n = own.turn * C.grown(c) + C.tally(c).money
     for _, id in ipairs(C.sorted(own.per or {})) do n = n + (c.totals[id] or 0) * own.per[id] end
     if c.unfed > stores(c) then n = n * 0.75 end
     return C.round(n * factor(c))
@@ -59,15 +71,16 @@ return function(C)
     for _, id in ipairs(C.held(c, "you")) do
       food, fuel = food or C.tagged(id, "food") or (C.own(c).eats and C.tagged(id, "bodies")), fuel or C.tagged(id, "fuel")
     end
-    c.unfed, c.dry = food and 0 or c.unfed + 1, fuel and 0 or c.dry + 1
     local tally = C.tally(c)
+    food, fuel = food or tally.has.food, fuel or tally.has.fuel
+    c.unfed, c.dry = food and 0 or c.unfed + 1, fuel and 0 or c.dry + 1
     if not first and not (c.no_income and c.no_income >= c.turn) then C.pay(c, C.income(c), "Your sites") end
     if (c.owes or 0) > 0 then
       local n = math.min(c.owes, c.money)
       c.owes = c.owes - n
       C.pay(c, -n, "Growing a creature again")
     end
-    local more = (C.own(c).recruits or 3) / 3 + tally.recruits
+    local more = (C.own(c).recruits or 3) / 3 * C.grown(c) + tally.recruits
     if tally.has.allies then more = more + 2 end
     c.recruits = math.min(POOL, c.recruits + more)
     if C.own(c).eats then
@@ -86,6 +99,12 @@ return function(C)
     if c.kit_act ~= c.act then
       c.kit_act = c.act
       for _ = 1, tally.kit do C.find_kit(c, true, "Found in a store you hold") end
+      if tally.has.harrows_tithe and C.own(c).kit.extra_rations then C.find_kit(c, "extra_rations", "The harvest") end
+    end
+    if c.broken and c.broken[1] and C.holds(c, "the_pour") then
+      local item = table.remove(c.broken, 1)
+      c.stock[#c.stock + 1] = { item = item }
+      C.say(c, "The foundry has repaired a piece of equipment for you: {name}.", { name = KIT.equipment[item].name }, true)
     end
     local tank = C.own(c).gets.tank
     if C.holds(c, "line_forty") and C.gives(c, "line_forty") and c.turn % C.site("line_forty").gives.tank == 0 then
@@ -100,7 +119,7 @@ return function(C)
       C.join(c, engineer, 1, { from = "gants_furnace" })
       C.say(c, "Somebody who can repair anything has come to you from {site}.", { site = C.site_name("the_ash_villages") })
     end
-    C.unlock_joins(c)
+    C.unlock_joins(c, first)
   end
 
   --- What a battle pays: the pack's share for a win or a loss, and something for the enemies who died in it.
@@ -109,13 +128,24 @@ return function(C)
     local size = (offer.points or SIZE) / SIZE
     local dead = result.sides and result.sides.axis and result.sides.axis.dead or 0
     local pay = (won and own.money.win or own.money.loss) * size + dead * BODY * (own.money.body or 0) * (won and 1 or 0.3)
+    if won and size > 1 then pay = pay / math.sqrt(size) end
     for _, m in ipairs(offer.mods or {}) do if (m.id == "income" or m.id == "food") and m.side == "allied" then pay = pay * m.n end end
+    if result.data and result.data.paid_double then pay = pay * 2 end      -- the condition the_quota
     C.pay(c, pay * factor(c), won and "The battle" or "What you brought home from the battle")
     for _, p in ipairs(c.people) do
       local kit = p.kit and own.kit[p.kit]
       if kit and kit.upkeep then C.pay(c, -kit.upkeep, "Food for " .. KIT.equipment[p.kit].name) end
-      if kit and kit.once then p.kit = nil end
+      if kit and kit.once or p.kit and KIT.equipment[p.kit].once then p.kit = nil end
+      if p.kit == "kustom_job" and p.kustom and p.kustom.problem == "bits_fall_off" then
+        p.kustom.broken = c.money < BITS or nil
+        if not p.kustom.broken then C.pay(c, -BITS, "Bits for " .. p.name .. "'s gun") end
+      end
     end
+    -- What people brought home: the conditions leave_nobody and nice_tanks.
+    local data = result.data or {}
+    c.recruits = math.min(POOL, c.recruits + (data.rescued or 0))
+    if (data.prisoners or 0) > 0 then C.pay(c, data.prisoners * PRISONER * factor(c), "Prisoners") end
+    for _ in ipairs(data.kept_vehicles or {}) do C.join(c, own.gets.tank, 1) end
     if own.adapts and ((offer.op and won) or (c.mode == "custom" and c.fought % EVERY_THIRD == 0)) then C.offer_adaptation(c) end
   end
 
@@ -133,6 +163,7 @@ return function(C)
     for id, n in pairs(needs.count or {}) do if (c.count[id] or 0) < n then return false end end
     if needs.lost and c.count.lost < needs.lost then return false end
     if needs.wins and (c.count.best_streak or 0) < needs.wins then return false end
+    if needs.have and #C.those(c, function(p) return p.unit == needs.have and C.is_fit(c, p) end) == 0 then return false end
     if needs.act and c.act < needs.act then return false end
     if needs.flag and not c.flags[needs.flag] then return false end
     if needs.eaten and C.eaten(c) < needs.eaten then return false end
@@ -152,13 +183,14 @@ return function(C)
     return n
   end
   --- New units, once what they wait for has happened. The texts are the design's, in the same order as in the pack.
-  function C.unlock_joins(c)
+  --- quiet: those who can join from the first turn on. The page of the recruits has them all, and the first turn has enough to read.
+  function C.unlock_joins(c, quiet)
     local texts = {}
     for _, j in ipairs(W.data("campaign").joins) do if j.army == c.sides.you.army then texts[#texts + 1] = j.text end end
     for i, j in ipairs(C.own(c).joins) do
       if not c.unlocked[j.units[1]] and C.meets(c, j.needs) then
         for _, unit in ipairs(j.units) do c.unlocked[unit] = true end
-        C.say(c, "New troops can join you. " .. (texts[i] or ""))
+        if not quiet then C.say(c, "New troops can join you. " .. (texts[i] or "")) end
       end
     end
   end
@@ -174,6 +206,35 @@ return function(C)
       end
       table.sort(found, function(a, b) return a.nr < b.nr end)
       for _, u in ipairs(found) do out[#out + 1] = { unit = u.id, price = C.price(c, u.id), vehicle = kind == "vehicles" or nil } end
+    end
+    return out
+  end
+  -- What some of them wait for, in a few words: a number in c.count, or a flag.
+  local WAITS = {
+    fire_seen = "After you have faced fire %d times", scout_wins = "After %d wins with Lictors", vehicles_killed = "After destroying %d of the enemy's vehicles", nodes_sniped = "After a sniper has killed a synapse creature",
+    psykers_killed = "After eating %d psykers", tunnels_used = "After you have used tunnels %d times", norn_grown = "Has to be grown over a whole act", kernel_friend = "If you get on with Da Kernel",
+  }
+  --- What can't be hired yet, in the design's order: { unit, short = what it takes in a few words, or nil, text = the design's sentence }.
+  function C.not_yet(c)
+    local texts, out = {}, {}
+    for _, j in ipairs(W.data("campaign").joins) do if j.army == c.sides.you.army then texts[#texts + 1] = j.text end end
+    for i, j in ipairs(C.own(c).joins) do
+      local needs, short = j.needs or {}, nil
+      if needs.place then short = "From " .. C.place_name(needs.place)
+      elseif needs.site then short = "From " .. C.site_name(needs.site)
+      elseif needs.lost then short = ("After you have lost %d people. So far: %d"):format(needs.lost, c.count.lost)
+      elseif needs.wins then short = ("After %d wins in a row"):format(needs.wins)
+      elseif needs.survived and needs.survived[2] > 0 then short = ("After a %s has survived %d battles"):format(C.unit(needs.survived[1]).name, needs.survived[2])
+      elseif needs.eaten then short = "After you have eaten a place completely" end
+      for id, n in pairs(needs.count or {}) do short = WAITS[id] and WAITS[id]:format(n) end
+      short = short or WAITS[needs.flag or ""]
+      for unit, to in pairs(C.own(c).turns_into or {}) do if C.has(j.units, to[1]) then short = ("From a %s that survives %d battles"):format(C.unit(unit).name, to[2]) end end
+      for _, t in ipairs(C.totals(c)) do
+        if needs.total and needs.total[t.id] then short = ("%s: you need %d and have %d"):format(t.name, needs.total[t.id], math.floor(c.totals[t.id] or 0)) end
+      end
+      for _, unit in ipairs(j.units) do
+        if not c.unlocked[unit] and C.unit(unit) and C.unit(unit).cost then out[#out + 1] = { unit = unit, short = short, text = texts[i] } end
+      end
     end
     return out
   end
@@ -211,13 +272,20 @@ return function(C)
     p.state = "fit"
     return true
   end
+  --- What it costs you to dig in. Some regiments ask nothing for it.
+  function C.fortify_price(c)
+    local you = c.sides.you
+    local rule = (W.armies[you.army].origins or {})[you.origin]
+    return rule and rule.digs_free and 0 or C.own(c).prices.fortify
+  end
   --- Digs in at one of your sites: more troops there, and better cover for them.
   function C.fortify(c, site)
     local s = c.sites[site]
-    if not C.holds(c, site) or s.fortified or not buy(c, C.own(c).prices.fortify, "Fortifications") then return false end
+    if not C.holds(c, site) or s.fortified or not buy(c, C.fortify_price(c), "Fortifications") then return false end
     s.fortified, s.garrison = true, s.garrison + 50
     return true
   end
+  C.EXTRA_VEHICLE = EXTRA_VEHICLE
   --- One more vehicle or monster than usual, for the next battle.
   function C.one_more(c)
     if not buy(c, EXTRA_VEHICLE, "One more vehicle") then return false end
@@ -226,11 +294,17 @@ return function(C)
   end
 
   -- Equipment. ----------------------------------------------------------------------------------------------------------
+  local function foreign(c)
+    local out = {}
+    for id, e in pairs(KIT.equipment) do if e.army and e.army ~= c.sides.you.army and id ~= FAVOUR and C.works(id) then out[#out + 1] = id end end
+    table.sort(out)
+    return out
+  end
   --- What can be bought: { item, price, needs } with `open` when you have what it takes.
   function C.shop(c)
     local out, tally = {}, C.tally(c)
     local list = {}
-    for id in pairs(C.own(c).kit) do list[#list + 1] = KIT.equipment[id] end
+    for id in pairs(C.own(c).kit) do if C.works(id) then list[#list + 1] = KIT.equipment[id] end end
     table.sort(list, function(a, b) return a.nr < b.nr end)
     for _, item in ipairs(list) do
       local rule = C.own(c).kit[item.id]
@@ -241,10 +315,12 @@ return function(C)
     -- One rare thing an act from somebody who trades for you.
     local trader = c.trader and C.person(c, c.trader.id)
     if trader and c.trader.sold ~= c.act then
-      local foreign = {}
-      for id, e in pairs(KIT.equipment) do if e.army ~= c.sides.you.army then foreign[#foreign + 1] = id end end
-      table.sort(foreign)
-      out[#out + 1] = { item = foreign[(c.seed + c.act * 7) % #foreign + 1], price = RARE, open = true, trader = trader.name }
+      local list = foreign(c)
+      out[#out + 1] = { item = list[(c.seed + c.act * 7) % #list + 1], price = RARE, open = true, trader = trader.name }
+    end
+    if tally.has.market and c.market_sold ~= c.act and next(C.own(c).kit) then
+      local list = foreign(c)
+      out[#out + 1] = { item = list[(c.seed + c.act * 7 + 3) % #list + 1], price = RARE, open = true, trader = "somebody in Slagside", market = true }
     end
     return out
   end
@@ -252,23 +328,80 @@ return function(C)
     for _, e in ipairs(C.shop(c)) do
       if e.item == item and e.open and buy(c, e.price, KIT.equipment[item].name) then
         c.stock[#c.stock + 1] = { item = item }
-        if e.trader then c.trader.sold = c.act end
+        if e.market then c.market_sold = c.act elseif e.trader then c.trader.sold = c.act end
+        -- What needs one of your own takes him with it.
+        local own = C.own(c).kit[item]
+        local taken = own and own.needs and own.needs.have
+        if taken then C.part_with(c, C.those(c, function(p) return p.unit == taken and C.is_fit(c, p) end)[1]) end
         return true
       end
     end
     return false
   end
+  --- Whether a piece of equipment is for somebody like him. The pack says who can't have it, or who are the only ones.
+  function C.kit_fits(c, item, p)
+    local rule = C.own(c).kit[item] or {}
+    local cars = (C.rules(KIT.equipment[item].army).kit[item] or rule).cars
+    if p.vehicle and not cars or cars == "only" and not p.vehicle then return false end
+    if item == "kustom_job" and W.kustom and not W.kustom.takes(p.unit) then return false end
+    return not p.n and not C.has(rule.never, p.unit) and (not rule.only or C.has(rule.only, p.unit) ~= nil)
+  end
   --- Gives a piece of the store to somebody. What he had goes back.
   function C.equip(c, index, id)
     local p, e = C.person(c, id), c.stock[index]
-    if not p or not e or p.n then return false end
+    if not p or not e or not C.kit_fits(c, e.item, p) then return false end
     table.remove(c.stock, index)
     if p.kit then c.stock[#c.stock + 1] = { item = p.kit, owner = p.kit_owner } end
     p.kit, p.kit_owner = e.item, e.owner
+    -- What the Mek does to his gun he does once: with another try it would come out the same.
+    if e.item == "kustom_job" and W.kustom then 
+      p.kustom = p.kustom or W.kustom.draw(p.unit, function(n) return C.roll(c, "money", n) end, true)
+      if C.holds(c, "mek_row") and not p.vehicle and C.chance(c, "money", ROW_BLOWS) then p.kustom.problem = "might_blow_up" end
+    end
     return true
   end
-  --- A piece is found: the one named, or true for one of your army's, or "foreign" for another army's.
-  function C.find_kit(c, what, why, owner)
+  --- What a battle did to what he carries. marks: what the battle says of him.
+  function C.kit_after(c, p, marks)
+    if marks.saved then
+      if p.kit == "lucky_medal" then
+        p.kit, c.broken = nil, c.broken or {}
+        c.broken[#c.broken + 1] = "lucky_medal"
+      else C.lose_trait(p, "lucky") end
+    end
+    if marks.spent and p.kit == "somebodys_teef" then
+      p.kit = nil
+      if C.chance(c, "money", OWNER_COMES) then
+        C.later(c, { id = "waves", n = 1, side = "axis", text = "They have come for the teef that " .. p.name .. " has spent." }, { why = "Somebody's Teef" })
+        C.say(c, "The owner of the teef that {name} spent is looking for him.", { name = p.name })
+      end
+    end
+  end
+  --- He was wounded, and it may have been an eye. Camp Mercy has another one for him.
+  function C.eye_lost(c, p)
+    if C.own(c).kit.bionic_eye and C.holds(c, "camp_mercy") and C.gives(c, "camp_mercy") and C.kit_fits(c, "bionic_eye", p) and C.chance(c, "money", EYE) then
+      p.kit = "bionic_eye"
+      C.say(c, "{name} has lost an eye, and Camp Mercy has given him a new one.", { name = p.name })
+    end
+  end
+  function C.family_sword(c, p)
+    local rule = C.own(c).kit.old_family_sword
+    if rule and p.rank >= 3 and p.battles > 0 and not p.kit and not p.character and rule.only and C.has(rule.only, p.unit) and C.chance(c, "money", SWORD) then
+      p.kit = "old_family_sword"
+      C.say(c, "{name}'s family has sent him the old sword, because he's been promoted.", { name = p.name }, true)
+    end
+  end
+  --- When a Runtherd dies, the next one makes a ring out of his teeth.
+  function C.ring_of_teeth(c, dead)
+    local rule = C.own(c).kit.gob_ring
+    if not rule or not C.has(rule.only, dead.unit) then return end
+    local heir = C.those(c, function(p) return C.has(rule.only, p.unit) and not p.kit end)[1]
+    if heir then
+      heir.kit = "gob_ring"
+      C.say(c, "{name} has made a ring out of {other}'s teeth.", { name = heir.name, other = dead.name }, true)
+    end
+  end
+  --- A piece is found: the one named, or true for one of your army's, or "foreign" for another army's. who: something for him, if there is.
+  function C.find_kit(c, what, why, owner, who)
     if not next(C.own(c).kit) then
       C.pay(c, UNLUCKY_KIT, why)
       return
@@ -277,10 +410,18 @@ return function(C)
     if not KIT.equipment[what] then
       local list = {}
       for id, e in pairs(KIT.equipment) do
-        if (what == "foreign") ~= (e.army == c.sides.you.army) then list[#list + 1] = id end
+        if e.army and (what == "foreign") ~= (e.army == c.sides.you.army) and C.works(id) and not (what == "foreign" and id == FAVOUR) then list[#list + 1] = id end
       end
       table.sort(list)
-      item = C.pick(c, "money", list)
+      local his = {}
+      for _, id in ipairs(who and list or {}) do if C.kit_fits(c, id, who) and id ~= FAVOUR then his[#his + 1] = id end end
+      item = C.pick(c, "money", his[1] and his or list)
+    end
+    -- Quill's favour is a piece of another army's, and somebody will miss it.
+    if item == FAVOUR then
+      item = C.pick(c, "money", foreign(c))
+      if C.chance(c, "money", OWNER_COMES) then C.due(c, 2 + C.roll(c, "money", 5), "someone_offers_weapon_obviously", "owner", { item = item, name = KIT.equipment[item].name }) end
+      C.say(c, "{favour}: {name}. It belonged to somebody in another army.", { favour = KIT.equipment[FAVOUR].name, name = KIT.equipment[item].name })
     end
     c.stock[#c.stock + 1] = { item = item, owner = owner }
     C.say(c, "You have a new piece of equipment: {name}.", { name = KIT.equipment[item].name }, true)
@@ -299,12 +440,12 @@ return function(C)
   -- The hub. ------------------------------------------------------------------------------------------------------------
   --- The improvements of your army: { id, name, price, built, damaged }.
   function C.improvements(c)
-    local out, own = {}, C.own(c)
+    local out, own, had = {}, C.own(c), #C.sorted(c.improvements)
     for _, id in ipairs(C.sorted(IMPROVE)) do
       local i = IMPROVE[id]
       if not i.armies or C.has(i.armies, c.sides.you.army) then
         local built = c.improvements[id]
-        local price = own.prices.improvement * (built == "damaged" and 0.4 or 1)
+        local price = own.prices.improvement * (built == "damaged" and 0.4 or FIRST + DEARER * had)
         out[#out + 1] = { id = id, nr = i.nr, name = own.improvements and own.improvements[id] or i.name, price = C.round(price), built = built == true, damaged = built == "damaged" }
       end
     end
@@ -331,7 +472,7 @@ return function(C)
       c.improvements[id] = "damaged"
       C.say(c, "Something in your hub was destroyed: {name}. It has to be repaired.", { name = IMPROVE[id].name })
     end
-    C.pay(c, -math.floor(c.money / 4), "Taken from your hub")
+    if not C.omega_safe(c) then C.pay(c, -math.floor(c.money / 4), "Taken from your hub") end
   end
 
   --- What your hub, your standing with command and your people change in every battle.
@@ -355,7 +496,7 @@ return function(C)
         local n = c.totals[t.id]
         local meets = (not m.act or c.act >= m.act) and (not m.eater or offer.against and C.side(c, offer.against).eats) and n >= (m.from or 0) and n <= (m.to or n)
         local value = m.per and C.round(n * m.per) or m.n
-        if meets and value ~= 0 then add(m.id, value, t.name, m.side, { unit = m.unit and C.unit_id(c, m.unit, m.side) }) end
+        if meets and value ~= 0 then add(m.id, value, t.text, m.side, { unit = m.unit and C.unit_id(c, m.unit, m.side) }) end
       end end
     end
     if c.child then add("morale", 1.04, "The child on your ship") end
@@ -371,7 +512,7 @@ return function(C)
   function C.offer_adaptation(c)
     local pairs_left = {}
     for _, a in pairs(KIT.adaptations) do
-      if not C.has(c.adaptations, a.id) then
+      if not C.has(c.adaptations, a.id) and C.works(a.id) then
         pairs_left[a.pair] = pairs_left[a.pair] or {}
         table.insert(pairs_left[a.pair], a.id)
       end

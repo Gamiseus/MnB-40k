@@ -39,6 +39,7 @@ local function parade(pack, origin, x, y, w, h)
   end
   for i = #PLACES, 1, -1 do
     local role, dx, back = unpack(PLACES[i])
+    dx = dx * math.min(1, (w - 74) / 272)              -- closer together in a narrow box
     local figure = UI.figure(W.units[pack.roles[role]], origin)
     if figure then
       local fw, fh = figure:getDimensions()
@@ -56,7 +57,7 @@ UI.page("armies", {
     for i, pack in ipairs(list) do
       UI.theme(pack.id)
       local c = UI.colors
-      local x, y, h = UI.L + (i - 1) * (w + 16), UI.TOP, UI.BOTTOM - UI.TOP
+      local x, y, h = UI.L + (i - 1) * (w + 16), UI.TOP, UI.BOTTOM - UI.TOP - (W.refused[1] and 48 or 0)
       local problem = pack.problems[1]
       local hot = UI.hit(x, y, w, h, { name = pack.name, run = not problem and function() UI.open("origins", { army = pack.id, done = data.done }) end or nil })
       UI.panel(x, y, w, h, problem and "off" or hot and "hot" or nil)
@@ -67,10 +68,16 @@ UI.page("armies", {
       else
         UI.pips(x + 28, y + 285, pack.difficulty, 3)
         UI.text(DIFFICULTY[pack.difficulty], x + 88, y + 282, w - 112, 17, c.label)
-        local ty = y + 318
-        for _, line in ipairs(pack.plays) do ty = UI.paragraph(line, x + 28, ty, w - 56, 17, c.text) + 10 end
+        local narrow = #list > 3 or W.refused[1] ~= nil
+        local ty = y + (narrow and 312 or 318)
+        for _, line in ipairs(pack.plays) do ty = UI.paragraph(line, x + 28, ty, w - 56, narrow and 15 or 17, c.text) + (narrow and 4 or 10) end    -- shortcut: five armies fit, more need a list to scroll
       end
       UI.theme()
+    end
+    -- An army of another mod that can't be read isn't in the list at all.
+    if W.refused[1] then
+      local more = #W.refused > 1 and (" There is more about it in the log, %d in all."):format(#W.refused) or ""
+      UI.paragraph(W.refused[1] .. more, UI.L, UI.BOTTOM - 42, UI.R - UI.L, 16, UI.colors.bad, "left", 42)
     end
   end,
 })
@@ -80,7 +87,7 @@ UI.page("origins", {
   enter = function(data) data.list, data.at = UI.of_army("origins", data.army), 1 end,
   draw = function(data)
     local c, pack, origin = UI.colors, W.armies[data.army], data.list[data.at]
-    UI.frame(KINDS[origin.kind], pack.name)
+    UI.frame(KINDS[origin.kind] or "CHOOSE WHERE THEY ARE FROM", pack.name)
     UI.list(#data.list, UI.L, UI.TOP, 430, UI.BOTTOM - UI.TOP, 60, function(i, x, y, w, h, hot)
       local o, on = data.list[i], i == data.at
       UI.panel(x, y, w, h, on and "on" or hot and "hot" or nil)

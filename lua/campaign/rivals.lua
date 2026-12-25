@@ -58,7 +58,7 @@ return function(C)
       beaten = { heal = 1 }, learns = { id = "reserves", n = -20 },
     },
     captain_oswin_lisle = {
-      wants = tags("fort", "high"), force = "gun_line", twice = "He has been beaten twice, and command has sent Captain Lisle home.",
+      wants = tags("fort", "high"), force = "gun_line", twice = "He has been beaten twice, and Command has sent Captain Lisle home.",
       beaten = { totals = { standing = 1 }, money = 20 }, learns = { id = "aim", n = 1.05 },
     },
     uncle_dov_harrak = {
@@ -205,7 +205,7 @@ return function(C)
     the_long_shadow = {
       wants = function(c, _, site) return C.place_of(site) == c.last_place and 4 or 0 end, force = "vanguard",
       may = function(_, plan) return plan.watched == nil or plan.watched >= 3 end,
-      beaten = { say = "The Long Shadow is dead, and nobody will miss it." }, learns = { id = "damage", n = 1.05 },
+      beaten = { say = "The Long Shadow is dead, and it won't hunt your people any more." }, learns = { id = "damage", n = 1.05 },
     },
   }
   C.RIVAL_RULES = RULES

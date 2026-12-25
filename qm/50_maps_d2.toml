@@ -1,0 +1,877 @@
+#:schema https://gamiseus.github.io/schemas/qm.schema.json
+# The map types: a prison and the tunnels under a graveyard. The places every map names are listed in 50_maps_a.toml.
+
+[manifest]
+version = "0.1.0"
+
+# Prison Terraces --------------------------------------------------------------------------------
+# A quarry cut in steps the height of a house, up to a platform in the middle and down again. Only the
+# ramps lead from one step to the next, and they lie in the open. Cages on rails brought the prisoners in.
+[map_types.prison_terraces]
+name = "Prison Terraces"
+length = 7000
+height = 2880
+background = "mudBg"
+ground = { spots = 30, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 400, to = 1100, top = 518, bottom = 2362 },
+  { kind = "place", name = "defender_start", from = 6000, to = 6850, top = 518, bottom = 2362 },
+  { kind = "place", name = "objective_a", x = 2200, y = 1900, radius = 260 },
+  { kind = "place", name = "objective_b", x = 3500, y = 1440, radius = 340 },
+  { kind = "place", name = "objective_c", x = 4800, y = 980, radius = 260 },
+  { kind = "place", name = "flank_north", from = 1100, to = 6000, top = 60, bottom = 700 },
+  { kind = "place", name = "flank_south", from = 1100, to = 6000, top = 2180, bottom = 2820 },
+  { kind = "place", name = "landing", x = 3500, y = 2420, radius = 220 },
+  { kind = "place", name = "road", from = 0, to = 7000, top = 1380, bottom = 1500 },
+  { kind = "heights", from = 2680, to = 4320, effects = ["highGround"] },
+  { kind = "cliff", from = 1720, to = 1780, top = 0, bottom = 420, obstacle = true, margin = 14 },
+  { kind = "cliff", from = 1720, to = 1780, top = 700, bottom = 1300, obstacle = true, margin = 14 },
+  { kind = "cliff", from = 1720, to = 1780, top = 1580, bottom = 2180, obstacle = true, margin = 14 },
+  { kind = "cliff", from = 1720, to = 1780, top = 2460, bottom = 2880, obstacle = true, margin = 14 },
+  { kind = "cliff", from = 2620, to = 2680, top = 0, bottom = 860, obstacle = true, margin = 14 },
+  { kind = "cliff", from = 2620, to = 2680, top = 1140, bottom = 1300, obstacle = true, margin = 14 },
+  { kind = "cliff", from = 2620, to = 2680, top = 1580, bottom = 1740, obstacle = true, margin = 14 },
+  { kind = "cliff", from = 2620, to = 2680, top = 2020, bottom = 2880, obstacle = true, margin = 14 },
+  { kind = "cliff", from = 4320, to = 4380, top = 0, bottom = 860, obstacle = true, margin = 14 },
+  { kind = "cliff", from = 4320, to = 4380, top = 1140, bottom = 1300, obstacle = true, margin = 14 },
+  { kind = "cliff", from = 4320, to = 4380, top = 1580, bottom = 1740, obstacle = true, margin = 14 },
+  { kind = "cliff", from = 4320, to = 4380, top = 2020, bottom = 2880, obstacle = true, margin = 14 },
+  { kind = "cliff", from = 5220, to = 5280, top = 0, bottom = 420, obstacle = true, margin = 14 },
+  { kind = "cliff", from = 5220, to = 5280, top = 700, bottom = 1300, obstacle = true, margin = 14 },
+  { kind = "cliff", from = 5220, to = 5280, top = 1580, bottom = 2180, obstacle = true, margin = 14 },
+  { kind = "cliff", from = 5220, to = 5280, top = 2460, bottom = 2880, obstacle = true, margin = 14 },
+]
+fixed = [
+  { image = "burnedSpot", as = "decal", x = 3500, y = 2420, scale = 1.8 },
+  { image = "bridgeVertical", as = "decal", x = 1750, y = 560, rotation = 90, scale = 0.6 },
+  { image = "bridgeVertical", as = "decal", x = 1750, y = 2320, rotation = 90, scale = 0.6 },
+  { image = "bridgeVertical", as = "decal", x = 2650, y = 1000, rotation = 90, scale = 0.6 },
+  { image = "bridgeVertical", as = "decal", x = 2650, y = 1880, rotation = 90, scale = 0.6 },
+  { image = "bridgeVertical", as = "decal", x = 4350, y = 1000, rotation = 90, scale = 0.6 },
+  { image = "bridgeVertical", as = "decal", x = 4350, y = 1880, rotation = 90, scale = 0.6 },
+  { image = "bridgeVertical", as = "decal", x = 5250, y = 560, rotation = 90, scale = 0.6 },
+  { image = "bridgeVertical", as = "decal", x = 5250, y = 2320, rotation = 90, scale = 0.6 },
+  { group = "cages", x = 2200, y = 1900 },
+  { group = "platforms", x = 3500, y = 1440 },
+  { group = "cages", x = 4800, y = 980 },
+]
+
+[map_types.prison_terraces.groups.haul_road]
+span = "along"
+road = "dirt"
+area = { top = 1440, bottom = 1440 }
+
+# The cage lines, one on each lower step.
+[map_types.prison_terraces.groups.cage_line_1]
+span = "across"
+road = "rail"
+area = { from = 2000, to = 2000 }
+
+[map_types.prison_terraces.groups.cage_line_2]
+span = "across"
+road = "rail"
+area = { from = 5000, to = 5000 }
+
+# The faces of the steps.
+[map_types.prison_terraces.groups.face_1]
+members = [{ image = "oldWall", layer = "ground" }]
+span = "across"
+area = { from = 1750, to = 1750 }
+priority = 95
+
+[map_types.prison_terraces.groups.face_2]
+members = [{ image = "oldWall", layer = "ground" }]
+span = "across"
+area = { from = 2650, to = 2650 }
+priority = 95
+
+[map_types.prison_terraces.groups.face_3]
+members = [{ image = "oldWall", layer = "ground" }]
+span = "across"
+area = { from = 4350, to = 4350 }
+priority = 95
+
+[map_types.prison_terraces.groups.face_4]
+members = [{ image = "oldWall", layer = "ground" }]
+span = "across"
+area = { from = 5250, to = 5250 }
+priority = 95
+
+[map_types.prison_terraces.groups.platform]
+members = [{ image = "cobblePad", layer = "ground" }]
+pattern = { kind = "grid", spacing = [460, 533] }
+area = { from = 2623, to = 3962, top = 317, bottom = 2243 }
+rotation = 0
+keep_start_clear = 0
+priority = 99
+
+# Objective B, the platform: the wardens' post, the stone crusher, or a blasted corner of the quarry.
+[map_types.prison_terraces.groups.platforms]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "wardens", prefab = [
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dy = -260, size = 12, cover = { shape = "round", value = 70, radius = 160 } },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = -250, dy = 240, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 250, dy = 240, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { object = "sandBags", dx = -330, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = -180, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = 180, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = 330, dy = -160, rotation = 90 },
+    { object = "sandBags", dy = 200, rotation = 90 },
+  ] },
+  { id = "crusher", prefab = [
+    { image = "workshop_floor", dx = -10, dy = -260, size = 13, cover = { shape = "box", value = 55, width = 420, length = 300 } },
+    { image = "coil1", dx = 310, dy = -200, size = 13, cover = { shape = "round", value = 55, radius = 110 } },
+    { image = "flatBed", dx = -230, dy = 250, rotation = 90, cover = { shape = "box", value = 50, width = 330, length = 140 } },
+    { image = "flatBed", dx = 220, dy = 250, rotation = 90, cover = { shape = "box", value = 50, width = 330, length = 140 } },
+    { object = "rubble", dy = 190 },
+    { object = "sandBags", dx = -370, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = 330, dy = 130, rotation = 90 },
+  ] },
+  { id = "blasted", prefab = [
+    { image = "deepCrater", as = "decal", dx = -30, dy = -250 },
+    { image = "deepCrater", as = "decal", dx = 150, dy = 270, rotation = 70 },
+    { object = "rubble", dx = -260, dy = -190 },
+    { object = "rubble", dx = 240, dy = -190 },
+    { object = "rubble", dx = -190, dy = 210 },
+    { object = "obstacle", dx = 300, dy = 180 },
+    { object = "obstacle", dy = -150 },
+    { object = "sandBags", dx = -370, dy = 130, rotation = 90 },
+    { object = "sandBags", dx = 380, dy = -110, rotation = 90 },
+  ] },
+]
+
+# Objectives A and C: where the cages were unloaded.
+[map_types.prison_terraces.groups.cages]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "cages", prefab = [
+    { image = "boxCar_floor", destroyed = "boxCar_destroyed", dx = -130, dy = -20, rotation = 0, cover = { shape = "box", value = 50, width = 130, length = 390 } },
+    { image = "boxCar_floor", destroyed = "boxCar_destroyed", dx = 20, dy = 10, rotation = 0, cover = { shape = "box", value = 50, width = 130, length = 390 } },
+    { object = "sandBags", dx = 230, dy = -130, rotation = 90 },
+    { object = "sandBags", dx = 230, dy = 130, rotation = 90 },
+    { object = "sandBags", dx = -270, dy = -140, rotation = 90 },
+    { object = "sandBags", dx = -270, dy = 150, rotation = 90 },
+  ] },
+  { id = "gatehouse", prefab = [
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 20, dy = -180, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 20, dy = 180, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { object = "dragonTooth", dx = -190, dy = -70 },
+    { object = "dragonTooth", dx = -190, dy = 70 },
+    { object = "sandBags", dx = 210, dy = -70, rotation = 90 },
+    { object = "sandBags", dx = 210, dy = 70, rotation = 90 },
+  ] },
+  { id = "tool_store", prefab = [
+    { object = "workshop", dy = -140 },
+    { object = "plankPile", dx = -60, dy = 120, rotation = 0 },
+    { object = "wheelBarrow", dx = 90, dy = 90 },
+    { object = "sandBags", dx = -230, dy = -100, rotation = 90 },
+    { object = "sandBags", dx = 230, dy = -100, rotation = 90 },
+    { object = "sandBags", dx = 220, dy = 130, rotation = 90 },
+  ] },
+]
+
+[map_types.prison_terraces.groups.landing_yard]
+members = [{ id = "yard", image = "crater", as = "decal" }]
+count = 1
+area = { from = 3500, to = 3501, top = 2420, bottom = 2421 }
+priority = 80
+
+[map_types.prison_terraces.groups.landing_yard.children.rim]
+members = [{ object = "sandBags", rotation = 90 }]
+by_parent = { yard = { pattern = "ring", pattern_count = 9, pattern_radius = 265 } }
+rotation = 0
+
+# Cages standing on the lines.
+[map_types.prison_terraces.groups.wagons_1]
+members = [
+  { image = "boxCar_floor", destroyed = "boxCar_destroyed", rotation = 0, cover = { shape = "box", value = 50, width = 130, length = 390 } },
+  { image = "flatBed", cover = { shape = "box", value = 45, width = 140, length = 330 } },
+]
+count = 4
+area = { from = 1988, to = 2012, top = 200, bottom = 2680 }
+spacing = { min = 480 }
+rotation = 0
+overlap = ["road"]
+near = [{ group = "haul_road", weight = -10, range = 120 }]
+priority = 65
+
+[map_types.prison_terraces.groups.wagons_2]
+members = [
+  { image = "boxCar_floor", destroyed = "boxCar_destroyed", rotation = 0, cover = { shape = "box", value = 50, width = 130, length = 390 } },
+  { image = "flatBed", cover = { shape = "box", value = 45, width = 140, length = 330 } },
+]
+count = 4
+area = { from = 4988, to = 5012, top = 200, bottom = 2680 }
+spacing = { min = 480 }
+rotation = 0
+overlap = ["road"]
+near = [{ group = "haul_road", weight = -10, range = 120 }]
+priority = 65
+
+# Floodlights on masts.
+[map_types.prison_terraces.groups.floodlights]
+members = [{ image = "antena_roof", size = 16, cover = { shape = "box", value = 40, width = 90, length = 90 }, light = { size = 7 } }]
+count = 16
+area = { from = 1300, to = 5700, top = 150, bottom = 2730 }
+spacing = { min = 620 }
+rotation = 0
+near = [{ group = "roads", weight = -10, range = 60 }, { group = "landing_yard", weight = -10, range = 250 }]
+priority = 58
+
+# Blocks of stone, cut and left.
+[map_types.prison_terraces.groups.spoil]
+members = [{ rock = 1 }, { rock = 2 }, { rock = 4 }, { rock = 5 }]
+count = 70
+scale = { average = 1.8, min = 1.2, max = 2.6 }
+area = { from = 1200, to = 5800 }
+clumps = { count = 22, radius = 200 }
+spacing = { min = 95 }
+near = [{ group = "roads", weight = -10, range = 60 }, { group = "landing_yard", weight = -10, range = 280 }]
+priority = 42
+
+[map_types.prison_terraces.groups.kerb_north]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "car", image = "car_destroyed", rotation = 0 }]
+count = 18
+area = { from = 800, to = 6200, top = 1262, bottom = 1284 }
+spacing = { min = 200 }
+rotation = 0
+priority = 47
+
+[map_types.prison_terraces.groups.kerb_south]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "car", image = "car_destroyed", rotation = 0 }]
+count = 18
+area = { from = 800, to = 6200, top = 1596, bottom = 1618 }
+spacing = { min = 200 }
+rotation = 0
+priority = 47
+
+[map_types.prison_terraces.groups.workings]
+members = [
+  { object = "sandBags", rotation = 90, weight = 3 },
+  { object = "obstacle", weight = 2 },
+  { object = "rubble", weight = 2 },
+  { object = "achWall", image = "brestWall", size = 7, cover = { value = 55, length = 130, gap = 20 }, weight = 2 },
+  { object = "plankPile", rotation = 90 },
+]
+count = 165
+area = { from = 750, to = 6250, top = 70, bottom = 2810 }
+spacing = { min = 225 }
+rotation = 0
+near = [{ group = "landing_yard", weight = -10, range = 235 }]
+priority = 45
+
+[map_types.prison_terraces.groups.tools]
+members = [
+  { image = "workshopProp7", as = "decal" },
+  { object = "wheelBarrow" },
+  { object = "crate", weight = 2 },
+  { image = "workshopProp6", as = "decal" },
+  { image = "hbeamBroken", as = "decal" },
+]
+count = 70
+spacing = 110
+near = [{ group = "roads", weight = -10, range = 20 }, { group = "landing_yard", weight = -10, range = 200 }]
+priority = 30
+
+[map_types.prison_terraces.groups.shells]
+count = 10
+spacing = 600
+overlap = true
+near = [{ group = "roads", weight = -10, range = 60 }]
+shelling = { radius = 110, destroyed = 20, scorch = 50 }
+
+# Cell Blocks ------------------------------------------------------------------------------------
+# Two blocks of cells with a walled yard between them. The corridors are straight and narrow, and a gate
+# closes each of them. Two more corridors pass the yard along the outer walls.
+[map_types.cell_blocks]
+name = "Cell Blocks"
+length = 9000
+height = 2160
+background = "bgBrest"
+ground = { spots = 0, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 400, to = 1100, top = 389, bottom = 1771 },
+  { kind = "place", name = "defender_start", from = 8000, to = 8850, top = 389, bottom = 1771 },
+  { kind = "place", name = "objective_a", x = 2350, y = 1080, radius = 240 },
+  { kind = "place", name = "objective_b", x = 4500, y = 1080, radius = 400 },
+  { kind = "place", name = "objective_c", x = 6650, y = 1080, radius = 240 },
+  { kind = "place", name = "flank_north", from = 1100, to = 8000, top = 320, bottom = 520 },
+  { kind = "place", name = "flank_south", from = 1100, to = 8000, top = 1640, bottom = 1840 },
+  { kind = "place", name = "landing", x = 4500, y = 1905, radius = 150 },
+  { kind = "place", name = "road", from = 0, to = 9000, top = 1020, bottom = 1140 },
+]
+fixed = [
+  { image = "burnedSpot", as = "decal", x = 4500, y = 1905, scale = 1.2 },
+  { group = "guard_posts", x = 2350, y = 1080 },
+  { group = "yards", x = 4500, y = 1080 },
+  { group = "guard_posts", x = 6650, y = 1080 },
+]
+
+[map_types.cell_blocks.groups.main_corridor]
+span = "along"
+road = "cobble"
+area = { top = 1080, bottom = 1080 }
+
+[map_types.cell_blocks.groups.north_corridor]
+span = "along"
+road = "cobble"
+area = { top = 420, bottom = 420 }
+
+[map_types.cell_blocks.groups.south_corridor]
+span = "along"
+road = "cobble"
+area = { top = 1740, bottom = 1740 }
+
+[map_types.cell_blocks.groups.cross_corridor_1]
+span = "across"
+road = "cobble"
+area = { from = 2150, to = 2150 }
+
+[map_types.cell_blocks.groups.cross_corridor_2]
+span = "across"
+road = "cobble"
+area = { from = 3260, to = 3260 }
+
+[map_types.cell_blocks.groups.cross_corridor_3]
+span = "across"
+road = "cobble"
+area = { from = 5740, to = 5740 }
+
+[map_types.cell_blocks.groups.cross_corridor_4]
+span = "across"
+road = "cobble"
+area = { from = 6850, to = 6850 }
+
+[map_types.cell_blocks.groups.paving]
+members = [{ image = "cobblePad", layer = "ground" }]
+pattern = { kind = "grid", spacing = [539, 493] }
+area = { from = 127, to = 9000, top = 24, bottom = 1823 }
+rotation = 0
+keep_start_clear = 0
+priority = 99
+
+# The cells, back to back, some open and some still locked.
+[map_types.cell_blocks.groups.cells_west_upper]
+members = [
+  { image = "brestFort_floor", destroyed = "brestFort_destroyed", cover = { shape = "box", value = 60, width = 190, length = 190 }, weight = 3 },
+  { image = "brestFort_roof", destroyed = "brestFort_destroyed", cover = { shape = "box", value = 60, width = 190, length = 190 } },
+]
+pattern = { kind = "grid", spacing = [212, 212] }
+area = { from = 1190, to = 3238, top = 636, bottom = 1030 }
+vacant = 14
+rotation = 0
+near = [{ group = "roads", weight = -10, range = 12 }, { group = "landing_yard", weight = -10, range = 120 }]
+priority = 60
+
+[map_types.cell_blocks.groups.cells_west_lower]
+members = [
+  { image = "brestFort_floor", destroyed = "brestFort_destroyed", cover = { shape = "box", value = 60, width = 190, length = 190 }, weight = 3 },
+  { image = "brestFort_roof", destroyed = "brestFort_destroyed", cover = { shape = "box", value = 60, width = 190, length = 190 } },
+]
+pattern = { kind = "grid", spacing = [212, 212] }
+area = { from = 1190, to = 3238, top = 1306, bottom = 1700 }
+vacant = 14
+rotation = 0
+near = [{ group = "roads", weight = -10, range = 12 }, { group = "landing_yard", weight = -10, range = 120 }]
+priority = 60
+
+[map_types.cell_blocks.groups.cells_east_upper]
+members = [
+  { image = "brestFort_floor", destroyed = "brestFort_destroyed", cover = { shape = "box", value = 60, width = 190, length = 190 }, weight = 3 },
+  { image = "brestFort_roof", destroyed = "brestFort_destroyed", cover = { shape = "box", value = 60, width = 190, length = 190 } },
+]
+pattern = { kind = "grid", spacing = [212, 212] }
+area = { from = 5810, to = 7858, top = 636, bottom = 1030 }
+vacant = 14
+rotation = 0
+near = [{ group = "roads", weight = -10, range = 12 }, { group = "landing_yard", weight = -10, range = 120 }]
+priority = 60
+
+[map_types.cell_blocks.groups.cells_east_lower]
+members = [
+  { image = "brestFort_floor", destroyed = "brestFort_destroyed", cover = { shape = "box", value = 60, width = 190, length = 190 }, weight = 3 },
+  { image = "brestFort_roof", destroyed = "brestFort_destroyed", cover = { shape = "box", value = 60, width = 190, length = 190 } },
+]
+pattern = { kind = "grid", spacing = [212, 212] }
+area = { from = 5810, to = 7858, top = 1306, bottom = 1700 }
+vacant = 14
+rotation = 0
+near = [{ group = "roads", weight = -10, range = 12 }, { group = "landing_yard", weight = -10, range = 120 }]
+priority = 60
+
+[map_types.cell_blocks.groups.cells_north]
+members = [
+  { image = "brestFort_floor", destroyed = "brestFort_destroyed", cover = { shape = "box", value = 60, width = 190, length = 190 }, weight = 3 },
+  { image = "brestFort_roof", destroyed = "brestFort_destroyed", cover = { shape = "box", value = 60, width = 190, length = 190 } },
+]
+pattern = { kind = "grid", spacing = [212, 12] }
+area = { from = 1126, to = 7702, top = 200, bottom = 210 }
+vacant = 14
+rotation = 0
+near = [{ group = "roads", weight = -10, range = 12 }, { group = "landing_yard", weight = -10, range = 120 }]
+priority = 60
+
+[map_types.cell_blocks.groups.cells_south]
+members = [
+  { image = "brestFort_floor", destroyed = "brestFort_destroyed", cover = { shape = "box", value = 60, width = 190, length = 190 }, weight = 3 },
+  { image = "brestFort_roof", destroyed = "brestFort_destroyed", cover = { shape = "box", value = 60, width = 190, length = 190 } },
+]
+pattern = { kind = "grid", spacing = [212, 12] }
+area = { from = 1126, to = 7702, top = 1950, bottom = 1960 }
+vacant = 14
+rotation = 0
+near = [{ group = "roads", weight = -10, range = 12 }, { group = "landing_yard", weight = -10, range = 120 }]
+priority = 60
+
+# The wall round the yard, with a gate for each way in.
+[map_types.cell_blocks.groups.yard_wall]
+members = [{ id = "wall", object = "achWall", image = "brestWall", cover = { shape = "box", value = 60, width = 130, length = 130 } }]
+line = { shape = { kind = "rect", x0 = 3480, y0 = 560, x1 = 5520, y1 = 1600 }, gap = 70, pieces = { straight = "wall" } }
+vacant = 12
+priority = 64
+
+# Objective B, the yard: a watchtower, a riot, or the place where they were made to stand in line.
+[map_types.cell_blocks.groups.yards]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "watchtower", prefab = [
+    { image = "tobruk", dy = -280, size = 24, cover = { shape = "round", value = 70, radius = 170 } },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = -300, dy = 260, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 300, dy = 260, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { object = "sandBags", dx = -250, dy = -170, rotation = 90 },
+    { object = "sandBags", dx = 250, dy = -170, rotation = 90 },
+    { object = "sandBags", dy = 190, rotation = 90 },
+    { object = "sandBags", dx = -480, dy = -110, rotation = 90 },
+    { object = "sandBags", dx = 480, dy = -110, rotation = 90 },
+    { object = "barbWire", dx = -560, dy = 190, rotation = 90 },
+    { object = "barbWire", dx = 560, dy = 190, rotation = 90 },
+  ] },
+  { id = "riot", prefab = [
+    { image = "civilianTruckDestroyed", dx = -280, dy = -230, rotation = 84, size = 6, cover = { shape = "box", value = 50, width = 330, length = 130 } },
+    { image = "brestFort_destroyed", dx = 280, dy = -280, size = 10, cover = { shape = "box", value = 50, width = 220, length = 220 } },
+    { object = "barrelWall", dx = -60, dy = -200, rotation = 0 },
+    { object = "barrelWall", dx = 120, dy = 240 },
+    { object = "bench", dx = -200, dy = 190, rotation = 30 },
+    { object = "bench", dx = -90, dy = 230, rotation = 70 },
+    { object = "bench", dx = 240, dy = 170, rotation = 10 },
+    { object = "rubble", dx = -330, dy = 260 },
+    { object = "rubble", dx = 380, dy = 220 },
+    { object = "sandBags", dx = 430, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = -480, dy = 130, rotation = 90 },
+  ] },
+  { id = "roll_call", prefab = [
+    { object = "ruinedTower", dy = -280 },
+    { object = "sandBags", dx = -420, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = -180, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = 180, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = 420, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = -420, dy = 180, rotation = 90 },
+    { object = "sandBags", dx = -180, dy = 180, rotation = 90 },
+    { object = "sandBags", dx = 60, dy = 180, rotation = 90 },
+    { object = "sandBags", dx = 420, dy = 180, rotation = 90 },
+    { image = "brestFort_roof", dy = 330, cover = { shape = "box", value = 65, width = 190, length = 190 } },
+    { object = "bench", dx = -300, dy = 280, rotation = 0 },
+    { object = "bench", dx = 300, dy = 300, rotation = 0 },
+  ] },
+]
+
+# Objectives A and C: the gate of a block.
+[map_types.cell_blocks.groups.guard_posts]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "gate", prefab = [
+    { image = "hbeam", dy = -150, size = 13, cover = { shape = "box", value = 60, width = 110, length = 180 } },
+    { image = "hbeam", dy = 160, size = 13, cover = { shape = "box", value = 60, width = 110, length = 180 } },
+    { object = "sandBags", dx = -170, dy = -110, rotation = 90 },
+    { object = "sandBags", dx = -170, dy = 120, rotation = 90 },
+    { object = "sandBags", dx = 170, dy = -110, rotation = 90 },
+    { object = "sandBags", dx = 170, dy = 120, rotation = 90 },
+  ] },
+  { id = "lamp_room", prefab = [
+    { image = "supplyDepot", destroyed = "supplyDepotDestroyed", dx = -70, dy = -160, cover = { value = 50, length = 130, gap = 34 } },
+    { image = "supplyDepot", destroyed = "supplyDepotDestroyed", dx = 90, dy = -160, cover = { value = 50, length = 130, gap = 34 } },
+    { object = "ammoCrate", dy = 130, rotation = 0 },
+    { object = "sandBags", dx = -190, dy = 130, rotation = 90 },
+    { object = "sandBags", dx = 190, dy = 130, rotation = 90 },
+  ] },
+  { id = "blockade", prefab = [
+    { image = "brestFort_destroyed", dx = -10, dy = -215, size = 6.5, cover = { shape = "box", value = 50, width = 180, length = 180 } },
+    { object = "barricade", dx = -120, dy = 140, rotation = 60 },
+    { object = "barricade", dx = 110, dy = 150, rotation = 120 },
+    { object = "barbWire", dx = -240, dy = -120, rotation = 90 },
+    { object = "barbWire", dx = -240, dy = 130, rotation = 90 },
+    { object = "sandBags", dx = 220, dy = -120, rotation = 90 },
+  ] },
+]
+
+[map_types.cell_blocks.groups.landing_yard]
+members = [{ id = "yard", image = "crater", as = "decal" }]
+count = 1
+area = { from = 4500, to = 4501, top = 1905, bottom = 1906 }
+priority = 80
+
+[map_types.cell_blocks.groups.landing_yard.children.rim]
+members = [{ object = "sandBags", rotation = 90 }]
+by_parent = { yard = { pattern = "ring", pattern_count = 9, pattern_radius = 195 } }
+rotation = 0
+
+# Gates and barricades in the corridors.
+[map_types.cell_blocks.groups.gates]
+members = [{ image = "hbeam", size = 8, cover = { shape = "box", value = 60, width = 110, length = 120 } }, { object = "sandBags", rotation = 90, weight = 2 }]
+count = 64
+area = { from = 900, to = 8100, top = 320, bottom = 1840 }
+spacing = { min = 215 }
+rotation = 0
+overlap = ["road"]
+near = [{ group = "main_corridor", weight = -10, range = 75 }, { group = "landing_yard", weight = -10, range = 165 }]
+priority = 48
+
+[map_types.cell_blocks.groups.kerb_north]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "barrelWall", size = 7 }]
+count = 30
+area = { from = 800, to = 8200, top = 902, bottom = 924 }
+spacing = { min = 215 }
+rotation = 0
+priority = 47
+
+[map_types.cell_blocks.groups.kerb_south]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "barrelWall", size = 7 }]
+count = 30
+area = { from = 800, to = 8200, top = 1236, bottom = 1258 }
+spacing = { min = 215 }
+rotation = 0
+priority = 47
+
+[map_types.cell_blocks.groups.outer_cover_north]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "barrelWall", size = 7, weight = 2 }, { object = "dragonTooth" }]
+count = 36
+area = { from = 900, to = 8100, top = 330, bottom = 510 }
+spacing = { min = 215 }
+rotation = 0
+priority = 47
+overlap = ["road"]
+
+[map_types.cell_blocks.groups.outer_cover_south]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "barrelWall", size = 7, weight = 2 }, { object = "dragonTooth" }]
+count = 36
+area = { from = 900, to = 8100, top = 1650, bottom = 1830 }
+spacing = { min = 215 }
+rotation = 0
+near = [{ group = "landing_yard", weight = -10, range = 165 }]
+priority = 47
+overlap = ["road"]
+
+[map_types.cell_blocks.groups.yard_cover]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth" }, { object = "barrelWall" }]
+count = 22
+area = { from = 3560, to = 5440, top = 660, bottom = 1500 }
+spacing = { min = 240 }
+rotation = 0
+priority = 45
+
+[map_types.cell_blocks.groups.litter]
+members = [{ object = "bench", weight = 3 }, { object = "crate", weight = 2 }, { image = "corrugated", as = "decal" }, { object = "barrel" }]
+count = 60
+spacing = 110
+near = [{ group = "roads", weight = -10, range = 10 }, { group = "landing_yard", weight = -10, range = 160 }]
+priority = 30
+
+# Catacombs --------------------------------------------------------------------------------------
+# Half graveyard, half what is under it: the northern half lies in the open, and the tunnels run below
+# the line of rock. Stairs join the two, and in the middle the roof has fallen in.
+[map_types.catacombs]
+name = "Catacombs"
+length = 12000
+height = 1440
+background = "bgCologne"
+ground = { spots = 50, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 400, to = 1100, top = 259, bottom = 1181 },
+  { kind = "place", name = "defender_start", from = 11000, to = 11850, top = 259, bottom = 1181 },
+  { kind = "place", name = "objective_a", x = 3400, y = 300, radius = 250 },
+  { kind = "place", name = "objective_b", x = 6000, y = 640, radius = 330 },
+  { kind = "place", name = "objective_c", x = 8700, y = 900, radius = 250 },
+  { kind = "place", name = "flank_north", from = 1100, to = 11000, top = 60, bottom = 500 },
+  { kind = "place", name = "flank_south", from = 1100, to = 11000, top = 1120, bottom = 1400 },
+  { kind = "place", name = "landing", x = 7900, y = 300, radius = 200 },
+  { kind = "place", name = "road", from = 0, to = 12000, top = 820, bottom = 940 },
+  { kind = "tunnel", from = 1200, to = 11000, top = 1090, bottom = 1440, effects = ["mud_and_blood_40000:map_hidden"] },
+  { kind = "rock", from = 1200, to = 1320, top = 575, bottom = 625, obstacle = true, margin = 12 },
+  { kind = "rock", from = 1580, to = 2370, top = 575, bottom = 625, obstacle = true, margin = 12 },
+  { kind = "rock", from = 2630, to = 3270, top = 575, bottom = 625, obstacle = true, margin = 12 },
+  { kind = "rock", from = 3530, to = 4570, top = 575, bottom = 625, obstacle = true, margin = 12 },
+  { kind = "rock", from = 4830, to = 5580, top = 575, bottom = 625, obstacle = true, margin = 12 },
+  { kind = "rock", from = 6420, to = 7170, top = 575, bottom = 625, obstacle = true, margin = 12 },
+  { kind = "rock", from = 7430, to = 8570, top = 575, bottom = 625, obstacle = true, margin = 12 },
+  { kind = "rock", from = 8830, to = 9570, top = 575, bottom = 625, obstacle = true, margin = 12 },
+  { kind = "rock", from = 9830, to = 10570, top = 575, bottom = 625, obstacle = true, margin = 12 },
+  { kind = "rock", from = 10830, to = 11000, top = 575, bottom = 625, obstacle = true, margin = 12 },
+]
+fixed = [
+  { image = "burnedSpot", as = "decal", x = 7900, y = 300, scale = 1.7 },
+  { image = "trapDoor_open", as = "decal", x = 1450, y = 600, scale = 1.5 },
+  { image = "trapDoor_open", as = "decal", x = 2500, y = 600, scale = 1.5 },
+  { image = "trapDoor_open", as = "decal", x = 3400, y = 600, scale = 1.5 },
+  { image = "trapDoor_open", as = "decal", x = 4700, y = 600, scale = 1.5 },
+  { image = "trapDoor_open", as = "decal", x = 7300, y = 600, scale = 1.5 },
+  { image = "trapDoor_open", as = "decal", x = 8700, y = 600, scale = 1.5 },
+  { image = "trapDoor_open", as = "decal", x = 9700, y = 600, scale = 1.5 },
+  { image = "trapDoor_open", as = "decal", x = 10700, y = 600, scale = 1.5 },
+  { group = "vaults", x = 3400, y = 300 },
+  { group = "collapses", x = 6000, y = 640 },
+  { group = "crypts", x = 8700, y = 900 },
+]
+
+[map_types.catacombs.groups.tunnel]
+span = "along"
+road = "cobble"
+area = { top = 880, bottom = 880 }
+
+# Below ground.
+[map_types.catacombs.groups.tunnel_floor]
+members = [{ image = "cobblePad", layer = "ground" }]
+pattern = { kind = "grid", spacing = [435, 350.7] }
+area = { from = 35, to = 11962, top = 518, bottom = 1205 }
+scale = 0.7
+rotation = 0
+keep_start_clear = 0
+priority = 99
+
+# The rock between the two, broken where the stairs come up.
+[map_types.catacombs.groups.rock_face]
+members = [{ image = "oldWall", layer = "ground" }]
+span = "along"
+area = { top = 600, bottom = 600 }
+span_end = 5590
+
+[map_types.catacombs.groups.rock_face_2]
+members = [{ image = "oldWall", layer = "ground" }]
+span = "along"
+area = { top = 600, bottom = 600 }
+span_start = 6410
+
+# Objective B, the middle, where the roof fell in: a chapel that went down with it, an open shaft, or a broken vault.
+[map_types.catacombs.groups.collapses]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "sunken_chapel", prefab = [
+    { image = "church_destroyed", dy = -190, cover = { shape = "box", value = 55, width = 760, length = 260 } },
+    { object = "rubble", dx = -300, dy = 60 },
+    { object = "rubble", dx = 310, dy = 50 },
+    { object = "sandBags", dx = -200, dy = 110, rotation = 90 },
+    { object = "sandBags", dx = 200, dy = 110, rotation = 90 },
+    { object = "sandBags", dx = -480, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = 490, dy = -160, rotation = 90 },
+  ] },
+  { id = "shaft", prefab = [
+    { image = "deepCrater", as = "decal", dy = -60 },
+    { image = "deepCrater", as = "decal", dx = 40, dy = -30, rotation = 60 },
+    { object = "ruinedTower", dx = -260, dy = -190 },
+    { image = "mausoleum_destroyed", dx = 260, dy = -210, cover = { shape = "box", value = 55, width = 320, length = 250 } },
+    { object = "rubble", dx = -160, dy = 90 },
+    { object = "rubble", dx = 180, dy = 100 },
+    { object = "sandBags", dy = 120, rotation = 90 },
+    { object = "sandBags", dx = -380, dy = 60, rotation = 90 },
+    { object = "sandBags", dx = 390, dy = 60, rotation = 90 },
+  ] },
+  { id = "vault", prefab = [
+    { image = "mausoleum_floor", dx = -190, dy = -130, cover = { shape = "box", value = 60, width = 320, length = 250 } },
+    { image = "mausoleum_floor", dx = 190, dy = -130, cover = { shape = "box", value = 60, width = 320, length = 250 } },
+    { object = "rubble", dy = 60 },
+    { object = "tomb", dx = -330, dy = 90 },
+    { object = "tomb", dx = 330, dy = 90 },
+    { object = "sandBags", dx = -170, dy = 110, rotation = 90 },
+    { object = "sandBags", dx = 170, dy = 110, rotation = 90 },
+  ] },
+]
+
+# Objective A, above ground.
+[map_types.catacombs.groups.vaults]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "vault", prefab = [
+    { image = "mausoleum_roof", destroyed = "mausoleum_destroyed", dy = -120, cover = { shape = "box", value = 65, width = 330, length = 260 } },
+    { object = "tomb", dx = -220, dy = -120 },
+    { object = "tomb", dx = 220, dy = -120 },
+    { object = "tomb", dx = -120, dy = 120 },
+    { object = "tomb", dy = 120 },
+    { object = "tomb", dx = 120, dy = 120 },
+  ] },
+  { id = "keeper", prefab = [
+    { object = "workshop", dy = -100 },
+    { object = "sandBags", dx = -230, dy = -80, rotation = 90 },
+    { object = "sandBags", dx = 230, dy = -80, rotation = 90 },
+    { object = "sandBags", dx = -90, dy = 130, rotation = 90 },
+    { object = "sandBags", dx = 110, dy = 130, rotation = 90 },
+  ] },
+  { id = "shrine", prefab = [
+    { object = "ruinedTower", dy = -60 },
+    { object = "tomb", dx = -200, dy = -120 },
+    { object = "tomb", dx = -200, dy = 90 },
+    { object = "tomb", dx = 200, dy = -120 },
+    { object = "tomb", dx = 200, dy = 90 },
+  ] },
+]
+
+# Objective C, below.
+[map_types.catacombs.groups.crypts]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "bone_store", prefab = [
+    { image = "mausoleum_floor", dx = -10, dy = -175, size = 8, cover = { shape = "box", value = 60, width = 290, length = 210 } },
+    { image = "bone1", as = "decal", dx = -110, dy = 110 },
+    { image = "bone1", as = "decal", dx = -80, dy = 130 },
+    { image = "bone3", as = "decal", dx = -60, dy = 115 },
+    { image = "bone1", as = "decal", dx = 120, dy = 125 },
+    { object = "sandBags", dx = -230, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = 230, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = -150, dy = 140, rotation = 90 },
+    { object = "sandBags", dx = 150, dy = 140, rotation = 90 },
+  ] },
+  { id = "embalmers", prefab = [
+    { image = "coil1", dx = -140, dy = -165, size = 9, cover = { shape = "round", value = 50, radius = 80 } },
+    { image = "workshop_floor", dx = 110, dy = -175, size = 7.5, cover = { shape = "box", value = 55, width = 260, length = 190 } },
+    { object = "ammoCrate", dy = 130, rotation = 0 },
+    { object = "sandBags", dx = -230, dy = 140, rotation = 90 },
+    { object = "sandBags", dx = 230, dy = 140, rotation = 90 },
+  ] },
+]
+
+[map_types.catacombs.groups.landing_yard]
+members = [{ id = "yard", image = "crater", as = "decal" }]
+count = 1
+area = { from = 7900, to = 7901, top = 300, bottom = 301 }
+priority = 80
+
+[map_types.catacombs.groups.landing_yard.children.rim]
+members = [{ object = "sandBags", rotation = 90 }]
+by_parent = { yard = { pattern = "ring", pattern_count = 9, pattern_radius = 245 } }
+rotation = 0
+
+# The wall between the main tunnel and the bone galleries.
+[map_types.catacombs.groups.tunnel_wall]
+members = [{ object = "achWall", image = "brestWall", rotation = 90, cover = { shape = "box", value = 55, width = 210, length = 130 } }]
+pattern = { kind = "grid", spacing = [218, 12] }
+area = { from = 1094, to = 10914, top = 1070, bottom = 1080 }
+vacant = 30
+rotation = 0
+priority = 60
+
+# Burial chambers off the southern gallery.
+[map_types.catacombs.groups.galleries]
+members = [
+  { image = "mausoleum_floor", size = 9, cover = { shape = "box", value = 60, width = 290, length = 220 }, weight = 2 },
+  { image = "brestFort_floor", destroyed = "brestFort_destroyed", cover = { shape = "box", value = 60, width = 190, length = 190 } },
+  { image = "mausoleum_destroyed", size = 9, cover = { shape = "box", value = 50, width = 300, length = 230 } },
+]
+count = 18
+area = { from = 1300, to = 10700, top = 1255, bottom = 1290 }
+spacing = { min = 480 }
+rotation = 0
+priority = 55
+
+# Above: tombs, slabs and dead trees.
+[map_types.catacombs.groups.mausoleums]
+members = [
+  { image = "mausoleum_roof", destroyed = "mausoleum_destroyed", cover = { shape = "box", value = 65, width = 330, length = 260 }, weight = 3 },
+  { image = "mausoleum_destroyed", cover = { shape = "box", value = 50, width = 320, length = 250 } },
+]
+count = 12
+area = { from = 1300, to = 10700, top = 170, bottom = 390 }
+spacing = { min = 700 }
+rotation = 0
+near = [{ group = "landing_yard", weight = -10, range = 380 }]
+priority = 54
+
+[map_types.catacombs.groups.graves]
+members = [{ object = "tomb" }]
+pattern = { kind = "grid", spacing = [215, 136.7], jitter = 8 }
+area = { from = 740, to = 11064, top = 92, bottom = 590 }
+vacant = 30
+rotation = 0
+near = [{ group = "landing_yard", weight = -10, range = 215 }]
+priority = 46
+
+[map_types.catacombs.groups.slabs]
+members = [
+  { image = "tomb4", as = "decal", weight = 4 },
+  { image = "tomb6", as = "decal", weight = 2 },
+  { image = "destroyedBigTomb", as = "decal" },
+  { image = "freshGrave", as = "decal" },
+]
+pattern = { kind = "grid", spacing = [224, 136.7], jitter = 8 }
+area = { from = 859, to = 10937, top = 92, bottom = 622 }
+vacant = 45
+rotation = 0
+near = [{ group = "landing_yard", weight = -10, range = 180 }, { group = "objects", weight = -10, range = 40 }]
+priority = 44
+
+[map_types.catacombs.groups.dead_trees]
+members = [{ tree = 4 }, { tree = 6 }, { tree = 7 }]
+count = 24
+state = { destroyed = 100 }
+spacing = 200
+area = { top = 60, bottom = 520 }
+near = [{ group = "landing_yard", weight = -10, range = 220 }]
+priority = 40
+
+[map_types.catacombs.groups.graveyard_cover]
+members = [
+  { object = "sandBags", rotation = 90, weight = 3 },
+  { object = "dragonTooth" },
+  { object = "achWall", image = "brestWall", size = 7, cover = { value = 55, length = 130, gap = 20 } },
+]
+count = 30
+area = { from = 800, to = 11200, top = 70, bottom = 520 }
+spacing = { min = 300 }
+rotation = 0
+near = [{ group = "landing_yard", weight = -10, range = 215 }]
+priority = 45
+
+[map_types.catacombs.groups.tunnel_cover]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "rubble", weight = 2 }, { object = "barrelWall", size = 7 }, { object = "obstacle", size = 6 }]
+count = 62
+area = { from = 800, to = 11200, top = 690, bottom = 1030 }
+spacing = { min = 230 }
+rotation = 0
+priority = 45
+
+[map_types.catacombs.groups.gallery_cover]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "rubble", weight = 2 }, { object = "barrelWall", size = 7 }, { object = "tomb" }]
+count = 46
+area = { from = 800, to = 11200, top = 1130, bottom = 1390 }
+spacing = { min = 230 }
+rotation = 0
+priority = 45
+
+[map_types.catacombs.groups.bones]
+members = [
+  { image = "bone1", as = "decal", weight = 2 },
+  { image = "bone2", as = "decal" },
+  { image = "bone3", as = "decal" },
+  { image = "bone4", as = "decal" },
+  { object = "crate" },
+]
+count = 150
+clumps = { count = 30, radius = 90 }
+spacing = { min = 18 }
+scale = 1.3
+area = { from = 1200, to = 11000, top = 690, bottom = 1400 }
+near = [{ group = "roads", weight = -10, range = 5 }]
+priority = 30
+
+[map_types.catacombs.groups.shells]
+count = 8
+spacing = 600
+overlap = true
+near = [{ group = "roads", weight = -10, range = 60 }]
+shelling = { radius = 110, destroyed = 20, scorch = 50 }
+area = { top = 80, bottom = 520 }

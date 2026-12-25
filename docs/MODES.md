@@ -49,7 +49,7 @@ The command post is at the back of the map, with the relays further forward. Wav
 
 Waves come in blocks of five: a small attack to test your defences, an attack from the side, heavy weapons, a full assault, and then a leader with his bodyguard. If you kill the leader, the next block is weaker. If he gets away, it's stronger.
 
-Once a wave is beaten, you get 20 seconds to repair, build defences or call in troops. Classic's waves keep coming whether or not you've finished the last one. Here that only happens if a wave takes you more than three minutes. The Guard build wire, sandbags and gun pits. Orks build scrap walls, watchtowers and a bonfire. Tyranids grow walls, spore chimneys and spawning pools.
+You have 75 seconds before the first wave to look at the map and set up your defences. Once a wave is beaten, you get 20 seconds to repair, build defences or call in troops. Classic's waves keep coming whether or not you've finished the last one. Here that only happens if a wave takes you more than three minutes. The Guard build wire, sandbags and gun pits. Orks build scrap walls, watchtowers and a bonfire. Tyranids grow walls, spore chimneys and spawning pools.
 
 Each block adds a [condition](CONDITIONS.md), which Classic doesn't have. By the third block you're fighting under three of them, and from then on each new one replaces the oldest.
 
@@ -59,9 +59,9 @@ After every fifth wave you can leave with your score or keep going. If you leave
 
 These replace Classic's starts, with the old names in brackets. All of them are open from the beginning. Empty Barracks, Kill Team, Old Stores and Nobody Coming start you off much as the old ones did.
 
-- **Last Redoubt** (Classic). You start with a leader, two groups and the command post, in place of four riflemen.
+- **Last Redoubt** (Classic). You start with a leader, two groups and the command post.
 - **Overrun** (Rush). You only get seven seconds between waves and a minute to beat each one, but everything you earn is doubled.
-- **Whoever's Left** (Hasty). You get 300 points of random units, in place of four random soldiers.
+- **Whoever's Left** (Hasty). You start with 300 points of random units.
 - **Empty Barracks** (Close Protection). You start with no troops at all, but with plenty of resources to call some in.
 - **Kill Team** (Special Operation). You get six of your best units, but you start in debt and have to pay it off before you can buy anything.
 - **Old Stores** (Proper Planning). You start with whatever resources you had left at the end of your last run.
@@ -149,7 +149,7 @@ For the Tyranids:
 
 - **The Pool** (Bridle). Protect a spawning pool that can't be moved. You feed it bodies, and after waves 5, 10 and 15 it makes a bigger creature for you. After wave 20 you win, and the last one climbs out. It will lead the swarm on this world, and what you've fed the pool decides what it is. If it was mostly the enemy's soldiers you get a Hive Tyrant, and if it was mostly your own creatures you get a Tervigon. Five officers or psykers make it a Maleceptor. You lose if the pool is destroyed.
 - **Sleeping Giant** (Lament). A huge monster has been asleep since the swarm ate this world, and the enemy wants to kill it before it wakes. It doesn't heal while it's asleep, and you lose if it dies. If you keep it alive until wave 20, it wakes up and fights for you in the last ten waves. You win after wave 30.
-- **Between Two Fires** (Gant's Furnace). The Guard attack from one side and Orks from the other, because both want the refinery. Neither knows about you, and if you stay out of the way, they'll fight each other. If one of them sees you, it might attack you instead. You win when you've eaten 60 bodies, and it doesn't matter who holds the refinery by then. You lose when you have no synapse creature left.
+- **Between Two Fires** (Gant's Furnace). The Guard attack from one side and Orks from the other, because both want the refinery. Neither knows about you, and if you stay out of the way, they'll fight each other. If one of them sees you, it might attack you instead, and when one of them is beaten, the other comes for you. You win when you've eaten 60 bodies, and it doesn't matter who holds the refinery by then. You lose when you have no synapse creature left, or when the refinery burns down after 25 minutes.
 
 For any army:
 
@@ -338,3 +338,69 @@ The game has events with a ribbon for Halloween, Remembrance Day and Christmas, 
 - **The Quiet**, October. There's no music and your soldiers don't talk, because the swarm is listening for voices. There's always one more enemy than the number on the screen. The extra one is a Lictor, which you can't see while it stands still.
 - **Remembrance**, early November. The game's own asks you to reach wave 100 among the poppies. In ours, one wave passes without an attack or any music, while the names of soldiers you've lost in your own battles are read out.
 - **Squigmas**, December. The game has Santa at Bastogne. We have a squig in a hat that has eaten most of a sack of presents. You have to catch it to get them back.
+
+# Ribbons
+
+You get a ribbon for something you did in a battle or a campaign. There are sixty: twelve from the live events above, twelve that every army can earn, and twelve for each army. They are kept for each army in your service record, and its page shows what you have to do for each one. The page after a battle tells you when you have earned one. Only the ribbons of the live events come with a piece of equipment.
+
+## Ribbons for anybody
+
+Every army can earn these, each army for itself.
+
+- **First Victory.** Win your first battle with this army.
+- **Everybody Home.** Win a battle with at least twenty of your own, and lose nobody. The wounded count as alive.
+- **Last One Standing.** Win a battle in which you brought at least ten, and only one of them can still fight at the end.
+- **The Hard Way.** Win a battle of at least 900 points against an enemy on Hard.
+- **Twenty and Counting.** One of your own kills twenty enemies in a single battle and can still fight at the end.
+- **A Long Way Off.** One of your own kills an enemy from at least 140 metres away. The page after a battle shows the longest shot.
+- **Nothing Called In.** Win a battle of at least 600 points without using a single support card.
+- **Out Again.** Leave Last Redoubt with your survivors after wave 20 or later.
+- **Ten Places.** Win ten different scenarios with this army.
+- **All Eight Fronts.** Take all eight fronts of a line in Breach Line.
+- **The End of a War.** Win a campaign, either a story or a war of your own.
+- **Stubborn.** Reach the end of a story after losing every story battle on the way. The last battle may go either way.
+
+## Ribbons for the Imperial Guard
+
+- **Cold Steel.** Your soldiers kill fifteen enemies hand to hand in one battle.
+- **Paid in Full.** Win a battle in which more than half of your people were killed or wounded. You need at least twenty for it.
+- **Thunder.** Kill thirty enemies with explosions in one battle. Grenades, mortars, shells and air strikes all count.
+- **An Example.** Win a battle in which a Commissar has shot one of your own soldiers.
+- **Conscripts' Day.** Win a battle with at least twenty Conscripts in your force.
+- **Big and Loyal.** One Ogryn or Bullgryn kills ten enemies in a single battle.
+- **Small and Sharp.** One Ratling kills twelve enemies in a single battle.
+- **Every Engine Running.** Win a battle with at least three vehicles of your own, and lose none of them.
+- **On Foot.** Win a battle without any vehicle of your own, and destroy two enemy vehicles or monsters in it.
+- **Field Promotion.** Win a battle in which three of your groups lost their leader and somebody else took over.
+- **One Good Shot.** An ordinary Guardsman or a Conscript kills the leader of the enemy's force.
+- **Nobody Left Behind.** Win a battle with at least eight wounded and nobody dead.
+
+## Ribbons for the Orks
+
+- **Proppa Krumpin'.** Your Orks kill forty enemies hand to hand in one battle.
+- **Twice as Loud.** Start two Waaaghs in one battle, and win it.
+- **New Boss.** Win a battle in which a challenger has beaten the boss of one of your mobs and taken his job.
+- **Da Grots Did It.** Your Gretchin kill ten enemies between them in one battle.
+- **Loadsa Scrap.** Destroy four enemy vehicles or monsters in one battle.
+- **Over Before Dinner.** Win a battle of at least 600 points in less than five minutes.
+- **No Shootin'.** Win a battle in which your Orks kill at least twenty enemies, all of them hand to hand.
+- **Good Squigs.** Your Squig Herds kill ten enemies between them in one battle.
+- **Sorry, Ladz.** Your Orks kill five of their own side in a battle, and you win it all the same.
+- **Boss Against Boss.** Your Warboss kills the leader of the enemy's force.
+- **Full Throttle.** Win a battle with at least four vehicles in your force.
+- **Da Whole Lot.** Win a battle with at least eighty Orks and Gretchin.
+
+## Ribbons for the Tyranids
+
+- **Nothing Wasted.** Your creatures eat twenty-five bodies in one battle.
+- **Nobody Thinking.** Win a battle after losing every synapse creature you brought, and at least two of them.
+- **Behind You.** One Lictor kills eight enemies in a single battle.
+- **From Below.** Your Raveners and Trygons kill fifteen enemies between them in one battle.
+- **There Are Always More.** Win a battle in which sixty of your creatures were killed.
+- **Claws and Teeth.** Your creatures kill forty enemies hand to hand in one battle.
+- **Under the Shadow.** Kill ten enemies in one battle while your Shadow in the Warp is over it.
+- **Only the Small Ones.** Win a battle of at least 600 points without a monster in your force.
+- **The Tyrant Walks.** A Hive Tyrant kills twenty enemies in a single battle and can still fight at the end.
+- **Small Teeth.** Your Ripper Swarms kill ten enemies between them in one battle.
+- **Before the Alarm.** Win a battle of at least 600 points in less than five minutes.
+- **Bad Dreams.** Your Zoanthropes kill ten enemies between them in one battle.

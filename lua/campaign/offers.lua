@@ -20,6 +20,7 @@ local STAYS = 0.7                          -- of a full garrison: who stays behi
 local NEW_TROOPS = 2                       -- how much more a site draws where new troops come from, twice for that very site
 local SEEN = 2.5                           -- how much less a site draws that was on offer last turn already
 local SAME_TYPE = 0.25                     -- how much less likely a type is that came up in the last battles
+local COUNTED_ON = 0.4                     -- what is left of those who were counting on you to stay
 local HUB_NEAR, HUB_CHANCE = 4, 0.12       -- an enemy with so many sites around your hub attacks it now and then
 
 -- What somebody gets for a battle of his own. Each of them only once in a campaign.
@@ -258,7 +259,7 @@ return function(C)
   local function gift(c)
     c.gifts = c.gifts or {}
     local left = {}
-    for _, g in ipairs(GIFTS) do if not c.gifts[g.id] then left[#left + 1] = g end end
+    for _, g in ipairs(GIFTS) do if not c.gifts[g.id] and C.works(g.id) then left[#left + 1] = g end end
     return C.pick(c, "offers", left)
   end
   local function personal(c)
@@ -352,7 +353,7 @@ return function(C)
   local function hub(c)
     local at = c.hub_attack
     if not at then return end
-    local o = { kind = "hub", type = "hold_the_line", site = at.site, against = at.side }
+    local o = { kind = "hub", type = "hold_the_line", site = at.site, against = at.side, map = C.hub_map(c) }
     local n = names(c, o)
     o.why = C.fill(at.angry and "{enemy} have had enough of you, and they've found your hub on {place}." or "{enemy} hold most of {place}, and now they're coming for your hub.", n)
     o.gain, o.leave = "Everything in your hub stays whole.", "Something you've built is destroyed, and they take part of your money."
@@ -380,6 +381,7 @@ return function(C)
   function C.make_offers(c)
     c.offers = {}
     if C.fixed_offer(c) then return end
+    for _, x in ipairs(c.extra) do if x.must and extra(c, x) then return end end
     local shown = {}
     hub_threat(c)
     local function left() return MOST - #c.offers end
@@ -452,7 +454,8 @@ return function(C)
       local eats = C.own(c).eats
       c.lessons = (c.lessons or 0) + (eats and 0 or 1)
       if lesson == "targets" then c.sees_until = c.turn + 4
-      elseif lesson == "damage" and not eats then c.lessons = c.lessons + 1
+      elseif lesson == "damage" then
+        if eats then C.pay(c, 15, "The towers still work") else c.lessons = c.lessons + 1 end
       elseif lesson == "loot" then C.effect(c, { money = 20, kit = true }, { why = "The ships on the sea bed" })
       elseif lesson == "pools" then
         if eats then C.join(c, "line", 10)
@@ -505,8 +508,9 @@ return function(C)
       end
     else
       if o.kind == "relief" or (o.op and mine) then
-        if plan then C.strengthen(c, plan.side, -C.round(plan.points * 0.35)) end
-        if C.take(c, site, o.against, plan and C.round(plan.points * 0.4) or nil) then C.say(c, o.against and "{enemy} have taken {site} on {place} from you." or "You have lost {site} on {place}.", names(c, o)) end
+        local stays = s.rigged and C.go_off(c, site, o.against) or 1
+        if plan then C.strengthen(c, plan.side, -C.round(plan.points * (stays < 1 and 0.7 or 0.35))) end
+        if C.take(c, site, o.against, plan and C.round(plan.points * 0.4 * stays) or nil) then C.say(c, o.against and "{enemy} have taken {site} on {place} from you." or "You have lost {site} on {place}.", names(c, o)) end
       elseif s.owner == o.against and o.against then s.garrison = s.garrison + 10 end
     end
     -- Whoever was held or hiding there comes along.
@@ -532,6 +536,19 @@ return function(C)
     if won and o.type == "demolition" and (C.tagged(site, "water") or C.tagged(site, "road")) then c.places[o.place].bridge = c.turn end
     -- Heavy fighting leaves its marks.
     if o.points and o.points >= 500 and C.chance(c, "offers", 0.35) then C.damage(c, site, 1) end
+    if won and site == "magos_orrins_door" and o.takes and not c.flags.orrins_door then
+      c.flags.orrins_door = true
+      C.effect(c, { kit = true, say = "You got Magos Orrin's door open, and he has let you have one of his inventions." }, ctx)
+    end
+    -- You were let go, and whoever was counting on you wasn't.
+    if o.type == "hold_the_order" and result.data and result.data.left then
+      local most
+      for _, id in ipairs(C.held(c, "you")) do if not most or c.sites[id].garrison > c.sites[most].garrison then most = id end end
+      if most then
+        c.sites[most].garrison = C.round(c.sites[most].garrison * COUNTED_ON)
+        C.say(c, "You left before the time was up. The troops at {site} were counting on you, and more than half of them are dead.", { site = C.site_name(most) })
+      end
+    end
     lessons(c, o, won)
     C.adds(c, "battle", ctx.why)
     C.adds(c, won and "win" or "loss", ctx.why)

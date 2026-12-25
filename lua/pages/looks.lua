@@ -9,7 +9,7 @@
 --   panel(x, y, w, h, state)    a large box     state: nil, "hot", "on" or "off"
 --   sheet(x, y, w, h)           a box for a longer text, in ink
 --   box(x, y, w, h, state)      a small one: buttons, fields, knobs     state also: "main", "danger"
---   click     the game's sound for a click, by its global name
+--   sounds    whose clicks and pages it sounds like: the end of a cue's name, click_guard
 local g = love.graphics
 local looks = {}
 
@@ -56,7 +56,7 @@ do
     rect(C.light, x, y, w, 1)
     if line then edge(line, x, y, w, h, 2) end
   end
-  looks.steel = { colors = C, head = "typed_bold", body = "typed", click = "keyPressed",
+  looks.steel = { colors = C, head = "typed_bold", body = "typed", sounds = "guard",
     back = function()
       rect(C.back, 0, 0, 1280, 720)
       set(C.dark)
@@ -120,7 +120,7 @@ do
       for r = 0, rows - 1 do rect((i + r) % 2 == 0 and C.check or C.dark, x + i * size, y + lift + r * size, size, size) end
     end
   end
-  looks.plates = { colors = C, head = "impact", body = "plain", click = "metalHit3", head_size = 1.12,
+  looks.plates = { colors = C, head = "impact", body = "plain", sounds = "orks", head_size = 1.12,
     back = function(title, width)
       rect(C.back, 0, 0, 1280, 720)
       plate(-8, -10, 700, 78, C.plate, C.light, 1, 1)
@@ -187,7 +187,7 @@ do
     g.setLineWidth(1)
     g.pop()
   end
-  looks.shell = { colors = C, head = "plain", body = "plain", click = "crack1",
+  looks.shell = { colors = C, head = "plain", body = "plain", sounds = "tyranids",
     back = function()
       rect(C.back, 0, 0, 1280, 720)
       -- The ribs of the ship, behind everything.
@@ -213,7 +213,7 @@ do
   local C = { back = { 19, 20, 21 }, plate = { 41, 43, 45 }, low = { 28, 30, 31 }, light = { 92, 94, 94 }, dark = { 8, 8, 9 },
     text = { 243, 238, 224 }, label = { 200, 197, 184 }, dim = { 158, 156, 146 }, link = { 234, 191, 107 }, on = { 255, 226, 150 },
     main = { 158, 42, 31 }, bad = { 250, 146, 118 }, ink = { 243, 238, 224 }, fill = { 234, 191, 107 } }
-  looks.plain = { colors = C, head = "impact", body = "plain", click = "button7",
+  looks.plain = { colors = C, head = "impact", body = "plain", sounds = "plain",
     back = function()
       rect(C.back, 0, 0, 1280, 720)
       rect(C.low, 0, 0, 1280, 70)
@@ -230,6 +230,24 @@ do
       rect(state == "main" and C.main or state == "hot" and C.light or state == "off" and C.back or C.low, x, y, w, h)
       edge(state == "on" and C.on or state == "danger" and C.bad or state == "off" and C.plate or state == "hot" and C.text or C.light, x, y, w, h, state == "on" and 2 or 1)
     end }
+end
+
+--- Darker colours for every look, or its own again. The tables stay the same ones, since the shapes above hold on to them.
+local usual = {}
+local DARKER = { back = 0.45, plate = 0.55, low = 0.5, light = 0.7, dark = 0.6, paper = 0.72 }
+function looks.night(on)
+  for name, look in pairs(looks) do
+    if type(look) == "table" then
+      usual[name] = usual[name] or {}
+      for key, times in pairs(DARKER) do
+        local c = look.colors[key]
+        if c then
+          usual[name][key] = usual[name][key] or { c[1], c[2], c[3] }
+          for i = 1, 3 do c[i] = math.floor(usual[name][key][i] * (on and times or 1)) end
+        end
+      end
+    end
+  end
 end
 
 return looks

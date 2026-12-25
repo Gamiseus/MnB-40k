@@ -144,4 +144,8 @@ return {
     id = "bare_rock", nr = 36, name = "Bare Rock", shape = "wide", width = 9000, height = 2160,
     text = "A world that has been eaten down to the rock. There's no cover unless you bring your own.",
   },
+  river_line = {
+    id = "river_line", nr = 37, name = "River Line", shape = "wide", width = 9000, height = 2160,
+    text = "A river from one side of the map to the other, with a road bridge in the middle and a smaller bridge on each side of it. Wading through the water is slow.",
+  },
 }

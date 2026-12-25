@@ -7,8 +7,10 @@
 -- and its text is always in the game's typeface. Neither knows the keyboard. A helper could be a look that
 -- a page sets for itself, with typefaces, and a focus that Tab, the arrows and Enter move.
 --
---   W.ui.page(id, { draw(data), enter(data), leave(data), key(key, data), wheel(dy, data) })
---   W.ui.open(id, data)     W.ui.back()     W.ui.close()
+--   W.ui.page(id, { draw(data), enter(data), leave(data), key(key, data), wheel(dy, data), back(data) })
+--                           back: true when the page itself had somewhere to go back to
+--                           space = true: the space bar goes to key(), and doesn't press what has the focus
+--   W.ui.open(id, data)     W.ui.back()     W.ui.close()     W.ui.out()
 --   W.ui.theme(army)        the look of what is drawn next. A page opened with data.army starts in it
 --
 -- A page draws in reading order: Tab goes through its widgets in the order they were drawn.
@@ -70,6 +72,8 @@ function M.font(size, heading) return font(heading and look.head or look.body, s
 -- player sees it, the font it fits in, how many lines, and how wide the line is.
 local measured, count = {}, 0
 local function measure(kind, s, w, size, h)
+  -- The player's size of text counts where there is a height to fit into again.
+  if h and h < 100000 then size = math.floor(size * (W.option("text_size") or 100) / 100) end
   local of = measured[kind]
   if not of then of = {} measured[kind] = of end
   local texts = of[s]
@@ -150,7 +154,14 @@ local function push(id, data)
   local def = pages[id] or error("W.ui.open: there is no page '" .. tostring(id) .. "'", 3)
   data = data or {}
   stack[#stack + 1] = { id = id, def = def, data = data, mem = {} }
-  if def.enter then def.enter(data) end
+  local ok, err = pcall(def.enter or type, data)
+  if not ok then
+    failed("the page " .. id .. " can't be opened: " .. tostring(err))
+    stack[#stack] = nil
+    return false
+  end
+  W.sounds.page(look.sounds)
+  return true
 end
 local from                                -- where the first page was opened: "mods" or the main menu
 --- Opens a page over the one on the screen. From the game's own pages, or once a battle has ended, it
@@ -160,28 +171,30 @@ function M.open(id, data)
     stack = {}
     from = U.screen()
   end
-  push(id, data)
   menuPage = number
+  if not push(id, data) and #stack == 0 then M.out() end
 end
 --- Leaves all of our pages, for a battle to start or for a page of the game's.
 function M.close()
   for i = #stack, 1, -1 do leave(stack[i]) stack[i] = nil end
 end
---- Back to the page before, and from the first one to where it was opened.
-function M.back()
-  if #stack > 1 then
-    leave(stack[#stack])
-    stack[#stack] = nil
-    return
-  end
+--- Leaves all of them, to where the first one was opened.
+function M.out()
   M.close()
   if from == "mods" then QM.Page.open("operations") else menuPage = 1 end
+end
+--- Back to the page before, and from the first one to where it was opened.
+function M.back()
+  local e = stack[#stack]
+  if e and e.def.back and e.def.back(e.data) then return end
+  if #stack < 2 then return M.out() end
+  leave(e)
+  stack[#stack] = nil
 end
 
 -- ---- what can be clicked --------------------------------------------------------------------------
 local function sound()
-  local s = rawget(_G, look.click)
-  if s then s:clone():play() end
+  W.sounds.play("click_" .. look.sounds)
 end
 local function stop_typing(keep)
   local t = entry and entry.typing
@@ -194,7 +207,7 @@ local function press(item)
   if entry.typing and entry.typing.name ~= item.name then stop_typing(true) end
   entry.focus = item.name
   sound()
-  local ok, err = pcall(item.more.run)
+  local ok, err = W.whole(item.more.run)
   if not ok then failed("'" .. item.name .. "' on the page " .. tostring(M.current()) .. " failed: " .. tostring(err)) end
 end
 -- A widget's name for the focus: its own or its label, inside its cell, and numbered from the second on.
@@ -249,7 +262,7 @@ function M.button(label, x, y, w, h, more)
   look.box(x, y, w, h, (state == nil or state == "on") and hot and "hot" or state)
   if hot and state ~= "off" and (state == "main" or state == "danger") then set(look.colors.text) g.rectangle("line", x + 3.5, y + 3.5, w - 7, h - 7) end
   local size = h >= 48 and 24 or h >= 40 and 20 or 17
-  M.title(label, x + 10, y, w - 20, size, label_color(state, hot), "center", h)
+  M.title(label, x + 6, y, w - 12, size, label_color(state, hot), "center", h)
   return hot
 end
 --- A word that is a button, starting, ending ("right") or centred ("center") at x.
@@ -335,6 +348,10 @@ function M.tip(title, body, rows) if under and not covered then tip = { title, b
 
 -- ---- the page itself ----------------------------------------------------------------------------------
 local way_back
+--- The background alone, for a page that has no name and nothing behind it.
+function M.backdrop() look.back("", 0) end
+--- Darker colours for all looks, or the usual ones.
+M.night = looks.night
 --- The background, the page's name, and BACK. note: a few words at the right of the name.
 function M.frame(title, note)
   look.back(title, math.min(640, M.width(title, math.floor(36 * (look.head_size or 1)), true)))
@@ -424,11 +441,13 @@ function M.checkbox(label, on, x, y, w, change)
   return hot
 end
 --- One of a list that opens under it. options: their texts. pick(i) is called with the one chosen.
-function M.dropdown(label, options, chosen, x, y, w, pick)
+--- more: name, for one without a label, and tips = { a text beside each option }.
+function M.dropdown(label, options, chosen, x, y, w, pick, more)
+  more = more or {}
   local bx, bw = labelled(label, x, y, w)
   local hot, item
-  hot, item = M.hit(bx, y, bw, ROW, { name = label or "list", run = function()
-    entry.drop = { options = options, chosen = chosen, x = bx, y = y, w = bw, pick = pick, back = item.name }
+  hot, item = M.hit(bx, y, bw, ROW, { name = more.name or label or "list", run = function()
+    entry.drop = { options = options, tips = more.tips, chosen = chosen, x = bx, y = y, w = bw, pick = pick, back = item.name }
     entry.focus, entry.mem.drop = "drop:" .. chosen, nil
   end })
   look.box(bx, y, bw, ROW, hot and "hot" or nil)
@@ -534,6 +553,8 @@ function M.ask(title, body, no, yes)
   e.dialog = { title = title, body = body, no = no, yes = yes, back = e.focus }
   e.focus = no[1]
 end
+--- Something the player has to know, over the page.
+function M.tell(title, body) M.ask(title, body, { "GO ON" }) end
 local function answer(a)
   entry.focus, entry.dialog = entry.dialog.back, nil
   if a[2] then a[2]() end
@@ -567,6 +588,7 @@ local function draw_drop(d)
   M.list(#d.options, d.x, y + 2, d.w, h, 34, function(i, x, ry, w, rh, hot)
     set(hot and look.colors.light or look.colors.low) g.rectangle("fill", x, ry, w, rh)
     M.text(d.options[i], x + 12, ry, w - 24, 17, i == d.chosen and look.colors.on or look.colors.text, "left", rh)
+    if hot and d.tips and d.tips[i] then M.tip(d.options[i], d.tips[i]) end
   end, { name = "drop", gap = 0, run = function(i) close_drop() d.pick(i) end })
 end
 local function draw_tip()
@@ -623,7 +645,11 @@ local function draw()
   local ok, err = xpcall(function() entry.def.draw(entry.data) end, debug.traceback)
   if not ok then
     failed("the page " .. entry.id .. " failed: " .. tostring(err))
-    return M.back()
+    if entry.def.broken then entry.def.broken() end
+    -- Without asking the page: one that wants an answer first would never let go.
+    pcall(leave, table.remove(stack))
+    if #stack == 0 then M.out() end
+    return
   end
   cell = nil
   if way_back then M.link("BACK", M.L, 674, "left", { run = M.back }) end
@@ -716,7 +742,7 @@ local function on_key(key)
     if entry.drop then close_drop() elseif entry.dialog then answer(entry.dialog.no) else sound() M.back() end
     return true
   end
-  local enter = key == "return" or key == "kpenter" or key == "space"
+  local enter = key == "return" or key == "kpenter" or key == "space" and not entry.def.space
   if not (enter or ARROWS[key] or PAGING[key] or key == "tab") then
     return not covered and entry.def.key ~= nil and entry.def.key(key, entry.data) == true
   end
@@ -782,6 +808,6 @@ QM.Menu.registerMenuButton({
   on_click = function() M.open("armies") end,
 })
 
-for _, name in ipairs({ "cards", "armies", "debrief", "gallery" }) do require("mud_and_blood_40000/pages/" .. name) end
+for _, name in ipairs({ "cards", "armies", "muster", "skirmish", "debrief", "war_map", "place", "briefing", "war_report", "barracks", "armoury", "campaign_start", "story", "last_redoubt", "breach_line", "special", "support", "records", "freeplay_map", "freeplay_start", "freeplay_place", "freeplay_crew", "freeplay_ship", "freeplay_owned", "freeplay_event", "front", "gallery" }) do require("mud_and_blood_40000/pages/" .. name) end
 
 return M

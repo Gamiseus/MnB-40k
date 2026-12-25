@@ -19,3 +19,17 @@ shots = 4
 spread = 160
 delay = 4
 interval = 1.5
+
+# What there is of an explosion that comes to nothing.
+[[explosions]]
+id = "dud"
+based_on = "strafe"
+frag_damage = 0
+frag_radius = 1
+blast_radius = 0
+blast_damage = 0
+at_damage = 0
+at_radius = 1
+demo_radius = 0
+crater = 0
+size = 0.1

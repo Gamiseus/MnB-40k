@@ -151,7 +151,7 @@ return {
     id = "six_tanks_delivered_regiment", nr = 26, army = "guard",
     text = "Six tanks have been delivered to you for a regiment that doesn't exist any more.",
     choices = {
-      "If you report it, command takes them back and you gain standing.",
+      "If you report it, Command takes them back and you gain standing.",
       "If you repaint them, you have one tank that works and five for spare parts, until somebody from command comes to count them.",
     },
   },
@@ -168,7 +168,7 @@ return {
     text = "Command has sent you 400 recruits with two weeks of training, because it has nobody else left.",
     choices = {
       "Take all of them, and you have cheap Conscripts for the rest of the act, but a lot of them die in every battle.",
-      "Pick the ten best and train them, and command sends the others straight into battle somewhere else.",
+      "Pick the ten best and train them, and Command sends the others straight into battle somewhere else.",
     },
   },
   regiments_priest_buried_too = {

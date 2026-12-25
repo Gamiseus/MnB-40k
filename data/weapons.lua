@@ -74,7 +74,7 @@ return {
     route = "custom burst roll",
   },
   rokkit_launcha = {
-    id = "rokkit_launcha", nr = 16, name = "Rokkit launcha", range = 360, damage = 160, penetration = 3, magazine = 1,
+    id = "rokkit_launcha", nr = 16, name = "Rokkit launcha", range = 360, damage = 210, penetration = 3, magazine = 1,
     look = "A whoosh, and a rokkit that flies in a corkscrew and leaves a spiral of smoke. It explodes when it hits",
     route = "launcher, scatter",
   },
@@ -83,12 +83,12 @@ return {
     look = "Fires like a shoota, but the muzzle flash is bright gold", route = "tracer",
   },
   fleshborer = {
-    id = "fleshborer", nr = 18, name = "Fleshborer", range = 235, damage = 50, penetration = 0, magazine = 10,
+    id = "fleshborer", nr = 18, name = "Fleshborer", range = 235, damage = 36, penetration = 0, magazine = 10,
     look = "The fleshborer fires small beetles and the devourer a stream of worms, and both bite whoever they hit. A wet spitting sound and no muzzle flash",
     route = "custom particle, no flash",
   },
   devourer = {
-    id = "devourer", nr = 19, name = "Devourer", range = 200, damage = 22, penetration = 0, magazine = 40,
+    id = "devourer", nr = 19, name = "Devourer", range = 200, damage = 17, penetration = 0, magazine = 40,
     look = "The fleshborer fires small beetles and the devourer a stream of worms, and both bite whoever they hit. A wet spitting sound and no muzzle flash",
     route = "custom particle, no flash",
   },

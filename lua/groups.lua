@@ -77,13 +77,13 @@ end
 local function thing(id) return A.by_id(id) or machine(id) end
 local function alive(e) return e.dead ~= 1 and e.health > (e.weapon and 10 or 0) and e.y < 10000 end
 
---- Its people who can do something now, the leader first. Without the one the player has taken over.
+--- Its people who can do something now, the leader first. Without the one the player has taken over and those who ride in something.
 function G.men(g)
   local men, find = {}, g.kind == "vehicle" and machine or A.by_id
   for i = 0, #g.members do
     local id = i == 0 and g.leader or i > 0 and g.members[i] ~= g.leader and g.members[i]
     local s = id and id ~= g.taken and find(id)
-    if s and alive(s) then men[#men + 1] = s end
+    if s and alive(s) and not (s.wh and s.wh.ride) then men[#men + 1] = s end
   end
   return men
 end
@@ -93,6 +93,8 @@ function G.centre(g, men)
   local x, y = 0, 0
   for _, s in ipairs(men) do x, y = x + s.x, y + s.y end
   if men[1] then return x / #men, y / #men end
+  local v = W.vehicles.riding(g)
+  if v then return v.x, v.y end
 end
 
 local function has(g, id) for i, own in ipairs(g.members) do if own == id then return i end end end
@@ -102,8 +104,8 @@ local function gone(g)
   index[g.id] = nil
   W.emit("group_gone", g)
 end
---- The table of its kind.
-function G.control(g) return controls[g.kind] end
+--- The table of its kind, or of another one that g.control names.
+function G.control(g) return controls[g.control or g.kind] end
 local function drop(g, s)
   local i = has(g, s.id)
   if not i then return end
@@ -129,9 +131,9 @@ function G.make(side, kind, leader, members)
   st.list[#st.list + 1], index[g.id] = g, g
   enter(g, leader)
   for _, s in ipairs(members or {}) do if s ~= leader then enter(g, s) end end
-  -- One who leads people of another kind is missed when he falls.
+  -- One who leads people of another kind is missed when he falls: led is his unit.
   local second = g.kind ~= "vehicle" and g.members[2] and A.by_id(g.members[2])
-  g.led = second and leader.wh.unit ~= second.wh.unit or nil
+  g.led = second and leader.wh.unit ~= second.wh.unit and leader.wh.unit or nil
   W.emit("group_new", g)
   return g
 end
@@ -158,6 +160,19 @@ local function senior(a, b)
   if a.wh.level ~= b.wh.level then return (a.wh.level or 1) > (b.wh.level or 1) end
   if a.wh.kills ~= b.wh.kills then return (a.wh.kills or 0) > (b.wh.kills or 0) end
   return a.id < b.id
+end
+--- Whether the player may put b to a: both on foot, of the same kind, and whoever has a portrait to himself for his orders keeps it.
+function G.can_join(a, b)
+  local one = G.men(b)[1]
+  if a == b or a.third or b.third or not one or not (G.control(a).drill and G.control(b).drill) or a.kind == "solo" then return false end
+  return a.kind == b.kind or a.kind == "section" and b.kind == "solo" and not A.unit(one).commands and not one.creature
+end
+--- One of its people goes his own way, as a group of one.
+function G.send_off(s)
+  local g = G.of(s)
+  if not g or #g.members < 2 or g.kind == "vehicle" then return nil end
+  G.leave(s)
+  return G.make(g.side, "solo", s)
 end
 --- n of its people become a group of their own, led by the most promoted. The leader stays.
 function G.split(g, n)
@@ -297,12 +312,12 @@ local function facing(g, x, y)
   if best then return atan2(by - y, bx - x) end
   local cx, cy = G.centre(g)
   if cx and (x - cx) ^ 2 + (y - cy) ^ 2 > 80 ^ 2 then return atan2(y - cy, x - cx) end
-  return g.order and rad(g.order.angle) or g.side == "allied" and 0 or pi
+  return g.order and g.order.angle and rad(g.order.angle) or g.side == "allied" and 0 or pi
 end
 
 local function gap_of(men)
   local unit = men[1].wh and A.unit(men[1])
-  return GAP * max(1, unit and unit.scale or 1)
+  return GAP * max(1, unit and unit.scale or 1, unit and A.mounted(men[1]) and 2 or 1)
 end
 --- Where its people would stand for an order, { x, y, a (radians), cover }, the leader's place first. Nobody moves.
 function G.places(g, o, men)
@@ -325,7 +340,7 @@ function G.places(g, o, men)
   for _, p in ipairs(spots) do
     p.x, p.y = clear_spot(max(24, min(wide, p.x + dx)), max(24, min(high, p.y + dy)))
   end
-  take_cover(spots)
+  if not (men[1].wh and A.unit(men[1]) and (A.unit(men[1]).no_cover or A.mounted(men[1]))) then take_cover(spots) end
   return spots, angle
 end
 
@@ -349,7 +364,8 @@ local function deal(men, spots)
 end
 
 -- Moving. ---------------------------------------------------------------------------------------------------------------
-local function speed_of(s) return max(10, s.speed - s.weapon.bulk) end
+local function haste(s) return max(0.1, 1 + (s.moveBonus or 0) / 100) end       -- the game takes his buffs times what stands in his speed
+local function speed_of(s) return max(10, (s.speed - s.weapon.bulk) * haste(s)) end
 
 -- CUSTOM: people who march together at one pace. The game takes everybody's speed and target from his own fields.
 -- QM checked: QM.AI.follow keeps places but doesn't turn them and knows no pace. A helper could be: formations that turn and hold.
@@ -358,7 +374,7 @@ W.on("ready", function()
   function _G.infantryUpdate(...)
     for s, w in pairs(walk) do
       if A.fit(s) then
-        w.own, w.set = s.speed, w.v + s.weapon.bulk
+        w.own, w.set = s.speed, w.v / haste(s) + s.weapon.bulk
         s.speed, s.targetx, s.targety, s.temporaryStop, s.patrolTimer = w.set, w.x, w.y, 0, 2
       else walk[s] = nil end
     end
@@ -405,6 +421,7 @@ local function march(g, men)
   local pace, late = 1e9, 0
   for _, s in ipairs(men) do if not s.wh.post.astray then pace = min(pace, speed_of(s)) end end
   if pace == 1e9 then pace = speed_of(men[1]) end
+  pace = min(pace, o.pace or pace)
   for _, s in ipairs(men) do
     local p, spot = s.wh.post, spots[s.wh.post.slot]
     p.x, p.y = clear_spot(m.x + spot.x, m.y + spot.y)
@@ -462,7 +479,7 @@ local function go(g, men)
     post(men, spots)
     for _, s in ipairs(men) do s.wh.post.home_x, s.wh.post.home_y = s.wh.post.x, s.wh.post.y end
     g.halves = { x = (cx - o.x) / far, y = (cy - o.y) / far, left = { max(0, far - LEAP), far }, half = 1, since = 0 }
-  elseif far < SHORT or o.run or #men == 1 then post(men, spots)
+  elseif far < SHORT or o.run or #men == 1 or A.mounted(men[1]) then post(men, spots)
   else
     g.march = { x = cx, y = cy, a = atan2(o.y - cy, o.x - cx), shape = o.line and "line" or g.shape }
     form_up(g, men)
@@ -474,7 +491,7 @@ local function reach_of(men)
   local far = 1e9
   for _, s in ipairs(men) do
     local range = s.weapon and s.weapon.range
-    if range and range > 100 then far = min(far, range) end
+    if range and range > 100 and not (A.mounted(s) and not s.wh.spent and A.unit(s).weapon == "hunting_lance") then far = min(far, range) end
   end
   return far < 1e9 and far * 0.8 or 40
 end
@@ -503,14 +520,22 @@ local function attack(g, men)
 end
 
 --- An order: x, y, or line = { x1, y1, x2, y2 } (it looks to the left of the way the line was drawn), or attack = somebody.
---- face: degrees on the map, 0 right and 90 down. shape. run: everybody at his own speed. fall_back: in two halves.
+--- face: degrees on the map, 0 right and 90 down. shape. run: everybody at his own speed. pace: no faster on the march, in pixels a second. fall_back: in two halves.
 --- False when it doesn't obey.
 function G.order(g, o)
   local c = controls[g.kind]
   if not g.leader and c.obeys and not c.obeys(g) then return false end
   if o.shape then g.shape = o.shape end
+  -- Whoever is inside something gets out first.
+  if W.vehicles.riding(g) then W.vehicles.unload(g) end
+  local first = o.fall_back and G.men(g)[1]
+  local never = first and A.rule(first).no_fall_back        -- the sentence that says why
+  if never then
+    if g.side == "allied" then floatyText(first, never) end
+    return false
+  end
   local l, was = o.line, g.order
-  local new = { x = o.x, y = o.y, angle = o.face, run = o.run, kind = o.fall_back and "fall_back" or l and "line" or o.attack and "attack" or "move" }
+  local new = { x = o.x, y = o.y, angle = o.face, run = o.run, pace = o.pace, kind = o.fall_back and "fall_back" or l and "line" or o.attack and "attack" or "move" }
   if l then new.line, new.x, new.y = { l[1], l[2], l[3], l[4] }, (l[1] + l[3]) / 2, (l[2] + l[4]) / 2 end
   if o.attack then new.attack = o.attack.id end
   if not new.x then new.x, new.y = G.centre(g) end
@@ -542,7 +567,8 @@ W.on("ready", function()
     _G[name] = function(i, ...)
       local s = player.deployedTroops[i]
       local g = not word and s and G.of(s)
-      if g and g.fire ~= "will" and g.taken ~= s.id then return end
+      -- wh.defies: until then he shoots at whom he hates, whatever he has been told.
+      if g and g.fire ~= "will" and g.taken ~= s.id and (s.wh.defies or 0) <= W.now() then return end
       return game(i, ...)
     end
   end
@@ -632,33 +658,6 @@ W.control("section", {
   end,
 })
 W.control("solo", { drill = true, joins = function() return false end })
-W.control("vehicle", {
-  order = function(g)
-    for i, v in ipairs(G.men(g)) do
-      local a = g.order.angle and rad(g.order.angle)
-      v.wh.post = { x = g.order.x, y = g.order.y + (i - 1) * 120, a = a }
-      if g.order.attack then QM.AI.target(v, thing(g.order.attack)) end
-    end
-  end,
-  stop = function(g)
-    g.order = nil
-    for _, v in ipairs(G.men(g)) do
-      v.wh.post = { x = v.x, y = v.y }
-      QM.AI.hold(v)
-    end
-  end,
-  -- The game's vehicles stop within 100 pixels of the spot.
-  tick = function(_, _, men)
-    for _, v in ipairs(men) do
-      local p, o = v.wh.post, QM.AI.order(v)
-      if (v.x - p.x) ^ 2 + (v.y - p.y) ^ 2 > 110 ^ 2 then
-        if not (o and o.move and o.move.x == p.x and o.move.y == p.y) then QM.AI.move(v, p.x, p.y, true) end
-      elseif not (o and o.hold) then QM.AI.hold(v) end
-    end
-  end,
-  joins = function() return false end,
-})
-
 --- Somebody else of the group leads it from now on.
 function G.lead(g, s)
   local old = g.leader and thing(g.leader) or g.fallen and thing(g.fallen)
@@ -704,7 +703,7 @@ end
 W.every(STEP / 4, function() G.tick() end, OWNER)
 
 -- Skills. ---------------------------------------------------------------------------------------------------------------
-local function known(s) return s.wh and A.unit(s) and A.skills(s) or {} end
+local function known(s) return s.wh and (A.unit(s) or s.wh.lent) and A.skills(s) or {} end
 --- Its buttons, or one soldier's: { id, ready, total, wait } with the seconds until the next is ready. The leader's come first,
 --- then up to three of its troops', then one for each specialist, eight at most.
 function G.skills(who)
@@ -724,7 +723,7 @@ function G.skills(who)
       end
     end
   end
-  if men[1] and (men[1].id == who.leader or not who.members) then add(men[1], 3) end
+  if men[1] and (men[1].id == who.leader or not who.members) then add(men[1], 3 + #(men[1].wh.lent or {}) + #(men[1].wh.carries or {})) end
   if not (who.members and controls[who.kind].leader_skills) then
     for _, s in ipairs(men) do if s.wh.unit == most then add(s, 3) end end
     for _, s in ipairs(men) do if s.wh.unit ~= most then add(s, 1) end end

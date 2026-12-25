@@ -23,9 +23,9 @@ function UI.of_army(name, army)
   return out
 end
 
-local function image(kind, army, id) return rawget(_G, "wh_" .. kind .. "_" .. army .. "_" .. id) end
+local function image(kind, army, id) return rawget(_G, "wh_" .. kind .. "_" .. army .. "_" .. tostring(id)) end
 --- "command" as a player reads it.
-function UI.resource(army) return (W.armies[army].resource:gsub("^%l", string.upper)) end
+function UI.resource(army) return (W.armies[army].purse.name:gsub("^%l", string.upper)) end
 
 -- ---- pictures of people ---------------------------------------------------------------------------
 local figures, last_made = {}, -1
@@ -64,7 +64,7 @@ function UI.portrait(unit, x, y, w, h, origin)
   g.draw(figure, math.floor(x + (w - fw) / 2), math.floor(y + (h - fh) / 2))
   g.setScissor()
 end
-function UI.badge(unit, x, y, size, alpha) UI.icon(image("badges", unit.army, unit.id), x, y, size, size, alpha) end
+function UI.badge(unit, x, y, size, alpha) UI.icon(image("badges", unit.army, unit.id) or image("badges", unit.army, unit.look), x, y, size, size, alpha) end
 -- The picture is square and the weapon lies across its middle. The tallest, claws, just fit a card like this.
 local function weapon(id, x, y, w, h)
   local side = rawget(_G, "side_wh_" .. tostring(id))
@@ -75,18 +75,19 @@ local function weapon(id, x, y, w, h)
 end
 
 -- ---- units ------------------------------------------------------------------------------------------
-local function abilities(unit)
+--- What a unit can do, a line for its trait and for each skill.
+function UI.abilities(unit)
   local lines = {}
   -- Not every trait has a name, nor every skill a text.
   local function add(a) if a then lines[#lines + 1] = a.name and a.text and a.name .. ": " .. a.text or a.name or a.text end end
   add(unit.trait)
-  for _, skill in ipairs(unit.skills or {}) do add(skill) end
+  for _, skill in ipairs(unit.skills or { unit.skill }) do add(skill) end
   return #lines > 0 and table.concat(lines, "\n") or unit.text
 end
 --- What a unit can do, beside what the mouse is on.
 function UI.unit_tip(unit)
   local gun = W.weapons[unit.weapon]
-  UI.tip(unit.name, abilities(unit), gun and { { "Weapon", gun.name } } or nil)
+  UI.tip(unit.name, UI.abilities(unit), gun and { { "Weapon", gun.name } } or nil)
 end
 
 -- The number a bar is full at.
@@ -120,7 +121,7 @@ function UI.unit_card(unit, x, y, w, h, hot, more)
 end
 
 -- ---- vehicles and monsters ----------------------------------------------------------------------------
---- A vehicle or a monster. more: origin, state.
+--- A vehicle or a monster. more: origin, state, cost when it isn't the usual one.
 function UI.vehicle_card(vehicle, x, y, w, h, hot, more)
   more = more or {}
   local c = UI.colors
@@ -141,7 +142,7 @@ function UI.vehicle_card(vehicle, x, y, w, h, hot, more)
   UI.pips(nx + 60, y + 69, armour.rear, 3)
   UI.row("Speed", vehicle.pace, nx, y + 86, nw, 15)
   if vehicle.seats then UI.row("Seats", vehicle.seats, nx, y + 104, nw, 15) end
-  UI.text(points(vehicle.cost), nx, y + 126, nw, 17, c.text)
+  UI.text(points(more.cost or vehicle.cost), nx, y + 126, nw, 17, c.text)
   if hot then
     local rows = {}
     for i, gun in ipairs(vehicle.guns or vehicle.guns_choice or {}) do rows[i] = { i == 1 and "Weapons" or "", gun } end
@@ -183,7 +184,7 @@ function UI.support_card(card, x, y, w, h, hot, more)
   local c, off = UI.colors, more.state == "off"
   UI.panel(x, y, w, h, more.state or hot and "hot" or nil)
   UI.icon(image("cards", card.army, card.id), x + 14, y + (h - 46) / 2, 46, 46, off and .45 or 1)
-  UI.title(card.name, x + 72, y + h / 2 - 25, w - 90, 18, more.state == "on" and c.on or off and c.dim or c.text)
+  UI.title(card.name, x + 72, y + h / 2 - 25, w - 82, 18, more.state == "on" and c.on or off and c.dim or c.text)
   UI.text(card.price .. " " .. UI.resource(card.army), x + 72, y + h / 2 + 2, w - 90, 16, off and c.dim or c.label)
   if hot then UI.tip(card.name, card.text, { card.once and { "Uses in a battle", 1 } or { "Ready again after", card.cools .. " seconds" } }) end
 end
@@ -212,4 +213,36 @@ function UI.condition(condition, x, y, w)
   if picture then UI.icon(picture, x, y, 42, 42) else sign(condition.slot, x, y) end
   local below = UI.title(condition.title, x + 54, y - 1, w - 54, 19)
   return math.max(y + 46, (UI.paragraph(condition.text, x + 54, below, w - 54, 16, UI.colors.label)))
+end
+
+-- ---- maps ----------------------------------------------------------------------------------------------------
+--- A battle's map from above, from the places it names: both starts, the ground worth holding, the road and what is high.
+function UI.map_sketch(id, x, y, w, h)
+  local c, def = UI.colors, QM.Maps.find(W.id(id))
+  local k = math.min(w / def.length, h / def.height)
+  local mw, mh = def.length * k, def.height * k
+  x, y = math.floor(x + (w - mw) / 2), math.floor(y + (h - mh) / 2)
+  local function rect(a, color, alpha)
+    UI.color(color, alpha)
+    g.rectangle("fill", x + (a.from or 0) * k, y + (a.top or 0) * k, ((a.to or def.length) - (a.from or 0)) * k, ((a.bottom or def.height) - (a.top or 0)) * k)
+  end
+  rect({}, c.dark)
+  local at = {}
+  for _, a in ipairs(def.areas) do
+    if a.kind == "place" then at[a.name] = a
+    elseif a.radius then UI.color(c.light, .5) g.circle("fill", x + a.x * k, y + a.y * k, a.radius * k)
+    else rect(a, c.light, .35) end
+  end
+  rect(at.road, c.light)
+  rect(at.attacker_start, c.on)
+  rect(at.defender_start, c.label)
+  for _, name in ipairs({ "objective_a", "objective_b", "objective_c" }) do
+    local a = at[name]
+    UI.color(c.on)
+    g.setLineWidth(2)
+    g.circle("line", x + a.x * k, y + a.y * k, math.max(6, a.radius * k))
+    g.setLineWidth(1)
+  end
+  UI.color(c.light)
+  g.rectangle("line", x + .5, y + .5, mw - 1, mh - 1)
 end

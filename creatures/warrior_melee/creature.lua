@@ -8,4 +8,5 @@ return {
     vent2 = { pair = true, on = "chest", at = { 7, -5.5 }, turn = 158, size = 0.68, art = "chimney", box = { 7, 11.5 }, shape = "limb", order = 44, h = 10 },
   },
   body = { health = 200, skill = 0, speed = 95 },
+  moves = { "strike", { "strike", id = "sunder", verb = "sunder", use = { chance = 0 } } },      -- a skill: never unasked
 }

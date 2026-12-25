@@ -27,6 +27,13 @@ if MnB40k and MnB40k.boot then MnB40k.boot() end
 
 [[patches]]
 [patches.module]
+id = "mud_and_blood_40000:armies"
+source = "lua/armies.lua"
+name = "mud_and_blood_40000/armies"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
 id = "mud_and_blood_40000:core"
 source = "lua/core.lua"
 name = "mud_and_blood_40000/core"
@@ -37,6 +44,13 @@ before = "main.lua"
 id = "mud_and_blood_40000:shots"
 source = "lua/weapons.lua"
 name = "mud_and_blood_40000/shots"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:speed"
+source = "lua/speed.lua"
+name = "mud_and_blood_40000/speed"
 before = "main.lua"
 
 [[patches]]
@@ -55,9 +69,58 @@ before = "main.lua"
 
 [[patches]]
 [patches.module]
+id = "mud_and_blood_40000:vehicles"
+source = "lua/vehicles.lua"
+name = "mud_and_blood_40000/vehicles"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:mounts"
+source = "lua/mounts.lua"
+name = "mud_and_blood_40000/mounts"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:hints"
+source = "lua/hints.lua"
+name = "mud_and_blood_40000/hints"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
 id = "mud_and_blood_40000:hands"
 source = "lua/hands.lua"
 name = "mud_and_blood_40000/hands"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:cards"
+source = "lua/cards.lua"
+name = "mud_and_blood_40000/cards"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:cards_calls"
+source = "lua/cards/calls.lua"
+name = "mud_and_blood_40000/cards/calls"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:cards_looks"
+source = "lua/cards/looks.lua"
+name = "mud_and_blood_40000/cards/looks"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:cards_bar"
+source = "lua/cards/bar.lua"
+name = "mud_and_blood_40000/cards/bar"
 before = "main.lua"
 
 [[patches]]
@@ -69,9 +132,79 @@ before = "main.lua"
 
 [[patches]]
 [patches.module]
+id = "mud_and_blood_40000:guard_units"
+source = "lua/guard_units.lua"
+name = "mud_and_blood_40000/guard_units"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:guard_support"
+source = "lua/guard_support.lua"
+name = "mud_and_blood_40000/guard_support"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:guard_regiments"
+source = "lua/guard_regiments.lua"
+name = "mud_and_blood_40000/guard_regiments"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:guard_looks"
+source = "lua/guard_looks.lua"
+name = "mud_and_blood_40000/guard_looks"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
 id = "mud_and_blood_40000:orks_rules"
 source = "lua/orks.lua"
 name = "mud_and_blood_40000/orks"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:ork_acts"
+source = "lua/ork_acts.lua"
+name = "mud_and_blood_40000/ork_acts"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:ork_units"
+source = "lua/ork_units.lua"
+name = "mud_and_blood_40000/ork_units"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:ork_reinforcements"
+source = "lua/ork_reinforcements.lua"
+name = "mud_and_blood_40000/ork_reinforcements"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:ork_klans"
+source = "lua/ork_klans.lua"
+name = "mud_and_blood_40000/ork_klans"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:ork_bosses"
+source = "lua/ork_bosses.lua"
+name = "mud_and_blood_40000/ork_bosses"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:kustom"
+source = "lua/kustom.lua"
+name = "mud_and_blood_40000/kustom"
 before = "main.lua"
 
 [[patches]]
@@ -83,9 +216,149 @@ before = "main.lua"
 
 [[patches]]
 [patches.module]
+id = "mud_and_blood_40000:swarm_units"
+source = "lua/swarm_units.lua"
+name = "mud_and_blood_40000/swarm_units"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:swarm_monsters"
+source = "lua/swarm_monsters.lua"
+name = "mud_and_blood_40000/swarm_monsters"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:swarm_fleets"
+source = "lua/swarm_fleets.lua"
+name = "mud_and_blood_40000/swarm_fleets"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
 id = "mud_and_blood_40000:muster"
 source = "lua/muster.lua"
 name = "mud_and_blood_40000/muster"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions"
+source = "lua/conditions.lua"
+name = "mud_and_blood_40000/conditions"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_weather"
+source = "lua/conditions/weather.lua"
+name = "mud_and_blood_40000/conditions/weather"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_arrivals"
+source = "lua/conditions/arrivals.lua"
+name = "mud_and_blood_40000/conditions/arrivals"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_information"
+source = "lua/conditions/information.lua"
+name = "mud_and_blood_40000/conditions/information"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_opening"
+source = "lua/conditions/opening.lua"
+name = "mud_and_blood_40000/conditions/opening"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_zones"
+source = "lua/conditions/zones.lua"
+name = "mud_and_blood_40000/conditions/zones"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_hazards"
+source = "lua/conditions/hazards.lua"
+name = "mud_and_blood_40000/conditions/hazards"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_terrain"
+source = "lua/conditions/terrain.lua"
+name = "mud_and_blood_40000/conditions/terrain"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_loot"
+source = "lua/conditions/loot.lua"
+name = "mud_and_blood_40000/conditions/loot"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_civilians"
+source = "lua/conditions/civilians.lua"
+name = "mud_and_blood_40000/conditions/civilians"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_machines"
+source = "lua/conditions/machines.lua"
+name = "mud_and_blood_40000/conditions/machines"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_command"
+source = "lua/conditions/command.lua"
+name = "mud_and_blood_40000/conditions/command"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_morale"
+source = "lua/conditions/morale.lua"
+name = "mud_and_blood_40000/conditions/morale"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_support"
+source = "lua/conditions/support.lua"
+name = "mud_and_blood_40000/conditions/support"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_mobs"
+source = "lua/conditions/mobs.lua"
+name = "mud_and_blood_40000/conditions/mobs"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_broods"
+source = "lua/conditions/broods.lua"
+name = "mud_and_blood_40000/conditions/broods"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:conditions_rules"
+source = "lua/conditions/rules.lua"
+name = "mud_and_blood_40000/conditions/rules"
 before = "main.lua"
 
 [[patches]]
@@ -104,9 +377,142 @@ before = "main.lua"
 
 [[patches]]
 [patches.module]
+id = "mud_and_blood_40000:director_view"
+source = "lua/director/view.lua"
+name = "mud_and_blood_40000/director/view"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:director_moves"
+source = "lua/director/moves.lua"
+name = "mud_and_blood_40000/director/moves"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
 id = "mud_and_blood_40000:missions"
 source = "lua/missions.lua"
 name = "mud_and_blood_40000/missions"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:types_attack"
+source = "lua/types/attack.lua"
+name = "mud_and_blood_40000/types/attack"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:types_defence"
+source = "lua/types/defence.lua"
+name = "mud_and_blood_40000/types/defence"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:types_movement"
+source = "lua/types/movement.lua"
+name = "mud_and_blood_40000/types/movement"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:types_raids"
+source = "lua/types/raids.lua"
+name = "mud_and_blood_40000/types/raids"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:types_bigger"
+source = "lua/types/bigger.lua"
+name = "mud_and_blood_40000/types/bigger"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:types_armies"
+source = "lua/types/armies.lua"
+name = "mud_and_blood_40000/types/armies"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:story_battles"
+source = "lua/story_battles.lua"
+name = "mud_and_blood_40000/story_battles"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:page_story"
+source = "lua/pages/story.lua"
+name = "mud_and_blood_40000/pages/story"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_battle"
+source = "lua/campaign_battle.lua"
+name = "mud_and_blood_40000/campaign_battle"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_battle_forces"
+source = "lua/campaign_battle/forces.lua"
+name = "mud_and_blood_40000/campaign_battle/forces"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_battle_field"
+source = "lua/campaign_battle/field.lua"
+name = "mud_and_blood_40000/campaign_battle/field"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_battle_kit"
+source = "lua/campaign_battle/kit.lua"
+name = "mud_and_blood_40000/campaign_battle/kit"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:campaign_battle_adaptations"
+source = "lua/campaign_battle/adaptations.lua"
+name = "mud_and_blood_40000/campaign_battle/adaptations"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:characters"
+source = "lua/characters.lua"
+name = "mud_and_blood_40000/characters"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:characters_guard"
+source = "lua/characters/guard.lua"
+name = "mud_and_blood_40000/characters/guard"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:characters_orks"
+source = "lua/characters/orks.lua"
+name = "mud_and_blood_40000/characters/orks"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:characters_tyranids"
+source = "lua/characters/tyranids.lua"
+name = "mud_and_blood_40000/characters/tyranids"
 before = "main.lua"
 
 [[patches]]
@@ -223,6 +629,13 @@ before = "main.lua"
 
 [[patches]]
 [patches.module]
+id = "mud_and_blood_40000:campaign_mend"
+source = "lua/campaign/mend.lua"
+name = "mud_and_blood_40000/campaign/mend"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
 id = "mud_and_blood_40000:world"
 source = "lua/world.lua"
 name = "mud_and_blood_40000/world"
@@ -233,6 +646,111 @@ before = "main.lua"
 id = "mud_and_blood_40000:freeplay"
 source = "lua/freeplay.lua"
 name = "mud_and_blood_40000/freeplay"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay_setting"
+source = "lua/freeplay/setting.lua"
+name = "mud_and_blood_40000/freeplay/setting"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay_ship"
+source = "lua/freeplay/ship.lua"
+name = "mud_and_blood_40000/freeplay/ship"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay_crew"
+source = "lua/freeplay/crew.lua"
+name = "mud_and_blood_40000/freeplay/crew"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay_companions"
+source = "lua/freeplay/companions.lua"
+name = "mud_and_blood_40000/freeplay/companions"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay_you"
+source = "lua/freeplay/you.lua"
+name = "mud_and_blood_40000/freeplay/you"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay_ports"
+source = "lua/freeplay/ports.lua"
+name = "mud_and_blood_40000/freeplay/ports"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay_holdings"
+source = "lua/freeplay/holdings.lua"
+name = "mud_and_blood_40000/freeplay/holdings"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay_battle"
+source = "lua/freeplay/battle.lua"
+name = "mud_and_blood_40000/freeplay/battle"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay_work"
+source = "lua/freeplay/work.lua"
+name = "mud_and_blood_40000/freeplay/work"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay_events"
+source = "lua/freeplay/events.lua"
+name = "mud_and_blood_40000/freeplay/events"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay_war"
+source = "lua/freeplay/war.lua"
+name = "mud_and_blood_40000/freeplay/war"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay_mend"
+source = "lua/freeplay/mend.lua"
+name = "mud_and_blood_40000/freeplay/mend"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay_talk"
+source = "lua/freeplay/talk.lua"
+name = "mud_and_blood_40000/freeplay/talk"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay_play"
+source = "lua/freeplay/play.lua"
+name = "mud_and_blood_40000/freeplay/play"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:freeplay_walk"
+source = "lua/freeplay/walk.lua"
+name = "mud_and_blood_40000/freeplay/walk"
 before = "main.lua"
 
 # The pages: what they are drawn with, and then each family of them. ui.lua loads those in pages/.
@@ -266,6 +784,279 @@ before = "main.lua"
 
 [[patches]]
 [patches.module]
+id = "mud_and_blood_40000:pages_muster"
+source = "lua/pages/muster.lua"
+name = "mud_and_blood_40000/pages/muster"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_skirmish"
+source = "lua/pages/skirmish.lua"
+name = "mud_and_blood_40000/pages/skirmish"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_freeplay_parts"
+source = "lua/pages/freeplay_parts.lua"
+name = "mud_and_blood_40000/pages/freeplay_parts"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_freeplay_map"
+source = "lua/pages/freeplay_map.lua"
+name = "mud_and_blood_40000/pages/freeplay_map"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_freeplay_start"
+source = "lua/pages/freeplay_start.lua"
+name = "mud_and_blood_40000/pages/freeplay_start"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_freeplay_place"
+source = "lua/pages/freeplay_place.lua"
+name = "mud_and_blood_40000/pages/freeplay_place"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_freeplay_crew"
+source = "lua/pages/freeplay_crew.lua"
+name = "mud_and_blood_40000/pages/freeplay_crew"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_freeplay_ship"
+source = "lua/pages/freeplay_ship.lua"
+name = "mud_and_blood_40000/pages/freeplay_ship"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_freeplay_owned"
+source = "lua/pages/freeplay_owned.lua"
+name = "mud_and_blood_40000/pages/freeplay_owned"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_freeplay_event"
+source = "lua/pages/freeplay_event.lua"
+name = "mud_and_blood_40000/pages/freeplay_event"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_war_map"
+source = "lua/pages/war_map.lua"
+name = "mud_and_blood_40000/pages/war_map"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_place"
+source = "lua/pages/place.lua"
+name = "mud_and_blood_40000/pages/place"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_briefing"
+source = "lua/pages/briefing.lua"
+name = "mud_and_blood_40000/pages/briefing"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_war_report"
+source = "lua/pages/war_report.lua"
+name = "mud_and_blood_40000/pages/war_report"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_barracks"
+source = "lua/pages/barracks.lua"
+name = "mud_and_blood_40000/pages/barracks"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_armoury"
+source = "lua/pages/armoury.lua"
+name = "mud_and_blood_40000/pages/armoury"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_campaign_start"
+source = "lua/pages/campaign_start.lua"
+name = "mud_and_blood_40000/pages/campaign_start"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_last_redoubt"
+source = "lua/pages/last_redoubt.lua"
+name = "mud_and_blood_40000/pages/last_redoubt"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_breach_line"
+source = "lua/pages/breach_line.lua"
+name = "mud_and_blood_40000/pages/breach_line"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_records_rules"
+source = "lua/modes/records_rules.lua"
+name = "mud_and_blood_40000/modes/records_rules"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_records"
+source = "lua/modes/records.lua"
+name = "mud_and_blood_40000/modes/records"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_special"
+source = "lua/modes/special.lua"
+name = "mud_and_blood_40000/modes/special"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_special_kit"
+source = "lua/modes/special_kit.lua"
+name = "mud_and_blood_40000/modes/special_kit"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_scenarios"
+source = "lua/modes/scenarios.lua"
+name = "mud_and_blood_40000/modes/scenarios"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_orders"
+source = "lua/modes/standing_orders.lua"
+name = "mud_and_blood_40000/modes/standing_orders"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_vigil"
+source = "lua/modes/long_vigil.lua"
+name = "mud_and_blood_40000/modes/long_vigil"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_events"
+source = "lua/modes/live_events.lua"
+name = "mud_and_blood_40000/modes/live_events"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_front"
+source = "lua/pages/front.lua"
+name = "mud_and_blood_40000/pages/front"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_special"
+source = "lua/pages/special.lua"
+name = "mud_and_blood_40000/pages/special"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_support"
+source = "lua/pages/support.lua"
+name = "mud_and_blood_40000/pages/support"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:pages_records"
+source = "lua/pages/records.lua"
+name = "mud_and_blood_40000/pages/records"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_panel"
+source = "lua/modes/panel.lua"
+name = "mud_and_blood_40000/modes/panel"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_redoubt_rules"
+source = "lua/modes/redoubt_rules.lua"
+name = "mud_and_blood_40000/modes/redoubt_rules"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_last_redoubt"
+source = "lua/modes/last_redoubt.lua"
+name = "mud_and_blood_40000/modes/last_redoubt"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_dispatch"
+source = "lua/modes/dispatch.lua"
+name = "mud_and_blood_40000/modes/dispatch"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_breach_rules"
+source = "lua/modes/breach_rules.lua"
+name = "mud_and_blood_40000/modes/breach_rules"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_breach_line"
+source = "lua/modes/breach_line.lua"
+name = "mud_and_blood_40000/modes/breach_line"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_breach_cards"
+source = "lua/modes/breach_cards.lua"
+name = "mud_and_blood_40000/modes/breach_cards"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:modes_breach_fronts"
+source = "lua/modes/breach_fronts.lua"
+name = "mud_and_blood_40000/modes/breach_fronts"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
 id = "mud_and_blood_40000:pages_debrief"
 source = "lua/pages/debrief.lua"
 name = "mud_and_blood_40000/pages/debrief"
@@ -276,6 +1067,13 @@ before = "main.lua"
 id = "mud_and_blood_40000:pages_gallery"
 source = "lua/pages/gallery.lua"
 name = "mud_and_blood_40000/pages/gallery"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:hub"
+source = "lua/hub.lua"
+name = "mud_and_blood_40000/hub"
 before = "main.lua"
 
 [[patches]]
@@ -292,24 +1090,23 @@ source = "lua/synapse.lua"
 name = "mud_and_blood_40000/synapse"
 before = "main.lua"
 
-# The armies.
 [[patches]]
 [patches.module]
-id = "mud_and_blood_40000:guard"
-source = "factions/guard.lua"
-name = "mud_and_blood_40000/factions/guard"
+id = "mud_and_blood_40000:sounds"
+source = "lua/sounds.lua"
+name = "mud_and_blood_40000/sounds"
 before = "main.lua"
 
 [[patches]]
 [patches.module]
-id = "mud_and_blood_40000:orks"
-source = "factions/orks.lua"
-name = "mud_and_blood_40000/factions/orks"
+id = "mud_and_blood_40000:sounds/cues"
+source = "lua/sounds/cues.lua"
+name = "mud_and_blood_40000/sounds/cues"
 before = "main.lua"
 
 [[patches]]
 [patches.module]
-id = "mud_and_blood_40000:tyranids"
-source = "factions/tyranids.lua"
-name = "mud_and_blood_40000/factions/tyranids"
+id = "mud_and_blood_40000:music"
+source = "lua/music.lua"
+name = "mud_and_blood_40000/music"
 before = "main.lua"

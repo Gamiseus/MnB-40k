@@ -15,8 +15,11 @@
 --     choice = { { id, name, text, win, loss, when, branch }, ... }, before = true: it is made before the battle
 --     both = effect                    whatever the outcome
 --   } },
---   last(c, C, line)                   writes the last battle's lines: line(side, text, why, n)
+--   operations[id].map = a map          in place of the one the site has
+--   operations[id].facts = f(c, C)     what its battle has to know besides C.story_facts: the `more` in it
+--   last(c, C, line)                   writes the last battle's lines: line(side, text, why, n, id)
 --   ending(c, result, won)             the id of one of the three
+--   epilogue(c, C, ending, result)     how it is told, in place of the design's text. nil: the design's
 local W = MnB40k
 
 local OPENS_BY = 0.6                       -- by this part of an act all of its battles have been offered
@@ -53,20 +56,37 @@ return function(C)
     return list
   end
 
-  -- What a win is about, without giving away what happens: the totals it changes.
+  -- What a win brings, without giving away what happens: a sentence for each total that it raises and for each that it lowers.
+  local BRINGS = {
+    people = { "You bring people to the docks." }, ships = { "You get closer to having enough ships." }, proof = { "You learn more about the distress call." },
+    standing = { "Command trusts you more.", "Command trusts you less." }, the_swarms_food = { "The swarm finds more to eat.", "The swarm finds less to eat." },
+    mobs = { "Another mob joins you." }, bitz = { "You get parts for the big machine." }, noise = { "The camp gets louder." }, respect = { "The other bosses think more of you.", "The other bosses think less of you." },
+    biomatter = { "The swarm eats well." }, alarm = { "The Imperium learns more about you.", "The Imperium loses track of you." }, voice = { "The swarm learns something new." },
+    ways_on_board = { "You find a way into the docks." },
+  }
+  -- And one for what it brings beside them.
+  local GIVES = { { "join", "Somebody joins you." }, { "unlock", "New kinds of troops can join you." }, { "money", "It pays well." }, { "kit", "You get a piece of equipment." }, { "sites", "It changes who holds what on the map." },
+    { "later", "It makes a later battle easier." }, { "last", "It helps you in the last battle." } }
+  local MOST_BRINGS = 3
   local function about(c, op)
-    local seen, list = {}, {}
-    local function look(e)
-      for id in pairs(e and e.totals or {}) do seen[id] = true end
+    local seen, list, gives = {}, {}, {}
+    -- both: it happens after a defeat as well, so it is no reward.
+    local function look(e, both)
+      for id, n in pairs(e and e.totals or {}) do seen[id] = seen[id] or (type(n) == "number" and n < 0 and 2 or 1) end
       if e and e.per then look(e.per.on) end
-      if e and e.mob then seen.mobs = true end
+      for _, g in ipairs(GIVES) do if e and not both and e[g[1]] and (g[1] ~= "money" or e.money > 0) then gives[g[1]] = true end end
+      if e and e.mob then seen.mobs = 1 end
     end
     look(op.win)
-    look(op.both)
-    for _, x in ipairs(op.choice or {}) do look(x.win) look(x.both) end
-    for _, t in ipairs(C.totals(c)) do if seen[t.id] then list[#list + 1] = t.name:gsub("^%u", string.lower) end end
-    if #list == 0 then return "It changes what comes later." end
-    return "It's about " .. (#list > 1 and table.concat(list, ", ", 1, #list - 1) .. " and " or "") .. list[#list] .. "."
+    look(op.both, true)
+    for _, x in ipairs(op.choice or {}) do look(x.win) look(x.both, true) end
+    for _, t in ipairs(C.totals(c)) do 
+      local text = seen[t.id] and #list < MOST_BRINGS and BRINGS[t.id] and BRINGS[t.id][seen[t.id]]
+      if text then list[#list + 1] = text end
+    end
+    for _, g in ipairs(GIVES) do if gives[g[1]] and #list < 2 then list[#list + 1] = g[2] end end
+    if #list == 0 then return "The story goes on, and later battles are easier for it." end
+    return table.concat(list, " ")
   end
 
   local function offer_for(c, op, must)
@@ -76,10 +96,11 @@ return function(C)
     side = side or (owner and owner ~= "you" and owner) or C.strongest(c)
     local o = { kind = "story", type = op.battle, site = op.site, op = op.id, against = not op.versus and side or nil, must = must }
     if op.versus then o.kin, o.versus = true, C.copy(op.versus) end
+    if op.map and (QM == nil or QM.Maps.find(W.id(op.map))) then o.map = op.map end
     o.name, o.why, o.text = op.name, op.why and op.why(c, C) or op.cause, op.text
     if o.why == nil then o.why = op.cause end
     o.gain = about(c, op)
-    o.leave = op.fixed and "It can't wait." or "You can fight it until the act ends. After that it does half of what losing it would."
+    o.leave = op.fixed and "You can't. The story only goes on once this battle has been fought." or "It waits for you until the act ends. If you haven't fought it by then, it does half the harm of a defeat."
     local plan = C.attack_on(c, op.site)
     if plan and plan.side == o.against then o.commander = plan.commander end
     C.add_offer(c, o, op.conditions)
@@ -122,6 +143,26 @@ return function(C)
   end
 
   -- What they change. ---------------------------------------------------------------------------------------------------
+  --- What a story's battle has to know about the campaign it's in, as plain data: spec.data.story. parts: who plays each character's
+  --- part by now, by name. last: the lines of the last battle, when this is it.
+  function C.story_facts(c, o)
+    local op = C.told(c) and o.op and C.told(c).operations[o.op]
+    if not op then return nil end
+    local parts = {}
+    for id, row in pairs(W.data("characters")) do
+      local p = row.army == c.army and C.part(c, id)
+      parts[id] = p and p.name or nil
+    end
+    return {
+      flags = C.copy(c.flags), done = C.copy(c.done), chosen = C.copy(c.chosen or {}), branch = c.branch, totals = C.copy(c.totals), parts = parts,
+      last = C.is_last(c, o) and C.last_battle(c) or nil, more = op.facts and op.facts(c, C) or nil,
+    }
+  end
+  --- Whether this is the battle that everything before it adds up to.
+  function C.is_last(c, o)
+    local op = C.told(c) and o.op and C.told(c).operations[o.op]
+    return o.kind == "last" or op ~= nil and op.fixed == "last" and op.act == #c.acts
+  end
   --- The choices a story battle leaves you with, for a win or a loss: { id, name, text }. won nil: before the battle.
   function C.choices(c, o, won)
     local out, op = {}, C.told(c) and o.op and C.told(c).operations[o.op]
@@ -209,13 +250,19 @@ return function(C)
       if s and s.barren_act == c.act then s.barren, s.barren_act = nil, nil end
     end
   end
+  --- What the story says as this act begins, { name, text }, or nil when there is none.
+  function C.act_text(c)
+    for _, act in ipairs(C.told(c) and not c.after and W.data("stories").acts or {}) do if act.army == c.army and act.act == c.act then return act end end
+  end
+  --- What a side of the split says about itself, by the id of the choice, or nil.
+  function C.branch_text(id)
+    local branch = W.data("stories").branches and W.data("stories").branches[id]
+    return branch and branch.text or nil
+  end
   function C.act_begins(c)
     C.open_places(c)
-    local acts = C.told(c) and W.data("stories").acts or {}
-    for _, act in ipairs(acts) do
-      if act.army == c.army and act.act == c.act then C.say(c, "{name}. {text}", { name = act.name, text = act.text }) return end
-    end
-    C.say(c, "Act {n} has begun.", { n = ({ "one", "two", "three", "four" })[c.act] })
+    local act = C.act_text(c)
+    C.say(c, act and "Act {n} has begun: {name}." or "Act {n} has begun.", { n = ({ "one", "two", "three", "four" })[c.act], name = act and act.name })
   end
   --- A turn that passes, for what a story counts by turns.
   function C.story_turn(c)
@@ -228,24 +275,24 @@ return function(C)
   --- It reads the totals and what earlier battles have left there, and nothing else, so any campaign can be looked at.
   function C.last_battle(c)
     local out = {}
-    local function line(side, text, why, n) out[#out + 1] = { side = side, text = text, why = why, n = n } end
+    local function line(side, text, why, n, id) out[#out + 1] = { side = side, text = text, why = why, n = n, id = id } end
     local story = C.told(c)
     if story then story.last(c, C, line) else C.custom_last(c, line) end
     for _, id in ipairs(C.sorted(c.last)) do
       local l = c.last[id]
-      line(l.side, l.text .. (l.part and " Only half as many, because nobody ever fought over it." or ""), l.why, l.n)
+      line(l.side, l.text .. (l.part and " Only half as many, because nobody ever fought over it." or ""), l.why, l.n, id)
     end
     for _, id in ipairs(C.sorted(c.rivals)) do
       local r = c.rivals[id]
       if r.met > 0 and r.state ~= "gone" then
-        line("axis", W.data("commanders")[id].name .. " is there.", r.beaten > 0 and "Beaten once, and got away." or "Never beaten.", 1)
+        line("axis", W.data("commanders")[id].name .. " is there.", r.beaten > 0 and "Beaten once, and got away." or "Never beaten.", 1, id)
       end
     end
     if (c.hulk or 0) >= 3 and not C.owner(c, "the_engine_that_works") and not c.last.hulk then
-      line("axis", "The Mother of Splinters reaches the docks, and whoever is on board comes out.", "Nobody holds the engine that works.", 1)
+      line("axis", "The Mother of Splinters reaches the docks, and whoever is on board comes out.", "Nobody holds the engine that works.", 1, "hulk")
     end
-    if C.holds(c, "wardens_keep") then line("allied", "Your reserves can use the prison ships' own gate.", "You hold Wardens' Keep.", 1) end
-    if C.holds(c, "the_long_stair") then line("allied", "The lifts are yours, so your reserves arrive sooner.", "You hold the Long Stair.", 1) end
+    if C.holds(c, "wardens_keep") then line("allied", "Your reserves can use the prison ships' own gate.", "You hold Wardens' Keep.", 1, "wardens_keep") end
+    if C.holds(c, "the_long_stair") then line("allied", "The lifts are yours, so your reserves arrive sooner.", "You hold the Long Stair.", 1, "the_long_stair") end
     local fit = C.round(C.fit_points(c))
     line("allied", ("Your own people who are fit to fight, worth %d points."):format(fit), "Everybody you have brought this far.", fit)
     return out

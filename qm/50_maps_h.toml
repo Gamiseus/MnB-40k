@@ -1,0 +1,263 @@
+#:schema https://gamiseus.github.io/schemas/qm.schema.json
+# The map type with a river across it, for battles about getting over. It has the places every map has (50_maps_a.toml says which),
+# and three more: crossing_north, crossing_middle and crossing_south, the boxes of the ways over, from bank to bank.
+# A battle of the types Bridgehead and Crossing can be fought on every map that names those three.
+
+[manifest]
+version = "0.1.0"
+
+# River Line -----------------------------------------------------------------------------------
+# A road bridge in the middle, and a lane with a small bridge above and below it. Between them there is only the water, and it is slow.
+[map_types.river_line]
+name = "River Line"
+length = 9000
+height = 2160
+background = "bg"
+ground = { spots = 60, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 400, to = 1100, top = 389, bottom = 1771 },
+  { kind = "place", name = "defender_start", from = 8000, to = 8850, top = 389, bottom = 1771 },
+  { kind = "place", name = "objective_a", x = 2300, y = 1080, radius = 260 },
+  { kind = "place", name = "objective_b", x = 4500, y = 1080, radius = 330 },
+  { kind = "place", name = "objective_c", x = 6700, y = 1080, radius = 260 },
+  { kind = "place", name = "flank_north", from = 1000, to = 8000, top = 240, bottom = 560 },
+  { kind = "place", name = "flank_south", from = 1000, to = 8000, top = 1600, bottom = 1920 },
+  { kind = "place", name = "landing", x = 5700, y = 1390, radius = 200 },
+  { kind = "place", name = "road", from = 0, to = 9000, top = 1020, bottom = 1140 },
+  { kind = "place", name = "crossing_north", from = 4250, to = 4750, top = 330, bottom = 470 },
+  { kind = "place", name = "crossing_middle", from = 4250, to = 4750, top = 1010, bottom = 1150 },
+  { kind = "place", name = "crossing_south", from = 4250, to = 4750, top = 1690, bottom = 1830 },
+]
+fixed = [
+  { image = "burnedSpot", as = "decal", x = 5700, y = 1390, scale = 1.6 },
+  { group = "posts", x = 2300, y = 1080 },
+  { group = "bridgeheads", x = 4500, y = 1080 },
+  { group = "posts", x = 6700, y = 1080 },
+  { object = "sandBags", x = 4210, y = 510, rotation = 90 },
+  { object = "sandBags", x = 3950, y = 280, rotation = 90 },
+  { object = "sandBags", x = 5050, y = 280, rotation = 90 },
+  { object = "sandBags", x = 4790, y = 510, rotation = 90 },
+  { object = "sandBags", x = 4210, y = 1650, rotation = 90 },
+  { object = "sandBags", x = 4790, y = 1650, rotation = 90 },
+]
+
+[map_types.river_line.groups.stream]
+span = "across"
+river = true
+area = { from = 4500, to = 4501 }
+width = 340
+scale = 2.4
+
+[map_types.river_line.groups.high_road]
+span = "along"
+road = "cobble"
+area = { top = 1080, bottom = 1080 }
+
+[map_types.river_line.groups.lane_north]
+span = "along"
+road = "dirt"
+area = { top = 400, bottom = 400 }
+
+[map_types.river_line.groups.lane_south]
+span = "along"
+road = "dirt"
+area = { top = 1760, bottom = 1760 }
+
+# The bridges, put down after the water.
+[map_types.river_line.groups.deck_north]
+members = [{ image = "bridgeVertical", as = "decal" }]
+count = 1
+area = { from = 4500, to = 4501, top = 400, bottom = 401 }
+scale = 0.75
+rotation = 90
+overlap = true
+priority = 85
+
+[map_types.river_line.groups.deck_middle]
+members = [{ image = "bridgeVertical", as = "decal" }]
+count = 1
+area = { from = 4500, to = 4501, top = 1080, bottom = 1081 }
+scale = 0.75
+rotation = 90
+overlap = true
+priority = 85
+
+[map_types.river_line.groups.deck_south]
+members = [{ image = "bridgeVertical", as = "decal" }]
+count = 1
+area = { from = 4500, to = 4501, top = 1760, bottom = 1761 }
+scale = 0.75
+rotation = 90
+overlap = true
+priority = 85
+
+# The two ends of the road bridge.
+[map_types.river_line.groups.bridgeheads]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "bunkers", prefab = [
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = -470, dy = -250, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 470, dy = 250, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { object = "sandBags", dx = -400, dy = 160, rotation = 90 },
+    { object = "sandBags", dx = 400, dy = -160, rotation = 90 },
+  ] },
+  { id = "toll_houses", prefab = [
+    { object = "workshop", dx = -480, dy = 300 },
+    { object = "workshop", dx = 480, dy = -300 },
+    { object = "sandBags", dx = -400, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = 400, dy = 160, rotation = 90 },
+    { object = "rubble", dx = -420, dy = 170 },
+    { object = "rubble", dx = 420, dy = -170 },
+  ] },
+  { id = "pits", prefab = [
+    { image = "mortarPit", dx = -480, dy = -240, cover = { shape = "round", value = 60, radius = 95 } },
+    { image = "mortarPit", dx = 480, dy = 240, cover = { shape = "round", value = 60, radius = 95 } },
+    { object = "dragonTooth", dx = -390, dy = 160 },
+    { object = "dragonTooth", dx = 390, dy = -160 },
+    { object = "ruinedTower", dx = 500, dy = -310 },
+  ] },
+]
+
+# Objectives A and C: what guards the road on each side.
+[map_types.river_line.groups.posts]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "gate", prefab = [
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 0, dy = -270, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { object = "dragonTooth", dx = -200, dy = -130 },
+    { object = "dragonTooth", dx = 200, dy = -130 },
+    { object = "sandBags", dx = -200, dy = 160, rotation = 90 },
+    { object = "sandBags", dx = 0, dy = 160, rotation = 90 },
+    { object = "sandBags", dx = 200, dy = 160, rotation = 90 },
+  ] },
+  { id = "sheds", prefab = [
+    { object = "workshop", dy = -270 },
+    { object = "rubble", dx = -160, dy = 190 },
+    { object = "sandBags", dx = -230, dy = -130, rotation = 90 },
+    { object = "sandBags", dx = 230, dy = -130, rotation = 90 },
+    { object = "sandBags", dx = 150, dy = 160, rotation = 90 },
+  ] },
+  { id = "pumps", prefab = [
+    { image = "tanker", destroyed = "tankerDestroyed", dx = -110, dy = -210, cover = { shape = "box", value = 50, width = 170, length = 190 } },
+    { image = "tanker", destroyed = "tankerDestroyed", dx = 110, dy = -210, cover = { shape = "box", value = 50, width = 170, length = 190 } },
+    { object = "sandBags", dx = -180, dy = 160, rotation = 90 },
+    { object = "sandBags", dx = 180, dy = 160, rotation = 90 },
+  ] },
+]
+
+[map_types.river_line.groups.landing_yard]
+members = [{ id = "yard", image = "crater", as = "decal" }]
+count = 1
+area = { from = 5700, to = 5701, top = 1390, bottom = 1391 }
+priority = 80
+
+# The dykes along both banks: walls with gaps in them, where whoever holds a bank lies.
+[map_types.river_line.groups.dyke_west]
+members = [{ object = "achWall", image = "brestWall", cover = { shape = "box", value = 55, width = 130, length = 130 }, weight = 2 }, { object = "sandBags" }]
+count = 11
+area = { from = 4060, to = 4110, top = 100, bottom = 2060 }
+spacing = { min = 150 }
+rotation = 0
+near = [{ group = "roads", weight = -10, range = 70 }]
+priority = 60
+
+[map_types.river_line.groups.dyke_east]
+members = [{ object = "achWall", image = "brestWall", cover = { shape = "box", value = 55, width = 130, length = 130 }, weight = 2 }, { object = "sandBags" }]
+count = 11
+area = { from = 4890, to = 4940, top = 100, bottom = 2060 }
+spacing = { min = 150 }
+rotation = 0
+near = [{ group = "roads", weight = -10, range = 70 }]
+priority = 60
+
+# Beside the two lanes, so that whoever takes one has something to lie behind.
+[map_types.river_line.groups.kerb_north]
+members = [
+  { object = "sandBags", rotation = 90, weight = 3 },
+  { object = "dragonTooth", weight = 2 },
+  { object = "barrelWall" },
+]
+count = 30
+area = { from = 900, to = 8100, top = 500, bottom = 530 }
+spacing = { min = 190 }
+rotation = 0
+near = [{ group = "stream", weight = -10, range = 60 }]
+priority = 50
+
+[map_types.river_line.groups.verge_north]
+members = [
+  { object = "sandBags", rotation = 90, weight = 3 },
+  { object = "dragonTooth", weight = 2 },
+  { object = "barrelWall" },
+]
+count = 36
+area = { from = 900, to = 8100, top = 265, bottom = 295 }
+spacing = { min = 190 }
+rotation = 0
+near = [{ group = "stream", weight = -10, range = 60 }]
+priority = 50
+
+[map_types.river_line.groups.kerb_south]
+members = [
+  { object = "sandBags", rotation = 90, weight = 3 },
+  { object = "dragonTooth", weight = 2 },
+  { object = "barrelWall" },
+]
+count = 30
+area = { from = 900, to = 8100, top = 1625, bottom = 1655 }
+spacing = { min = 190 }
+rotation = 0
+near = [{ group = "stream", weight = -10, range = 60 }]
+priority = 50
+
+[map_types.river_line.groups.verge_south]
+members = [
+  { object = "sandBags", rotation = 90, weight = 3 },
+  { object = "dragonTooth", weight = 2 },
+  { object = "barrelWall" },
+]
+count = 36
+area = { from = 900, to = 8100, top = 1865, bottom = 1895 }
+spacing = { min = 190 }
+rotation = 0
+near = [{ group = "stream", weight = -10, range = 60 }]
+priority = 50
+
+[map_types.river_line.groups.ruins]
+members = [{ object = "ruins", image = "achRuins1" }, { object = "ruins", image = "achRuins2" }, { object = "workshop" }]
+count = 10
+area = { from = 1300, to = 7700, top = 620, bottom = 1540 }
+spacing = { min = 420 }
+near = [{ group = "roads", weight = -10, range = 60 }, { group = "landing_yard", weight = -10, range = 330 }, { group = "stream", weight = -10, range = 260 }]
+priority = 55
+
+[map_types.river_line.groups.trees]
+members = [{ image = "deadTree1", as = "decal" }, { image = "deadTree2", as = "decal" }]
+count = 40
+spacing = 160
+near = [{ group = "roads", weight = -10, range = 60 }, { group = "stream", weight = -10, range = 60 }]
+priority = 32
+
+[map_types.river_line.groups.walls]
+members = [
+  { object = "achWall", image = "brestWall", size = 7, cover = { value = 55, length = 150, gap = 20 } },
+  { object = "sandBags", rotation = 90, weight = 3 },
+  { object = "rubble" },
+  { object = "barrelWall" },
+  { image = "shellScrape", cover = { shape = "round", value = 50, radius = 60 }, weight = 2 },
+]
+count = 150
+area = { from = 800, to = 8200, top = 80, bottom = 2080 }
+spacing = { min = 225 }
+rotation = 0
+near = [{ group = "landing_yard", weight = -10, range = 240 }, { group = "roads", weight = -10, range = 50 }]
+priority = 45
+
+[map_types.river_line.groups.shells]
+count = 16
+spacing = 600
+overlap = true
+near = [{ group = "roads", weight = -10, range = 60 }, { group = "stream", weight = -10, range = 200 }]
+shelling = { radius = 110, destroyed = 20, scorch = 50 }

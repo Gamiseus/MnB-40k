@@ -19,6 +19,13 @@ return {
     { from = "run:1", mirror = true },
     { from = "run:2", mirror = true },
   },
+  -- Pressed to the ground, everything folded up: no more than a lump among others.
+  cower = { every = 1.2,
+    { leg = { to = { 9, -4 } }, chest = { y = -3, long = 0.88, h = 4 }, head = { y = -3, long = 0.92, h = 3 }, mandible = { turn = -6, h = 3 }, arm = { turn = -40, long = 0.55, h = 5 }, forearm = { turn = 175, order = 31, h = 5 }, blade = { turn = 62, order = 32, h = 5 },
+      mid = { turn = -26, h = 3 }, midfore = { turn = -30, h = 3 }, claw = { turn = -20, h = 2 }, tail = { bend = 130, h = 3 }, tailtip = { h = 2 } },
+    { from = "cower:1", chest = { y = -3, wide = 1.04, long = 0.88, h = 4 }, head = { y = -3, turn = 9, long = 0.92, h = 3 } },
+  },
+
 
   slash = { hit = 3, times = { 0.12, 0.12, 0.07, 0.18 }, with = "armL",
     { chest = 6, head = -4, armL = 12, forearmL = 24, bladeL = 12, tail = { bend = -14 } },
@@ -38,6 +45,24 @@ return {
     { chest = { y = 4 }, head = { y = 1.5 }, mid = { turn = -40, long = 1.4 }, midfore = { turn = 22, long = 1.3 }, claw = { turn = -34, order = 44 }, arm = -14, forearm = 20, tail = { bend = -10 } },
     { chest = { y = 1 }, mid = { turn = -34, long = 1.25 }, midfore = { turn = 14, long = 1.15 }, claw = { turn = -44, order = 44 }, arm = -8 },
   },
+  carry = { every = 0.4,
+    { chest = { y = 0.5 }, head = 5, mid = { turn = -34, long = 1.25 }, midfore = { turn = 14, long = 1.15 }, claw = { turn = -44, order = 44 }, arm = -8 },
+    { chest = { y = 1.2 }, head = -5, mid = { turn = -37, long = 1.25 }, midfore = { turn = 14, long = 1.15 }, claw = { turn = -48, order = 44 }, arm = -11 },
+  },
+  -- On top of a man: the hands hold him down and the blades go into him in turn.
+  pin = { every = 0.26,
+    { leg = { to = { 14, 9 } }, chest = { turn = 8, y = 1, h = 9 }, head = { y = 2, turn = -10, h = 8 }, mandible = 20, mid = { turn = -26, long = 1.2, h = 5 }, midfore = { h = 4 }, claw = { turn = -8, h = 2 }, armL = 12, forearmL = 74, bladeL = { turn = 24, order = 46 }, armR = { turn = -80, long = 1.05 }, forearmR = { turn = 66, long = 1.1 }, bladeR = { turn = -16, order = 46 }, tail = { bend = -24 } },
+    { from = "pin:1", mirror = true },
+  },
+  -- Out of its hiding place in one jump, all four arms open, and shut on what it lands on.
+  leap = { warn = 1, act = 2, hit = 4, after = 5, times = { 0.25, 0.14, 0.16, 0.1, 0.2 }, with = "claw",
+    { leg = { to = { 14, 0 } }, chest = { y = -6, long = 0.88 }, head = { y = -1.5 }, arm = 8, forearm = 26, blade = 14, mid = -22, midfore = -14, claw = -14, tail = { bend = 44 } },
+    { leg = { to = { 6.5, -30 } }, foot = { h = 5 }, chest = { y = 3, long = 1.16 }, head = { y = 2 }, mandible = 20, arm = 22, forearm = 44, blade = { turn = 30, order = 46 }, mid = { turn = -48, long = 1.35 }, midfore = { turn = 30, long = 1.1 }, claw = 12, tail = { bend = -10 } },
+    { leg = { to = { 13, -9 } }, foot = { h = 9 }, chest = { y = 3, size = 1.06, long = 1.04 }, head = { y = 2 }, mandible = 30, arm = -8, forearm = 84, blade = { turn = 20, long = 1.05, order = 46 }, mid = { turn = -6, long = 1.3 }, midfore = { turn = 26, long = 1.15 }, claw = { turn = 24, size = 1.1 }, tail = { bend = 16 } },
+    { leg = { to = { 13, 12 } }, chest = { y = 5, long = 1.02 }, head = { y = 2 }, mandible = -8, arm = { turn = -72, long = 1.05 }, forearm = { turn = 70, long = 1.15 }, blade = { turn = -14, long = 1.05, order = 46 }, mid = { turn = -40, long = 1.4 }, midfore = { turn = 22, long = 1.2 }, claw = { turn = -30, order = 44 }, tail = { bend = -24 } },
+    { leg = { to = { 13.5, 7 } }, chest = { y = 0.5, long = 0.95 }, arm = -34, forearm = 24, blade = { turn = -10, order = 46 }, mid = { turn = -34, long = 1.2 }, midfore = 14, claw = { turn = -40, order = 44 }, tail = { bend = 14 } },
+  },
+
 
   roar = { warn = 1, act = 2, hit = 3, after = 4, times = { 0.4, 0.7, 0.2, 0.3 },
     { chest = { y = -2.5, long = 0.95 }, head = { y = -2 }, arm = -14, forearm = -10, mid = -14, tail = { bend = 30 } },
@@ -69,5 +94,14 @@ return {
     { chest = { turn = 30, y = -1, h = 6 }, head = { turn = 18, h = 5 }, armL = 20, forearmL = 60, armR = -14, forearmR = 50, blade = 20, mid = { turn = 34, h = 5 }, midfore = 20, legL = { to = { 16, -3 } }, legR = { to = { 9, -11 } }, tail = { bend = -14, h = 4 } },
     { chest = { turn = 44, h = 2 }, head = { turn = 36, y = 1, h = 2 }, mandible = { turn = 20, h = 2 }, armL = { turn = 4, h = 2 }, forearmL = { turn = 84, h = 2 }, armR = { turn = -44, h = 2 }, forearmR = { turn = 70, h = 2 }, blade = { turn = 28, h = 1 },
       midL = { turn = 40, h = 2 }, midR = { turn = -12, h = 2 }, midfore = { turn = 36, h = 2 }, claw = { turn = 24, h = 1 }, legL = { to = { 18, -6 } }, legR = { to = { 8, -15 } }, leg = { h = 1 }, tail = { bend = 60, h = 1 }, tailtip = { h = 1 }, wound = { hide = false } },
+  },
+  -- Dazed: the big blades slide off its back and its hands lie on the ground.
+  stun = { every = 0.4,
+    { leg = { to = { 13, 2 } }, chest = { turn = 9, y = -1, h = 8 }, head = { turn = 28, y = 1, h = 6 }, mandible = 18, armL = 12, armR = -6, forearm = 34, blade = { turn = 20, h = 5 }, mid = { turn = -12, h = 4 }, claw = { turn = 14, h = 2 }, tail = { bend = -46, h = 3 } },
+    { leg = { to = { 13, 2 } }, chest = { turn = -7, y = -1, h = 8 }, head = { turn = -20, y = 2, h = 6 }, mandible = 18, armL = -6, armR = 12, forearm = 34, blade = { turn = 20, h = 5 }, mid = { turn = -12, h = 4 }, claw = { turn = 14, h = 2 }, tail = { bend = 46, h = 3 } },
+  },
+  held = { every = 0.13,
+    { legL = { to = { 15, -8 } }, legR = { to = { 7, -20 } }, thigh = { h = 9 }, shin = { h = 9 }, foot = { h = 9 }, chest = { turn = 13 }, head = { turn = -26, y = 1 }, mandible = 28, armL = 16, forearmL = 70, bladeL = 20, armR = -14, midL = 30, midR = -30, claw = 24, tail = { bend = 74 } },
+    { legL = { to = { 7, -20 } }, legR = { to = { 15, -8 } }, thigh = { h = 9 }, shin = { h = 9 }, foot = { h = 9 }, chest = { turn = -13 }, head = { turn = 26, y = 1 }, mandible = 8, armR = 16, forearmR = 70, bladeR = 20, armL = -14, midR = 30, midL = -30, claw = -14, tail = { bend = -74 } },
   },
 }

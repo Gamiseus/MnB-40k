@@ -47,7 +47,7 @@ These are the Orders, and who gives them:
 - **Fix Bayonets!** (Commissar). Everyone does half again as much damage in close combat, and charges the nearest enemy within 150 pixels.
 - **Duty and Honour!** (Commissar). Nobody runs away, and the enemy can't capture any ground these soldiers are standing on.
 
-Support cards cost Command. You start with 4 and can save up to 10. You get one every 25 seconds as long as a Platoon Commander or a Commissar is alive, and one for each position you capture. If they're all dead, you get none, not even for positions.
+Support cards cost Command. You start with 4 and can save up to 10. You get one every 45 seconds as long as a Platoon Commander or a Commissar is alive, and one for each position you capture. If they're all dead, you get none, not even for positions.
 
 The Guard's weakness is that they're easy to kill and they panic. The enemy can also tell who your officers are, and shoots at them first.
 
@@ -55,20 +55,20 @@ The Guard's weakness is that they're easy to kill and they panic. The enemy can 
 
 | Unit | Points | Health | Skill | Speed | Morale | Armour | Weapon |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Cadian Shock Trooper | 10 | 100 | 31 | 85 | 40 | 0 | Lasgun |
-| Krieg Guardsman | 11 | 100 | 30 | 82 | 60 | 0 | Lasgun, bayonet |
+| Cadian Shock Trooper | 9 | 100 | 31 | 85 | 40 | 0 | Lasgun |
+| Krieg Guardsman | 10 | 100 | 30 | 82 | 60 | 0 | Lasgun, bayonet |
 | Catachan Fighter | 12 | 105 | 30 | 95 | 45 | 0 | Lascarbine, knife |
-| Sergeant | 15 | 110 | 36 | 87 | 60 | 0 | Laspistol, chainsword |
-| Platoon Commander | 23 | 110 | 36 | 85 | 70 | 0 | Bolt pistol, power sword |
-| Commissar | 22 | 115 | 40 | 88 | 90 | 0 | Bolt pistol |
+| Sergeant | 12 | 110 | 36 | 87 | 60 | 0 | Laspistol, chainsword |
+| Platoon Commander | 19 | 110 | 36 | 85 | 70 | 0 | Bolt pistol, power sword |
+| Commissar | 18 | 115 | 40 | 88 | 90 | 0 | Bolt pistol |
 | Vox Operator | 14 | 100 | 21 | 80 | 35 | 0 | Lasgun |
-| Field Medic | 14 | 100 | 21 | 88 | 40 | 0 | Laspistol |
+| Field Medic | 12 | 100 | 21 | 88 | 40 | 0 | Laspistol |
 | Combat Engineer | 15 | 105 | 29 | 82 | 45 | 0 | Shotgun |
 | Ratling Sniper | 17 | 65 | 52 | 92 | 25 | 0 | Long-las |
 | Heavy Bolter Gunner | 24 | 105 | 31 | 72 | 40 | 0 | Heavy bolter |
 | Lascannon Gunner | 27 | 105 | 34 | 70 | 40 | 0 | Lascannon |
 | Special Weapons Trooper | 16 | 100 | 33 | 84 | 40 | 0 | Flamer, plasma or melta, chosen at muster |
-| Kasrkin | 19 | 115 | 44 | 88 | 60 | 1 | Hot-shot lasgun |
+| Kasrkin | 15 | 115 | 44 | 88 | 60 | 1 | Hot-shot lasgun |
 | Ogryn | 26 | 260 | 24 | 84 | 55 | 1 | Ripper gun |
 | Bullgryn | 31 | 290 | 18 | 70 | 60 | 2 | Grenadier gauntlet, slabshield |
 | Tech-Priest Enginseer | 19 | 140 | 30 | 75 | 70 | 1 | Laspistol, power axe |
@@ -170,14 +170,14 @@ It has to stay funny, so there are some limits:
 | Slugga Boy (led) | 8 | 125 | 15 | 90 | 35 | 0 | Slugga, choppa |
 | Shoota Boy (led) | 8 | 125 | 18 | 85 | 32 | 0 | Shoota |
 | Gretchin (led) | 3 | 45 | 25 | 98 | 12 | 0 | Grot blasta |
-| Beast Snagga Boy (led) | 13 | 150 | 18 | 92 | 45 | 0 | Slugga, choppa |
-| Nob | 19 | 200 | 24 | 86 | 65 | 1 | Big choppa |
+| Beast Snagga Boy (led) | 11 | 150 | 18 | 92 | 45 | 0 | Slugga, choppa |
+| Nob | 17 | 200 | 24 | 86 | 65 | 1 | Big choppa |
 | Meganob | 26 | 260 | 22 | 60 | 70 | 3 | Power klaw |
 | Runtherd | 11 | 130 | 22 | 88 | 50 | 0 | Grabba stikk |
 | Kommando | 16 | 130 | 30 | 97 | 45 | 0 | Shoota, big knife |
-| Stormboy | 14 | 125 | 16 | 95 | 45 | 0 | Slugga, choppa |
+| Stormboy | 12 | 125 | 16 | 95 | 45 | 0 | Slugga, choppa |
 | Loota | 15 | 125 | 20 | 72 | 30 | 0 | Deffgun |
-| Tankbusta | 17 | 125 | 24 | 83 | 38 | 0 | Rokkit launcha |
+| Tankbusta | 13 | 125 | 24 | 83 | 38 | 0 | Rokkit launcha |
 | Flash Git | 21 | 175 | 30 | 76 | 55 | 1 | Snazzgun |
 | Painboy | 16 | 140 | 20 | 86 | 50 | 0 | 'Urty syringe |
 | Mek | 16 | 130 | 26 | 82 | 45 | 0 | Kustom mega-slugga |
@@ -254,15 +254,15 @@ The Tyranids' weakness is that you can't control a brood without a node.
 | Neurogaunt (led) | 4 | 40 | 0 | 96 | 15 | 0 | Claws |
 | Barbgaunt (led) | 11 | 105 | 27 | 74 | 35 | 0 | Barblauncher |
 | Ripper swarm (led) | 4 | 60 | 0 | 92 | 10 | 0 | Teeth |
-| Warrior, ranged | 20 | 190 | 35 | 88 | 80 | 1 | Deathspitter |
+| Warrior, ranged | 22 | 190 | 35 | 88 | 80 | 1 | Deathspitter |
 | Warrior, melee | 20 | 200 | 0 | 95 | 80 | 1 | Boneswords |
 | Winged Prime | 30 | 220 | 0 | 112 | 90 | 1 | Talons |
-| Hive Tyrant | 60 | 420 | 43 | 80 | 100 | 2 | Heavy venom cannon, bonesword |
-| Zoanthrope | 23 | 130 | 42 | 74 | 70 | 0 | Warp blast |
+| Hive Tyrant | 68 | 420 | 43 | 80 | 100 | 2 | Heavy venom cannon, bonesword |
+| Zoanthrope | 26 | 130 | 42 | 74 | 70 | 0 | Warp blast |
 | Venomthrope | 17 | 135 | 0 | 80 | 45 | 0 | Toxic lashes |
 | Genestealer | 15 | 115 | 0 | 115 | 60 | 0 | Rending claws |
-| Lictor | 26 | 190 | 0 | 108 | 80 | 1 | Rending claws |
-| Ravener | 18 | 165 | 0 | 110 | 50 | 1 | Talons |
+| Lictor | 22 | 190 | 0 | 108 | 80 | 1 | Rending claws |
+| Ravener | 16 | 165 | 0 | 110 | 50 | 1 | Talons |
 | Biovore | 22 | 180 | 30 | 66 | 40 | 1 | Spore mines |
 
 What they do:
@@ -311,6 +311,8 @@ You should always be able to tell which creature is the node, so that you know w
 
 Every army can hurt a tank without having one itself. The Guard have krak grenades, Orks have rokkits, and Tyranids have the Zoanthrope's warp blast. [More weapons](REINFORCEMENTS.md#more-weapons) has the most important ones that aren't in this table.
 
+The damage is there to compare weapons with each other. What a hit takes off somebody's health is much less, so a soldier can take quite a few of them.
+
 In close combat, the damage is what a hit does on average. In the game an ordinary soldier's does about 50, whatever he's carrying.
 
 | Weapon | Range | Damage | Penetration | Magazine | Look and feel |
@@ -327,9 +329,9 @@ In close combat, the damage is what a hit does on average. In the game an ordina
 | Ripper gun | 185 | 49 | 1 | 18 | A very powerful shotgun: a wide spray of pellets, a big muzzle flash and a deep bang |
 | Slugga, shoota, big shoota | 170 / 280 / 360 | 45 / 32 / 36 | 0 / 0 / 1 | 8 / 24 / 48 | Loud bangs and big yellow muzzle flashes. Many of the bullets miss, and a lot of brass cases land on the ground |
 | Deffgun | 430 | 62 | 1 | random | A heavy, deep machine-gun sound with a big muzzle flash. The number of shots is different every time |
-| Rokkit launcha | 360 | 160 | 3 | 1 | A whoosh, and a rokkit that flies in a corkscrew and leaves a spiral of smoke. It explodes when it hits |
+| Rokkit launcha | 360 | 210 | 3 | 1 | A whoosh, and a rokkit that flies in a corkscrew and leaves a spiral of smoke. It explodes when it hits |
 | Snazzgun | 330 | 54 | 2 | 24 | Fires like a shoota, but the muzzle flash is bright gold |
-| Fleshborer, devourer | 235 / 200 | 50 / 22 | 0 | 10 / 40 | The fleshborer fires small beetles and the devourer a stream of worms, and both bite whoever they hit. A wet spitting sound and no muzzle flash |
+| Fleshborer, devourer | 235 / 200 | 36 / 17 | 0 | 10 / 40 | The fleshborer fires small beetles and the devourer a stream of worms, and both bite whoever they hit. A wet spitting sound and no muzzle flash |
 | Deathspitter | 310 | 45 | 1 | 21 | A blob of yellow-green acid that splashes and hisses when it hits. Whoever it hits keeps burning |
 | Venom cannon, heavy venom cannon | 420 | 135 / 160 | 2 / 3 | 5 | A long shard of green crystal that breaks when it hits, with a sound like shattering glass. The heavy cannon's shard is thicker and leaves a green glow where it broke |
 | Choppa, chainsword, scything talons, talons, claws, teeth | close combat | 75 / 80 / 70 / 90 / 30 / 40 | 1 / 0 / 1 / 1 / 0 / 0 |  | Fast swings, with a loud sound for each hit: a crunch for the choppa, a motor grinding for the chainsword, a slash for talons and claws, and a wet snap for teeth |

@@ -1,0 +1,563 @@
+#:schema https://gamiseus.github.io/schemas/qm.schema.json
+# The hubs of a campaign, one for each army: a place to walk about in, and the battlefield when it is attacked.
+# lua/hub/<army>.lua says who stands where in them, what the stations are and what an improvement adds.
+# The places are those that every map has (50_maps_a.toml says which).
+
+[manifest]
+version = "0.1.0"
+
+[map_types.hub_guard]
+name = "The Transport Ship"
+length = 4800
+height = 1080
+background = "bgBrest"
+ground = { spots = 0, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 260, to = 1000, top = 60, bottom = 1020 },
+  { kind = "place", name = "defender_start", from = 3900, to = 4700, top = 60, bottom = 1020 },
+  { kind = "place", name = "objective_a", x = 1518, y = 540, radius = 180 },
+  { kind = "place", name = "objective_b", x = 2472, y = 540, radius = 200 },
+  { kind = "place", name = "objective_c", x = 3426, y = 540, radius = 180 },
+  { kind = "place", name = "flank_north", from = 1000, to = 3900, top = 60, bottom = 400 },
+  { kind = "place", name = "flank_south", from = 1000, to = 3900, top = 680, bottom = 1020 },
+  { kind = "place", name = "landing", x = 1560, y = 820, radius = 150 },
+  { kind = "place", name = "road", from = 0, to = 4800, top = 480, bottom = 600 },
+]
+fixed = [
+  { image = "brestRoad", layer = "ground", x = 900, y = 540, scale = 1.3 },
+  { image = "brestRoad", layer = "ground", x = 2850, y = 540, scale = 1.3 },
+  { image = "brestRoad", layer = "ground", x = 4800, y = 540, scale = 1.3 },
+  { image = "brestRoad", layer = "ground", x = 1450, y = 242, scale = 1.98 },
+  { image = "brestRoad", layer = "ground", x = 4350, y = 242, scale = 1.98 },
+  { image = "brestRoad", layer = "ground", x = 1450, y = 838, scale = 1.98 },
+  { image = "brestRoad", layer = "ground", x = 4350, y = 838, scale = 1.98 },
+  { object = "achWall", image = "brestWall", x = 1306, y = 30, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1306, y = 1050, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1306, y = 440, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1306, y = 640, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1518, y = 30, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1518, y = 1050, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1730, y = 30, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1730, y = 1050, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1730, y = 440, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1730, y = 640, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1942, y = 30, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1942, y = 1050, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1942, y = 440, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1942, y = 640, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2154, y = 30, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2154, y = 1050, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2366, y = 30, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2366, y = 1050, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2366, y = 440, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2366, y = 640, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2578, y = 30, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2578, y = 1050, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2578, y = 440, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2578, y = 640, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2790, y = 30, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2790, y = 1050, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3002, y = 30, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3002, y = 1050, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3002, y = 440, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3002, y = 640, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3214, y = 30, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3214, y = 1050, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3214, y = 440, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3214, y = 640, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3426, y = 30, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3426, y = 1050, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3638, y = 30, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3638, y = 1050, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3638, y = 440, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3638, y = 640, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1200, y = 130, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1200, y = 336, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1200, y = 744, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1200, y = 950, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1836, y = 130, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1836, y = 336, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1836, y = 744, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1836, y = 950, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2472, y = 130, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2472, y = 336, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2472, y = 744, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2472, y = 950, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3108, y = 130, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3108, y = 336, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3108, y = 744, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3108, y = 950, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3744, y = 130, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3744, y = 336, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3744, y = 744, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3744, y = 950, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "bench", x = 1290, y = 120, rotation = 90, size = 14, cover = false },
+  { image = "bench", x = 1290, y = 300, rotation = 90, size = 14, cover = false },
+  { image = "bench", x = 1390, y = 120, rotation = 90, size = 14, cover = false },
+  { image = "bench", x = 1390, y = 300, rotation = 90, size = 14, cover = false },
+  { image = "bench", x = 1660, y = 120, rotation = 90, size = 14, cover = false },
+  { image = "bench", x = 1660, y = 300, rotation = 90, size = 14, cover = false },
+  { image = "bench", x = 1760, y = 120, rotation = 90, size = 14, cover = false },
+  { image = "bench", x = 1760, y = 300, rotation = 90, size = 14, cover = false },
+  { image = "houseProp21", x = 1518, y = 96, size = 9, cover = false },
+  { image = "houseProp6", x = 1560, y = 100, size = 8, cover = false },
+  { image = "bench", x = 1920, y = 110, rotation = 90, size = 14, cover = false },
+  { image = "bench", x = 2020, y = 110, rotation = 90, size = 14, cover = false },
+  { image = "bench", x = 2300, y = 110, rotation = 90, size = 14, cover = false },
+  { image = "bench", x = 2400, y = 110, rotation = 90, size = 14, cover = false },
+  { image = "houseProp17", x = 2160, y = 110, size = 9, cover = false },
+  { image = "crate1", x = 1910, y = 380, size = 16, cover = false },
+  { image = "crate1", x = 2390, y = 380, size = 16, cover = false },
+  { image = "ammoCrateLargeOpen", x = 2540, y = 90, size = 8, cover = false },
+  { image = "ammoCrateLargeOpen", x = 2620, y = 90, size = 8, cover = false },
+  { image = "ammoCrateLargeOpen", x = 2700, y = 90, size = 8, cover = false },
+  { object = "ammoCrate", x = 3050, y = 96 },
+  { image = "workshopProp6", x = 3080, y = 250, size = 7, cover = false },
+  { image = "ammoCrateMedClosed", x = 2560, y = 385, size = 8, cover = false },
+  { image = "ammoCrateMedClosed", x = 2650, y = 385, size = 8, cover = false },
+  { image = "cargoCrate", x = 3170, y = 90, size = 11, cover = false },
+  { image = "cargoCrate", x = 3250, y = 90, size = 11, cover = false },
+  { image = "crate1", x = 3170, y = 390, size = 15, cover = false },
+  { image = "crate1", x = 3240, y = 390, size = 15, cover = false },
+  { image = "barrel1", x = 3300, y = 395, size = 14, cover = false },
+  { image = "barrel1", x = 3325, y = 380, size = 14, cover = false },
+  { image = "cargoCrate", x = 3170, y = 150, rotation = 90, size = 11, cover = false },
+  { image = "brestProp1", x = 1880, y = 960, size = 4.5, cover = false },
+  { image = "brestProp1", x = 1880, y = 680, size = 4.5, cover = false },
+  { image = "brestProp1", x = 2430, y = 680, size = 4.5, cover = false },
+  { image = "pack_radio", x = 2870, y = 960, size = 10, cover = false },
+  { image = "pack_radio", x = 2720, y = 900, size = 9, cover = false },
+  { image = "coil2", x = 3050, y = 700, size = 7, cover = false },
+  { image = "ammoCrateSmallClosed", x = 2560, y = 700, size = 12, cover = false },
+  { image = "houseProp22", x = 3060, y = 960, size = 10, cover = false },
+  { image = "barrel1", x = 1790, y = 700, size = 13, cover = false },
+  { image = "barrel1", x = 1765, y = 715, size = 13, cover = false },
+  { image = "cargoCrate", x = 1250, y = 700, size = 10, cover = false },
+  { image = "lvcpSprite_open", x = 1500, y = 900, size = 10, cover = { shape = "box", value = 55, width = 500, length = 150 } },
+  { image = "hbeam", x = 1260, y = 760, size = 9, cover = false },
+  { image = "hbeam", x = 1780, y = 760, size = 9, cover = false },
+  { image = "mausoleum_floor", x = 2154, y = 900, size = 8, cover = { shape = "box", value = 50, width = 250, length = 190 } },
+  { image = "brestProp5", x = 2000, y = 860, size = 6, cover = false },
+  { image = "brestProp5", x = 2310, y = 860, size = 6, cover = false },
+  { image = "houseProp17", x = 2790, y = 950, size = 11, cover = false },
+  { image = "coil1", x = 2560, y = 960, size = 6, cover = false },
+  { image = "antena_roof", x = 2700, y = 980, size = 9, cover = false },
+  { image = "houseProp17", x = 3250, y = 980, size = 11, cover = false },
+  { image = "houseProp17", x = 3600, y = 980, size = 11, cover = false },
+  { image = "plankPile", x = 3426, y = 880, size = 15, cover = { shape = "box", value = 40, width = 190, length = 100 } },
+  { image = "intelMap", x = 3426, y = 875, size = 32, cover = false },
+]
+
+[map_types.hub_guard.groups.deck_way]
+span = "along"
+road = "cobble"
+area = { top = 540, bottom = 540 }
+
+[map_types.hub_guard.groups.scatter_west]
+members = [
+  { object = "sandBags", weight = 3 }, { object = "barrelWall", weight = 2 }, { object = "ammoCrate" },
+  { image = "boxCar_roof", destroyed = "boxCar_destroyed", rotation = 90, cover = { shape = "box", value = 55, width = 390, length = 130 } },
+]
+count = 16
+area = { from = 60, to = 1080, top = 50, bottom = 1030 }
+spacing = { min = 170 }
+keep_start_clear = 0
+near = [{ group = "roads", weight = -10, range = 60 }]
+
+[map_types.hub_guard.groups.scatter_east]
+members = [
+  { object = "sandBags", weight = 3 }, { object = "barrelWall", weight = 2 }, { object = "ammoCrate" },
+  { image = "boxCar_roof", destroyed = "boxCar_destroyed", rotation = 90, cover = { shape = "box", value = 55, width = 390, length = 130 } },
+]
+count = 16
+area = { from = 3860, to = 4780, top = 50, bottom = 1030 }
+spacing = { min = 170 }
+keep_start_clear = 0
+near = [{ group = "roads", weight = -10, range = 60 }]
+
+[map_types.hub_orks]
+name = "The Camp"
+length = 4800
+height = 1080
+background = "bgMagdeburg"
+ground = { spots = 40, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 260, to = 1000, top = 60, bottom = 1020 },
+  { kind = "place", name = "defender_start", from = 3900, to = 4700, top = 60, bottom = 1020 },
+  { kind = "place", name = "objective_a", x = 1518, y = 540, radius = 180 },
+  { kind = "place", name = "objective_b", x = 2472, y = 540, radius = 200 },
+  { kind = "place", name = "objective_c", x = 3426, y = 540, radius = 180 },
+  { kind = "place", name = "flank_north", from = 1000, to = 3900, top = 60, bottom = 400 },
+  { kind = "place", name = "flank_south", from = 1000, to = 3900, top = 680, bottom = 1020 },
+  { kind = "place", name = "landing", x = 3000, y = 760, radius = 130 },
+  { kind = "place", name = "road", from = 0, to = 4800, top = 480, bottom = 600 },
+]
+fixed = [
+  { image = "corrugated", x = 1200, y = 36, rotation = 91, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 1200, y = 1046, rotation = 87, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 1327, y = 36, rotation = 92, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 1327, y = 1046, rotation = 88, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 1454, y = 36, rotation = 93, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 1454, y = 1046, rotation = 89, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "car_destroyed", x = 1581, y = 36, rotation = 90, size = 11, cover = { shape = "box", value = 55, width = 150, length = 130 } },
+  { image = "corrugated", x = 1581, y = 1046, rotation = 90, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 1708, y = 36, rotation = 86, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 1708, y = 1046, rotation = 91, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 1835, y = 36, rotation = 87, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 1835, y = 1046, rotation = 92, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 1962, y = 36, rotation = 88, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "car_destroyed", x = 1962, y = 1046, rotation = 90, size = 11, cover = { shape = "box", value = 55, width = 150, length = 130 } },
+  { image = "corrugated", x = 2089, y = 36, rotation = 89, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 2089, y = 1046, rotation = 94, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 2216, y = 36, rotation = 90, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 2216, y = 1046, rotation = 86, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 2343, y = 36, rotation = 91, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 2343, y = 1046, rotation = 87, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "car_destroyed", x = 2470, y = 36, rotation = 90, size = 11, cover = { shape = "box", value = 55, width = 150, length = 130 } },
+  { image = "corrugated", x = 2470, y = 1046, rotation = 88, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 2597, y = 36, rotation = 93, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 2597, y = 1046, rotation = 89, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 2724, y = 36, rotation = 94, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 2724, y = 1046, rotation = 90, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 2851, y = 36, rotation = 86, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "car_destroyed", x = 2851, y = 1046, rotation = 90, size = 11, cover = { shape = "box", value = 55, width = 150, length = 130 } },
+  { image = "corrugated", x = 2978, y = 36, rotation = 87, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 2978, y = 1046, rotation = 92, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 3105, y = 36, rotation = 88, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 3105, y = 1046, rotation = 93, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 3232, y = 36, rotation = 89, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 3232, y = 1046, rotation = 94, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "car_destroyed", x = 3359, y = 36, rotation = 90, size = 11, cover = { shape = "box", value = 55, width = 150, length = 130 } },
+  { image = "corrugated", x = 3359, y = 1046, rotation = 86, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 3486, y = 36, rotation = 91, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 3486, y = 1046, rotation = 87, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 3613, y = 36, rotation = 92, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 3613, y = 1046, rotation = 88, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 3740, y = 36, rotation = 93, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "car_destroyed", x = 3740, y = 1046, rotation = 90, size = 11, cover = { shape = "box", value = 55, width = 150, length = 130 } },
+  { image = "corrugated", x = 1200, y = 150, rotation = 4, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 3744, y = 150, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 1200, y = 275, rotation = -4, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 3744, y = 275, rotation = 1, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 1200, y = 395, rotation = -3, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 3744, y = 395, rotation = 2, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "car_destroyed", x = 1200, y = 690, size = 11, cover = { shape = "box", value = 55, width = 150, length = 130 } },
+  { image = "corrugated", x = 3744, y = 690, rotation = 3, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 1200, y = 815, rotation = -1, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 3744, y = 815, rotation = 4, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 1200, y = 935, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "corrugated", x = 3744, y = 935, rotation = -4, size = 19, cover = { shape = "box", value = 55, width = 130, length = 130 } },
+  { image = "deepCrater", as = "decal", x = 2560, y = 230, rotation = 20, scale = 1.5 },
+  { image = "lvcpSprite", x = 2560, y = 215, rotation = 8, size = 20, cover = { shape = "box", value = 60, width = 960, length = 300 } },
+  { image = "burnedSpot", as = "decal", x = 3090, y = 330, scale = 1.4 },
+  { image = "burnedSpot", as = "decal", x = 2050, y = 300, rotation = 40, scale = 1.2 },
+  { image = "gliderDebris6", x = 3140, y = 220, rotation = 30, size = 14, cover = false },
+  { image = "corrugated", x = 2000, y = 170, rotation = 30, size = 14, cover = false },
+  { image = "hbeam", x = 3080, y = 130, rotation = 70, size = 11, cover = false },
+  { image = "workshop_floor", as = "decal", x = 1560, y = 220, scale = 1 },
+  { image = "workshopProp6", x = 1370, y = 250, size = 9, cover = false },
+  { image = "coil1", x = 1750, y = 130, size = 8, cover = false },
+  { image = "workshopProp1", x = 1460, y = 150, size = 9, cover = false },
+  { image = "workshopProp5", x = 1620, y = 130, size = 9, cover = false },
+  { image = "workshopProp2", x = 1680, y = 260, rotation = 60, size = 9, cover = false },
+  { image = "gliderDebris2", x = 1500, y = 330, rotation = 8, size = 10, cover = false },
+  { image = "barrelWall2", x = 1330, y = 130, size = 9, cover = { shape = "box", value = 40, width = 70, length = 110 } },
+  { image = "tent_floor", as = "decal", x = 1400, y = 800, scale = 1 },
+  { image = "tent_floor", as = "decal", x = 1640, y = 800, scale = 1 },
+  { image = "tent_floor", as = "decal", x = 1520, y = 930, scale = 1 },
+  { image = "houseProp21", x = 1300, y = 690, size = 10, cover = false },
+  { image = "houseProp6", x = 1350, y = 700, size = 9, cover = false },
+  { image = "barrel1", x = 1760, y = 880, size = 12, cover = false },
+  { image = "woodPile1", x = 2472, y = 800, size = 8, cover = false, light = { size = 9 } },
+  { image = "burningFlame2", layer = "over", x = 2472, y = 790, scale = 1.6 },
+  { image = "bench", x = 2350, y = 780, rotation = 90, size = 13, cover = false },
+  { image = "bench", x = 2594, y = 800, rotation = 90, size = 13, cover = false },
+  { image = "bench", x = 2430, y = 900, size = 13, cover = false },
+  { image = "bench", x = 2530, y = 900, size = 13, cover = false },
+  { image = "bench", x = 2410, y = 700, size = 13, cover = false },
+  { image = "bench", x = 2540, y = 700, size = 13, cover = false },
+  { image = "bone1", as = "decal", x = 2380, y = 860, rotation = 40, scale = 1.2 },
+  { image = "bone1", as = "decal", x = 2560, y = 720, rotation = 40, scale = 1.2 },
+  { image = "bone1", as = "decal", x = 2620, y = 880, rotation = 40, scale = 1.2 },
+  { image = "antena_roof", x = 2060, y = 880, size = 26, cover = { shape = "round", value = 50, radius = 80 } },
+  { image = "coil2", x = 2170, y = 930, size = 8, cover = false },
+  { image = "pack_radio2", x = 1980, y = 960, size = 9, cover = false },
+  { image = "antena_roof", x = 3400, y = 250, size = 34, cover = { shape = "round", value = 60, radius = 90 } },
+  { image = "brestProp4", x = 3400, y = 170, rotation = 20, size = 12, cover = false },
+  { image = "bone1", x = 3340, y = 310, size = 16, cover = false },
+  { image = "bone1", x = 3400, y = 335, rotation = 10, size = 20, cover = false },
+  { image = "bone1", x = 3460, y = 310, size = 16, cover = false },
+  { image = "barrelWall1", x = 3560, y = 250, size = 9, cover = { shape = "box", value = 40, width = 60, length = 130 } },
+  { image = "barrelWall1", x = 3240, y = 250, size = 9, cover = { shape = "box", value = 40, width = 60, length = 130 } },
+  { image = "vehicles/orks/trukk/body.png", as = "decal", x = 3440, y = 850, rotation = 90, scale = 1 },
+  { image = "corrugated", x = 3590, y = 850, size = 20, cover = false },
+  { image = "barrel1", x = 3330, y = 930, size = 14, cover = false },
+  { image = "barrel1", x = 3350, y = 945, size = 14, cover = false },
+  { image = "fence1", x = 2780, y = 985, rotation = 90, size = 15, cover = false },
+  { image = "fence1", x = 2930, y = 985, rotation = 90, size = 15, cover = false },
+  { image = "fence1", x = 3080, y = 985, rotation = 90, size = 15, cover = false },
+  { image = "bone1", x = 2735, y = 960, rotation = -10, size = 20, cover = false },
+  { image = "ironCross", x = 2801, y = 960, rotation = -3, size = 15, cover = false },
+  { image = "brestProp8", x = 2867, y = 960, rotation = 4, size = 8, cover = false },
+  { image = "bone1", x = 2933, y = 960, rotation = -9, size = 16, cover = false },
+  { image = "brestProp3", x = 2999, y = 960, rotation = -2, size = 9, cover = false },
+  { image = "cross", x = 3065, y = 960, rotation = 5, size = 4, cover = false },
+  { image = "bone1", x = 3131, y = 960, rotation = -8, size = 22, cover = false },
+]
+
+[map_types.hub_orks.groups.war_road]
+span = "along"
+road = "dirt"
+area = { top = 540, bottom = 540 }
+
+[map_types.hub_orks.groups.scatter_west]
+members = [
+  { object = "sandBags", weight = 2 }, { object = "barrelWall", weight = 3 }, { object = "obstacle", weight = 2 },
+  { image = "corrugated", size = 17, cover = { shape = "box", value = 50, width = 140, length = 130 }, weight = 2 }, { image = "car_destroyed", size = 11, cover = { shape = "box", value = 50, width = 170, length = 130 } },
+]
+count = 16
+area = { from = 60, to = 1080, top = 50, bottom = 1030 }
+spacing = { min = 170 }
+keep_start_clear = 0
+near = [{ group = "roads", weight = -10, range = 60 }]
+
+[map_types.hub_orks.groups.scatter_east]
+members = [
+  { object = "sandBags", weight = 2 }, { object = "barrelWall", weight = 3 }, { object = "obstacle", weight = 2 },
+  { image = "corrugated", size = 17, cover = { shape = "box", value = 50, width = 140, length = 130 }, weight = 2 }, { image = "car_destroyed", size = 11, cover = { shape = "box", value = 50, width = 170, length = 130 } },
+]
+count = 16
+area = { from = 3860, to = 4780, top = 50, bottom = 1030 }
+spacing = { min = 170 }
+keep_start_clear = 0
+near = [{ group = "roads", weight = -10, range = 60 }]
+
+[map_types.hub_orks.groups.litter]
+members = [{ image = "bone2", as = "decal" }, { image = "gib_bone", as = "decal" }, { image = "dirt2", as = "decal" }, { image = "crate1_destroyed", as = "decal" }, { image = "workshopProp4", as = "decal" }, { image = "loot_beer", as = "decal" }]
+count = 60
+spacing = { min = 90 }
+rotation = "random"
+keep_start_clear = 0
+
+[map_types.hub_tyranids]
+name = "The Nest"
+length = 4800
+height = 1080
+background = "bgMagdeburg"
+ground = { spots = 30, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 260, to = 1000, top = 60, bottom = 1020 },
+  { kind = "place", name = "defender_start", from = 3900, to = 4700, top = 60, bottom = 1020 },
+  { kind = "place", name = "objective_a", x = 1518, y = 540, radius = 180 },
+  { kind = "place", name = "objective_b", x = 2472, y = 540, radius = 200 },
+  { kind = "place", name = "objective_c", x = 3426, y = 540, radius = 180 },
+  { kind = "place", name = "flank_north", from = 1000, to = 3900, top = 60, bottom = 400 },
+  { kind = "place", name = "flank_south", from = 1000, to = 3900, top = 680, bottom = 1020 },
+  { kind = "place", name = "landing", x = 3000, y = 760, radius = 130 },
+  { kind = "place", name = "road", from = 0, to = 4800, top = 480, bottom = 600 },
+]
+fixed = [
+  { image = "cobblePad", layer = "ground", x = 1420, y = 270, scale = 0.95 },
+  { image = "cobblePad", layer = "ground", x = 1420, y = 810, scale = 0.95 },
+  { image = "cobblePad", layer = "ground", x = 1980, y = 270, scale = 0.95 },
+  { image = "cobblePad", layer = "ground", x = 1980, y = 810, scale = 0.95 },
+  { image = "cobblePad", layer = "ground", x = 2540, y = 270, scale = 0.95 },
+  { image = "cobblePad", layer = "ground", x = 2540, y = 810, scale = 0.95 },
+  { image = "cobblePad", layer = "ground", x = 3100, y = 270, scale = 0.95 },
+  { image = "cobblePad", layer = "ground", x = 3100, y = 810, scale = 0.95 },
+  { image = "cobblePad", layer = "ground", x = 3660, y = 270, scale = 0.95 },
+  { image = "cobblePad", layer = "ground", x = 3660, y = 810, scale = 0.95 },
+  { object = "achWall", image = "brestWall", x = 1220, y = 30, rotation = 82, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1220, y = 1050, rotation = 82, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 1300, y = 46, size = 24, cover = false },
+  { image = "gib_gut", x = 1290, y = 1034, size = 24, cover = false },
+  { object = "achWall", image = "brestWall", x = 1389, y = 45, rotation = 89, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1389, y = 1043, rotation = 87, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 1469, y = 59, rotation = 50, size = 31, cover = false },
+  { image = "gib_gut", x = 1459, y = 1017, rotation = 70, size = 29, cover = false },
+  { object = "achWall", image = "brestWall", x = 1558, y = 38, rotation = 96, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1558, y = 1036, rotation = 92, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 1638, y = 52, rotation = 100, size = 38, cover = false },
+  { image = "gib_gut", x = 1628, y = 1020, rotation = 140, size = 34, cover = false },
+  { object = "achWall", image = "brestWall", x = 1727, y = 31, rotation = 86, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1727, y = 1029, rotation = 97, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 1807, y = 65, rotation = 150, size = 29, cover = false },
+  { image = "gib_gut", x = 1797, y = 1023, rotation = 210, size = 39, cover = false },
+  { object = "achWall", image = "brestWall", x = 1896, y = 46, rotation = 93, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 1896, y = 1044, rotation = 85, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 1976, y = 58, rotation = 200, size = 36, cover = false },
+  { image = "gib_gut", x = 1966, y = 1026, rotation = 280, size = 28, cover = false },
+  { object = "achWall", image = "brestWall", x = 2065, y = 39, rotation = 83, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2065, y = 1037, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 2145, y = 51, rotation = 250, size = 27, cover = false },
+  { image = "gib_gut", x = 2135, y = 1029, rotation = 350, size = 33, cover = false },
+  { object = "achWall", image = "brestWall", x = 2234, y = 32, rotation = 90, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2234, y = 1030, rotation = 95, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 2314, y = 64, rotation = 300, size = 34, cover = false },
+  { image = "gib_gut", x = 2304, y = 1032, rotation = 420, size = 38, cover = false },
+  { object = "achWall", image = "brestWall", x = 2403, y = 47, rotation = 97, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2403, y = 1045, rotation = 83, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 2483, y = 57, rotation = 350, size = 25, cover = false },
+  { image = "gib_gut", x = 2473, y = 1015, rotation = 490, size = 27, cover = false },
+  { object = "achWall", image = "brestWall", x = 2572, y = 40, rotation = 87, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2572, y = 1038, rotation = 88, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 2652, y = 50, rotation = 400, size = 32, cover = false },
+  { image = "gib_gut", x = 2642, y = 1018, rotation = 560, size = 32, cover = false },
+  { object = "achWall", image = "brestWall", x = 2741, y = 33, rotation = 94, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2741, y = 1031, rotation = 93, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 2821, y = 63, rotation = 450, size = 39, cover = false },
+  { image = "gib_gut", x = 2811, y = 1021, rotation = 630, size = 37, cover = false },
+  { object = "achWall", image = "brestWall", x = 2910, y = 48, rotation = 84, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 2910, y = 1046, rotation = 98, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 2990, y = 56, rotation = 500, size = 30, cover = false },
+  { image = "gib_gut", x = 2980, y = 1024, rotation = 700, size = 26, cover = false },
+  { object = "achWall", image = "brestWall", x = 3079, y = 41, rotation = 91, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3079, y = 1039, rotation = 86, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 3159, y = 49, rotation = 550, size = 37, cover = false },
+  { image = "gib_gut", x = 3149, y = 1027, rotation = 770, size = 31, cover = false },
+  { object = "achWall", image = "brestWall", x = 3248, y = 34, rotation = 98, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3248, y = 1032, rotation = 91, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 3328, y = 62, rotation = 600, size = 28, cover = false },
+  { image = "gib_gut", x = 3318, y = 1030, rotation = 840, size = 36, cover = false },
+  { object = "achWall", image = "brestWall", x = 3417, y = 49, rotation = 88, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3417, y = 1047, rotation = 96, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 3497, y = 55, rotation = 650, size = 35, cover = false },
+  { image = "gib_gut", x = 3487, y = 1033, rotation = 910, size = 25, cover = false },
+  { object = "achWall", image = "brestWall", x = 3586, y = 42, rotation = 95, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3586, y = 1040, rotation = 84, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 3666, y = 48, rotation = 700, size = 26, cover = false },
+  { image = "gib_gut", x = 3656, y = 1016, rotation = 980, size = 30, cover = false },
+  { object = "achWall", image = "brestWall", x = 3755, y = 35, rotation = 85, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3755, y = 1033, rotation = 89, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 3835, y = 61, rotation = 750, size = 33, cover = false },
+  { image = "gib_gut", x = 3825, y = 1019, rotation = 1050, size = 35, cover = false },
+  { object = "achWall", image = "brestWall", x = 1220, y = 110, rotation = 6, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3738, y = 110, rotation = 1, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 1225, y = 180, rotation = 110, size = 30, cover = false },
+  { image = "gib_gut", x = 3720, y = 180, rotation = 200, size = 30, cover = false },
+  { object = "achWall", image = "brestWall", x = 1200, y = 270, rotation = -5, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3734, y = 270, rotation = -6, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 1225, y = 340, rotation = 270, size = 30, cover = false },
+  { image = "gib_gut", x = 3720, y = 340, rotation = 360, size = 30, cover = false },
+  { object = "achWall", image = "brestWall", x = 1210, y = 400, rotation = -8, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3734, y = 400, rotation = 0, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 1225, y = 470, rotation = 400, size = 30, cover = false },
+  { image = "gib_gut", x = 3720, y = 470, rotation = 490, size = 30, cover = false },
+  { object = "achWall", image = "brestWall", x = 1220, y = 680, rotation = 6, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3740, y = 680, rotation = 9, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 1225, y = 750, rotation = 680, size = 30, cover = false },
+  { image = "gib_gut", x = 3720, y = 750, rotation = 770, size = 30, cover = false },
+  { object = "achWall", image = "brestWall", x = 1210, y = 820, rotation = -6, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3730, y = 820, rotation = 5, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 1225, y = 890, rotation = 820, size = 30, cover = false },
+  { image = "gib_gut", x = 3720, y = 890, rotation = 910, size = 30, cover = false },
+  { object = "achWall", image = "brestWall", x = 1220, y = 980, rotation = 2, cover = { value = 60, length = 210, gap = 22 } },
+  { object = "achWall", image = "brestWall", x = 3726, y = 980, rotation = -2, cover = { value = 60, length = 210, gap = 22 } },
+  { image = "gib_gut", x = 1225, y = 1050, rotation = 980, size = 30, cover = false },
+  { image = "gib_gut", x = 3720, y = 1050, rotation = 1070, size = 30, cover = false },
+  { image = "mudSpot3", as = "decal", x = 1830, y = 330, rotation = 40, scale = 1.2 },
+  { image = "mudSpot3", as = "decal", x = 2130, y = 300, rotation = 90, scale = 1.2 },
+  { image = "mudSpot3", as = "decal", x = 3010, y = 330, rotation = 20, scale = 1.2 },
+  { image = "mudSpot3", as = "decal", x = 2480, y = 880, rotation = 70, scale = 1.2 },
+  { image = "mudSpot3", as = "decal", x = 3230, y = 700, rotation = 10, scale = 1.2 },
+  { image = "mudSpot3", as = "decal", x = 1900, y = 900, rotation = 120, scale = 1.2 },
+  { image = "gib_spot", as = "decal", x = 1650, y = 330, rotation = 10, scale = 1.6 },
+  { image = "gib_spot", as = "decal", x = 2940, y = 200, rotation = 80, scale = 1.4 },
+  { image = "gib_spot", as = "decal", x = 2600, y = 960, rotation = 30, scale = 1.5 },
+  { image = "gib_spot", as = "decal", x = 3620, y = 720, rotation = 200, scale = 1.3 },
+  { image = "bone2", x = 2000, y = 140, rotation = 20, size = 38, cover = false },
+  { image = "bone2", x = 2200, y = 120, rotation = -15, size = 38, cover = false },
+  { image = "bone2", x = 2690, y = 130, rotation = 10, size = 38, cover = false },
+  { image = "bone2", x = 3080, y = 120, rotation = -25, size = 38, cover = false },
+  { image = "bone2", x = 1900, y = 760, rotation = 60, size = 38, cover = false },
+  { image = "bone2", x = 2440, y = 760, rotation = 100, size = 38, cover = false },
+  { image = "fortRuined", x = 2472, y = 220, size = 9, cover = { shape = "round", value = 60, radius = 110 } },
+  { image = "gib_brain", x = 2472, y = 215, size = 60, cover = false },
+  { image = "gib_gut", x = 2560, y = 280, rotation = 40, size = 50, cover = false },
+  { image = "gib_gut", x = 2385, y = 285, rotation = 200, size = 50, cover = false },
+  { image = "gib_gut", x = 2570, y = 150, rotation = 140, size = 46, cover = false },
+  { image = "gib_gut", x = 2375, y = 150, rotation = 290, size = 46, cover = false },
+  { image = "fortRuined", x = 2790, y = 220, size = 4, cover = { shape = "round", value = 60, radius = 48 } },
+  { image = "gib_gut", x = 2790, y = 216, size = 32, cover = false },
+  { image = "gib_gut", x = 2822, y = 244, rotation = 120, size = 20, cover = false },
+  { image = "gib_gut", x = 2758, y = 242.0, rotation = 230, size = 20, cover = false },
+  { image = "gib_eye", x = 2790, y = 215, size = 60, cover = false },
+  { image = "mudSpot3", as = "decal", x = 1560, y = 240, scale = 2 },
+  { image = "gib_heart", x = 1400, y = 130, rotation = -28, size = 26, cover = false },
+  { image = "gib_heart", x = 1480, y = 120, rotation = 28, size = 34, cover = false },
+  { image = "gib_heart", x = 1570, y = 130, size = 30, cover = false },
+  { image = "gib_heart", x = 1660, y = 120, rotation = -18, size = 36, cover = false },
+  { image = "gib_heart", x = 1740, y = 170, rotation = -28, size = 26, cover = false },
+  { image = "gib_heart", x = 1340, y = 230, size = 30, cover = false },
+  { image = "gib_heart", x = 1450, y = 190, rotation = 18, size = 24, cover = false },
+  { image = "gib_heart", x = 1620, y = 190, rotation = 4, size = 22, cover = false },
+  { image = "bigWater", as = "decal", x = 3420, y = 240, scale = 0.62 },
+  { image = "gib_gut", x = 3250, y = 180, rotation = 10, size = 44, cover = false },
+  { image = "gib_gut", x = 3590, y = 180, rotation = 130, size = 44, cover = false },
+  { image = "gib_gut", x = 3300, y = 370, rotation = 220, size = 44, cover = false },
+  { image = "gib_gut", x = 3560, y = 360, rotation = 300, size = 44, cover = false },
+  { image = "mudSpot3", as = "decal", x = 1520, y = 850, rotation = 60, scale = 2.4 },
+  { image = "gib_liver", x = 1380, y = 960, size = 50, cover = false },
+  { image = "gib_liver", x = 1690, y = 960, rotation = 40, size = 46, cover = false },
+  { image = "gib_gut", x = 1535, y = 985, rotation = 40, size = 60, cover = false },
+  { image = "gib_gut", x = 1290, y = 780, size = 42, cover = false },
+  { image = "gib_gut", x = 1780, y = 790, rotation = 100, size = 42, cover = false },
+  { image = "fortRuined", x = 2100, y = 880, size = 7, cover = { shape = "round", value = 60, radius = 84 } },
+  { image = "gib_gut", x = 2100, y = 876, size = 56, cover = false },
+  { image = "gib_gut", x = 2156, y = 922, rotation = 120, size = 35, cover = false },
+  { image = "gib_gut", x = 2044, y = 918.0, rotation = 230, size = 35, cover = false },
+  { image = "fortRuined", x = 2280, y = 930, size = 5, cover = { shape = "round", value = 60, radius = 60 } },
+  { image = "gib_gut", x = 2280, y = 926, size = 40, cover = false },
+  { image = "gib_gut", x = 2320, y = 960, rotation = 120, size = 25, cover = false },
+  { image = "gib_gut", x = 2240, y = 957.0, rotation = 230, size = 25, cover = false },
+  { image = "mudSpot3", as = "decal", x = 2920, y = 920, rotation = 30, scale = 1.5 },
+  { image = "bone4", x = 2780, y = 950, rotation = -10, size = 40, cover = false },
+  { image = "bone1", x = 2780, y = 900, size = 24, cover = false },
+  { image = "bone4", x = 2850, y = 950, rotation = -1, size = 40, cover = false },
+  { image = "bone1", x = 2850, y = 900, size = 24, cover = false },
+  { image = "bone4", x = 2920, y = 950, rotation = 8, size = 40, cover = false },
+  { image = "bone1", x = 2920, y = 900, size = 24, cover = false },
+  { image = "bone4", x = 2990, y = 950, rotation = -3, size = 40, cover = false },
+  { image = "bone1", x = 2990, y = 900, size = 24, cover = false },
+  { image = "bone4", x = 3060, y = 950, rotation = 6, size = 40, cover = false },
+  { image = "bone1", x = 3060, y = 900, size = 24, cover = false },
+  { image = "bigWater", as = "decal", x = 3440, y = 900, scale = 0.42 },
+  { image = "gib_gut", x = 3440, y = 890, rotation = 20, size = 88, cover = false },
+  { image = "gib_heart", x = 3440, y = 880, rotation = 10, size = 60, cover = false },
+  { image = "gib_gut", x = 3330, y = 960, size = 46, cover = false },
+  { image = "gib_gut", x = 3550, y = 960, rotation = 120, size = 46, cover = false },
+  { image = "gib_gut", x = 3340, y = 810, rotation = 60, size = 40, cover = false },
+  { image = "gib_gut", x = 3545, y = 815, rotation = 200, size = 40, cover = false },
+]
+
+[map_types.hub_tyranids.groups.scar]
+span = "along"
+road = "dirt"
+area = { top = 540, bottom = 540 }
+
+[map_types.hub_tyranids.groups.scatter_west]
+members = [
+  { object = "rubble", weight = 2 }, { object = "achWall", image = "brestWall", cover = { value = 55, length = 200, gap = 22 }, weight = 3 }, { image = "gib_gut", size = 50, cover = { shape = "round", value = 45, radius = 80 }, weight = 2 },
+]
+count = 16
+area = { from = 60, to = 1080, top = 50, bottom = 1030 }
+spacing = { min = 170 }
+keep_start_clear = 0
+near = [{ group = "roads", weight = -10, range = 60 }]
+
+[map_types.hub_tyranids.groups.scatter_east]
+members = [
+  { object = "rubble", weight = 2 }, { object = "achWall", image = "brestWall", cover = { value = 55, length = 200, gap = 22 }, weight = 3 }, { image = "gib_gut", size = 50, cover = { shape = "round", value = 45, radius = 80 }, weight = 2 },
+]
+count = 16
+area = { from = 3860, to = 4780, top = 50, bottom = 1030 }
+spacing = { min = 170 }
+keep_start_clear = 0
+near = [{ group = "roads", weight = -10, range = 60 }]
+
+[map_types.hub_tyranids.groups.litter]
+members = [{ image = "bone1", as = "decal" }, { image = "bone3", as = "decal" }, { image = "gib_bone", as = "decal" }, { image = "gib_gut", as = "decal" }, { image = "blood5", as = "decal" }]
+count = 70
+spacing = { min = 80 }
+rotation = "random"
+keep_start_clear = 0

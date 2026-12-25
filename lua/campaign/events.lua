@@ -180,7 +180,7 @@ return function(C)
     for _, m in ipairs(offer.mods) do
       if m.id == "guest" and result.data and result.data.guest == "dead" then
         C.add(c, "standing", -1, "The inspector was killed")
-        C.say(c, "{name} was killed in the battle, and command isn't pleased.", { name = m.name })
+        C.say(c, "{name} was killed in the battle, and Command isn't pleased.", { name = m.name })
       end
     end
     local priest = c.tired_priest and C.person(c, c.tired_priest)

@@ -12,6 +12,14 @@ return {
     { from = "walk:1", mirror = true },
     { from = "walk:2", mirror = true },
   },
+  -- In a charge: head and shoulders down, the limbs drawn in, the ground thrown up behind it.
+  run = { step = 13,
+    { legL = { to = { 13, 15 } }, legR = { to = { 12.5, -15 } }, footR = { h = 6 }, chest = { turn = 9, y = 2, long = 1.05 }, head = { turn = -9, y = 2, long = 1.05 }, armL = -4, armR = 16, midL = -30, midR = -4, claw = -8, tail = { bend = 30 } },
+    { legL = { to = { 14, 2 } }, legR = { to = { 16, 3 } }, footR = { h = 8 }, chest = { x = 1.5, y = 4, wide = 1.03 }, head = { y = 2.5, long = 1.05 }, arm = 8, mid = -18, claw = -8 },
+    { from = "run:1", mirror = true },
+    { from = "run:2", mirror = true },
+  },
+
 
   slash = { hit = 3, times = { 0.22, 0.2, 0.09, 0.32 }, with = "armL",
     { chest = 5, head = -3, armL = 10, forearmL = 22, bladeL = 10, tail = { bend = -8 } },
@@ -30,6 +38,19 @@ return {
     { chest = { y = 4 }, head = { y = 2.5, long = 1.06 }, mandible = -10, arm = 8, mid = 18, tail = { bend = -8 } },
     { chest = { y = 1 }, mandible = -2, mid = 6 },
   },
+  -- Before a charge: low in front, one foot tears at the ground.
+  paw = { every = 0.2,
+    { legL = { to = { 17, 2 } }, legR = { to = { 22, 13 } }, chest = { turn = -5, y = -3, h = 10 }, head = { y = 1, turn = 4, h = 8 }, mandible = 14, armL = -6, armR = 10, mid = -20, claw = -8, tail = { bend = 30 } },
+    { legL = { to = { 17, 2 } }, legR = { to = { 25, -1 } }, chest = { turn = 1, y = -4, h = 10 }, head = { y = 1.5, h = 7 }, mandible = 20, armL = -4, armR = 6, mid = -22, claw = -8, tail = { bend = 0 } },
+    { legL = { to = { 17, 2 } }, legR = { to = { 21, -16 } }, footR = { h = 5 }, chest = { turn = 8, y = -5, h = 10 }, head = { y = 2, turn = -6, h = 7 }, mandible = 8, armL = 6, armR = -2, mid = -24, claw = -8, tail = { bend = -30 } },
+  },
+  -- At the end of a charge: the head goes in under it and throws it up.
+  gore = { hit = 2, times = { 0.2, 0.12, 0.14, 0.26 }, with = "head",
+    { chest = { y = -4, long = 0.95 }, head = { y = -1.5, turn = -8, h = 8 }, mandible = -6, arm = 6, mid = -14, tail = { bend = 24 } },
+    { chest = { y = 7, long = 1.06 }, head = { y = 4, long = 1.14, h = 7 }, mandible = 22, arm = 16, forearm = 20, mid = 12, midfore = 12, tail = { bend = -16 } },
+    { chest = { y = 4, turn = 9 }, head = { y = 2.5, turn = 22, size = 1.16, h = 22 }, mandible = 30, armL = 20, armR = 6, forearm = 30, mid = 22, midfore = 20, tail = { bend = -30 } },
+    { chest = { y = 1, turn = 3 }, head = { turn = 6 }, arm = 6, forearm = 8, mid = 8, tail = { bend = -8 } },
+  },
   -- Both lower limbs shut on what stands before the mouth.
   grab = { hit = 2, times = { 0.32, 0.12, 0.3 }, with = "claw",
     { chest = { y = -3 }, mid = 26, midfore = 22, claw = 22, arm = 6 },
@@ -41,6 +62,11 @@ return {
     { chest = { y = 2, wide = 1.06 }, head = { y = 2, size = 1.12 }, mandible = 32, arm = 12, forearm = 56, blade = 18, mid = 24, midfore = 34, claw = 14, tail = { bend = -14 } },
     { from = "roar:2", chest = { y = 3, wide = 1.1 }, head = { y = 3, size = 1.16 }, arm = 18, forearm = 66, mid = 32, midfore = 42, tail = { bend = -24 } },
     { chest = { wide = 1.02 }, head = { y = 1 }, mandible = 10, arm = 5, forearm = 18, mid = 9, midfore = 10 },
+  },
+  -- What it spits out of its mouth when it has no other gun: the head thrown forward, the jaws wide.
+  fire = { hit = 1, times = { 0.09, 0.14 },
+    { chest = { y = -1.5 }, head = { y = 4, size = 1.12 }, mandible = 40, tail = { bend = 14 } },
+    { chest = { y = -0.6 }, head = { y = 1 }, mandible = 16 },
   },
 
   hurt = { times = { 0.2 },
@@ -61,5 +87,14 @@ return {
     { chest = { turn = 18, y = -1, h = 7 }, head = { turn = 12, h = 5 }, mandible = 18, armL = 20, forearmL = 60, armR = -12, forearmR = 44, blade = 18, midL = 34, midR = -6, midfore = 30, legL = { to = { 20, -3 } }, legR = { to = { 13, -9 } }, tail = { bend = -10, h = 4 } },
     { chest = { turn = 27, y = 1, wide = 1.04, h = 2 }, head = { turn = 32, y = 0.5, h = 2 }, mandible = { turn = 24, h = 2 }, armL = { turn = 12, h = 2 }, forearmL = { turn = 82, h = 2 }, armR = { turn = -40, h = 2 }, forearmR = { turn = 66, h = 2 }, blade = { turn = 24, h = 1 },
       midL = { turn = 26, h = 2 }, midR = { turn = -26, h = 2 }, midfore = { turn = 50, h = 2 }, claw = { turn = 14, h = 1 }, legL = { to = { 22, -7 } }, legR = { to = { 12, -14 } }, leg = { h = 1 }, tail = { bend = 50, h = 1 }, tailtip = { h = 1 }, wound = { hide = false } },
+  },
+  -- Dazed: down on its lower limbs, the great head swinging.
+  stun = { every = 0.6,
+    { leg = { to = { 17, 0 } }, chest = { turn = 6, y = 1.5, h = 9 }, head = { turn = 26, y = 1.5, h = 7 }, mandible = 20, armL = -16, armR = 6, forearm = 20, blade = 12, midL = { turn = -20, h = 8 }, midR = { turn = 4, h = 8 }, claw = { turn = 14, h = 5 }, tail = { bend = -34, h = 4 } },
+    { leg = { to = { 17, 0 } }, chest = { turn = -6, y = 1.5, h = 9 }, head = { turn = -26, y = 1.5, h = 7 }, mandible = 20, armL = 6, armR = -16, forearm = 20, blade = 12, midL = { turn = 4, h = 8 }, midR = { turn = -20, h = 8 }, claw = { turn = 14, h = 5 }, tail = { bend = 34, h = 4 } },
+  },
+  held = { every = 0.2,
+    { legL = { to = { 19, 4 } }, legR = { to = { 15, -10 } }, chest = { turn = 9 }, head = { turn = -18 }, mandible = 28, armL = 18, forearmL = 50, bladeL = 14, armR = -14, midL = 26, midR = -20, claw = 14, tail = { bend = 40 } },
+    { legL = { to = { 15, -10 } }, legR = { to = { 19, 4 } }, chest = { turn = -9 }, head = { turn = 18 }, mandible = 6, armR = 18, forearmR = 50, bladeR = 14, armL = -14, midR = 26, midL = -20, claw = -8, tail = { bend = -40 } },
   },
 }

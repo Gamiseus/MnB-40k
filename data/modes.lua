@@ -27,7 +27,7 @@ return {
   starts = {
     last_redoubt = {
       id = "last_redoubt", nr = 1, name = "Last Redoubt", was = "Classic",
-      text = "You start with a leader, two groups and the command post, in place of four riflemen.",
+      text = "You start with a leader, two groups and the command post.",
     },
     overrun = {
       id = "overrun", nr = 2, name = "Overrun", was = "Rush",
@@ -35,7 +35,7 @@ return {
     },
     whoevers_left = {
       id = "whoevers_left", nr = 3, name = "Whoever's Left", was = "Hasty",
-      text = "You get 300 points of random units, in place of four random soldiers.",
+      text = "You start with 300 points of random units.",
     },
     empty_barracks = {
       id = "empty_barracks", nr = 4, name = "Empty Barracks", was = "Close Protection",
@@ -279,7 +279,7 @@ return {
     },
     between_two_fires = {
       id = "between_two_fires", nr = 14, army = "tyranids", name = "Between Two Fires", place = "gants_furnace",
-      text = "The Guard attack from one side and Orks from the other, because both want the refinery. Neither knows about you, and if you stay out of the way, they'll fight each other. If one of them sees you, it might attack you instead. You win when you've eaten 60 bodies, and it doesn't matter who holds the refinery by then. You lose when you have no synapse creature left.",
+      text = "The Guard attack from one side and Orks from the other, because both want the refinery. Neither knows about you, and if you stay out of the way, they'll fight each other. If one of them sees you, it might attack you instead, and when one of them is beaten, the other comes for you. You win when you've eaten 60 bodies, and it doesn't matter who holds the refinery by then. You lose when you have no synapse creature left, or when the refinery burns down after 25 minutes.",
     },
     the_hold = {
       id = "the_hold", nr = 15, name = "The Hold", place = "mother_of_splinters",
@@ -703,6 +703,200 @@ return {
     squigmas = {
       id = "squigmas", nr = 12, name = "Squigmas", when = "December",
       text = "The game has Santa at Bastogne. We have a squig in a hat that has eaten most of a sack of presents. You have to catch it to get them back.",
+    },
+  },
+  ribbons = {
+    first_victory = { id = "first_victory", nr = 1, name = "First Victory", text = "Win your first battle with this army." },
+    everybody_home = {
+      id = "everybody_home", nr = 2, name = "Everybody Home",
+      text = "Win a battle with at least twenty of your own, and lose nobody. The wounded count as alive.",
+    },
+    last_one_standing = {
+      id = "last_one_standing", nr = 3, name = "Last One Standing",
+      text = "Win a battle in which you brought at least ten, and only one of them can still fight at the end.",
+    },
+    the_hard_way = {
+      id = "the_hard_way", nr = 4, name = "The Hard Way",
+      text = "Win a battle of at least 900 points against an enemy on Hard.",
+    },
+    twenty_and_counting = {
+      id = "twenty_and_counting", nr = 5, name = "Twenty and Counting",
+      text = "One of your own kills twenty enemies in a single battle and can still fight at the end.",
+    },
+    a_long_way_off = {
+      id = "a_long_way_off", nr = 6, name = "A Long Way Off",
+      text = "One of your own kills an enemy from at least 140 metres away. The page after a battle shows the longest shot.",
+    },
+    nothing_called_in = {
+      id = "nothing_called_in", nr = 7, name = "Nothing Called In",
+      text = "Win a battle of at least 600 points without using a single support card.",
+    },
+    out_again = {
+      id = "out_again", nr = 8, name = "Out Again",
+      text = "Leave Last Redoubt with your survivors after wave 20 or later.",
+    },
+    ten_places = { id = "ten_places", nr = 9, name = "Ten Places", text = "Win ten different scenarios with this army." },
+    all_eight_fronts = {
+      id = "all_eight_fronts", nr = 10, name = "All Eight Fronts",
+      text = "Take all eight fronts of a line in Breach Line.",
+    },
+    the_end_of_a_war = {
+      id = "the_end_of_a_war", nr = 11, name = "The End of a War",
+      text = "Win a campaign, either a story or a war of your own.",
+    },
+    stubborn = {
+      id = "stubborn", nr = 12, name = "Stubborn",
+      text = "Reach the end of a story after losing every story battle on the way. The last battle may go either way.",
+    },
+    cold_steel = {
+      id = "cold_steel", nr = 13, name = "Cold Steel",
+      text = "Your soldiers kill fifteen enemies hand to hand in one battle.", army = "guard",
+    },
+    paid_in_full = {
+      id = "paid_in_full", nr = 14, name = "Paid in Full",
+      text = "Win a battle in which more than half of your people were killed or wounded. You need at least twenty for it.",
+      army = "guard",
+    },
+    thunder = {
+      id = "thunder", nr = 15, name = "Thunder",
+      text = "Kill thirty enemies with explosions in one battle. Grenades, mortars, shells and air strikes all count.",
+      army = "guard",
+    },
+    an_example = {
+      id = "an_example", nr = 16, name = "An Example",
+      text = "Win a battle in which a Commissar has shot one of your own soldiers.", army = "guard",
+    },
+    conscripts_day = {
+      id = "conscripts_day", nr = 17, name = "Conscripts' Day",
+      text = "Win a battle with at least twenty Conscripts in your force.", army = "guard",
+    },
+    big_and_loyal = {
+      id = "big_and_loyal", nr = 18, name = "Big and Loyal",
+      text = "One Ogryn or Bullgryn kills ten enemies in a single battle.", army = "guard",
+    },
+    small_and_sharp = {
+      id = "small_and_sharp", nr = 19, name = "Small and Sharp",
+      text = "One Ratling kills twelve enemies in a single battle.", army = "guard",
+    },
+    every_engine_running = {
+      id = "every_engine_running", nr = 20, name = "Every Engine Running",
+      text = "Win a battle with at least three vehicles of your own, and lose none of them.", army = "guard",
+    },
+    on_foot = {
+      id = "on_foot", nr = 21, name = "On Foot",
+      text = "Win a battle without any vehicle of your own, and destroy two enemy vehicles or monsters in it.",
+      army = "guard",
+    },
+    field_promotion = {
+      id = "field_promotion", nr = 22, name = "Field Promotion",
+      text = "Win a battle in which three of your groups lost their leader and somebody else took over.",
+      army = "guard",
+    },
+    one_good_shot = {
+      id = "one_good_shot", nr = 23, name = "One Good Shot",
+      text = "An ordinary Guardsman or a Conscript kills the leader of the enemy's force.", army = "guard",
+    },
+    nobody_left_behind = {
+      id = "nobody_left_behind", nr = 24, name = "Nobody Left Behind",
+      text = "Win a battle with at least eight wounded and nobody dead.", army = "guard",
+    },
+    proppa_krumpin = {
+      id = "proppa_krumpin", nr = 25, name = "Proppa Krumpin'",
+      text = "Your Orks kill forty enemies hand to hand in one battle.", army = "orks",
+    },
+    twice_as_loud = {
+      id = "twice_as_loud", nr = 26, name = "Twice as Loud", text = "Start two Waaaghs in one battle, and win it.",
+      army = "orks",
+    },
+    new_boss = {
+      id = "new_boss", nr = 27, name = "New Boss",
+      text = "Win a battle in which a challenger has beaten the boss of one of your mobs and taken his job.",
+      army = "orks",
+    },
+    da_grots_did_it = {
+      id = "da_grots_did_it", nr = 28, name = "Da Grots Did It",
+      text = "Your Gretchin kill ten enemies between them in one battle.", army = "orks",
+    },
+    loadsa_scrap = {
+      id = "loadsa_scrap", nr = 29, name = "Loadsa Scrap",
+      text = "Destroy four enemy vehicles or monsters in one battle.", army = "orks",
+    },
+    over_before_dinner = {
+      id = "over_before_dinner", nr = 30, name = "Over Before Dinner",
+      text = "Win a battle of at least 600 points in less than five minutes.", army = "orks",
+    },
+    no_shootin = {
+      id = "no_shootin", nr = 31, name = "No Shootin'",
+      text = "Win a battle in which your Orks kill at least twenty enemies, all of them hand to hand.", army = "orks",
+    },
+    good_squigs = {
+      id = "good_squigs", nr = 32, name = "Good Squigs",
+      text = "Your Squig Herds kill ten enemies between them in one battle.", army = "orks",
+    },
+    sorry_ladz = {
+      id = "sorry_ladz", nr = 33, name = "Sorry, Ladz",
+      text = "Your Orks kill five of their own side in a battle, and you win it all the same.", army = "orks",
+    },
+    boss_against_boss = {
+      id = "boss_against_boss", nr = 34, name = "Boss Against Boss",
+      text = "Your Warboss kills the leader of the enemy's force.", army = "orks",
+    },
+    full_throttle = {
+      id = "full_throttle", nr = 35, name = "Full Throttle",
+      text = "Win a battle with at least four vehicles in your force.", army = "orks",
+    },
+    da_whole_lot = {
+      id = "da_whole_lot", nr = 36, name = "Da Whole Lot",
+      text = "Win a battle with at least eighty Orks and Gretchin.", army = "orks",
+    },
+    nothing_wasted = {
+      id = "nothing_wasted", nr = 37, name = "Nothing Wasted",
+      text = "Your creatures eat twenty-five bodies in one battle.", army = "tyranids",
+    },
+    nobody_thinking = {
+      id = "nobody_thinking", nr = 38, name = "Nobody Thinking",
+      text = "Win a battle after losing every synapse creature you brought, and at least two of them.",
+      army = "tyranids",
+    },
+    behind_you = {
+      id = "behind_you", nr = 39, name = "Behind You", text = "One Lictor kills eight enemies in a single battle.",
+      army = "tyranids",
+    },
+    from_below = {
+      id = "from_below", nr = 40, name = "From Below",
+      text = "Your Raveners and Trygons kill fifteen enemies between them in one battle.", army = "tyranids",
+    },
+    there_are_always_more = {
+      id = "there_are_always_more", nr = 41, name = "There Are Always More",
+      text = "Win a battle in which sixty of your creatures were killed.", army = "tyranids",
+    },
+    claws_and_teeth = {
+      id = "claws_and_teeth", nr = 42, name = "Claws and Teeth",
+      text = "Your creatures kill forty enemies hand to hand in one battle.", army = "tyranids",
+    },
+    under_the_shadow = {
+      id = "under_the_shadow", nr = 43, name = "Under the Shadow",
+      text = "Kill ten enemies in one battle while your Shadow in the Warp is over it.", army = "tyranids",
+    },
+    only_the_small_ones = {
+      id = "only_the_small_ones", nr = 44, name = "Only the Small Ones",
+      text = "Win a battle of at least 600 points without a monster in your force.", army = "tyranids",
+    },
+    the_tyrant_walks = {
+      id = "the_tyrant_walks", nr = 45, name = "The Tyrant Walks",
+      text = "A Hive Tyrant kills twenty enemies in a single battle and can still fight at the end.", army = "tyranids",
+    },
+    small_teeth = {
+      id = "small_teeth", nr = 46, name = "Small Teeth",
+      text = "Your Ripper Swarms kill ten enemies between them in one battle.", army = "tyranids",
+    },
+    before_the_alarm = {
+      id = "before_the_alarm", nr = 47, name = "Before the Alarm",
+      text = "Win a battle of at least 600 points in less than five minutes.", army = "tyranids",
+    },
+    bad_dreams = {
+      id = "bad_dreams", nr = 48, name = "Bad Dreams",
+      text = "Your Zoanthropes kill ten enemies between them in one battle.", army = "tyranids",
     },
   },
 }

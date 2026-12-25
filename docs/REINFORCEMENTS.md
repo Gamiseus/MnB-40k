@@ -51,8 +51,8 @@ When you put a force together you also pick its regiment, klan or hive fleet. Ea
 
 Command only sends you what it can spare. You get the rest by holding places and helping people, and they stay available for the rest of the campaign.
 
-- Conscripts arrive when you've lost fifty soldiers, because command has nobody else left.
-- Krieg Grenadiers and Officers of the Fleet are sent when command trusts you.
+- Conscripts arrive when you've lost fifty soldiers, because Command has nobody else left.
+- Krieg Grenadiers and Officers of the Fleet are sent when Command trusts you.
 - Ministorum Priests and Standard Bearers come from Saint Orlan's Rest.
 - Astropaths come from the astropathic choir on Relay Hill.
 - Combat Servitors, Armoured Sentinels, Hydras and the Rogal Dorn come from Anvil Secundus.
@@ -105,7 +105,7 @@ These are all of the Guard's vehicles, including the three they start with. The 
 | Scout Sentinel | 25 | 220 | 1 / 1 | fast | Autocannon |
 | Leman Russ | 55 | 700 | 3 / 1 | slow | Battle cannon, hull lascannon |
 | Armoured Sentinel | 32 | 300 | 2 / 1 | steady | Plasma cannon or lascannon |
-| Hellhound | 45 | 420 | 2 / 1 | fast | Inferno cannon |
+| Hellhound | 42 | 420 | 2 / 1 | fast | Inferno cannon |
 | Taurox | 26 | 280 | 1 / 1 | fast | Two autocannons |
 | Hydra | 42 | 380 | 2 / 1 | steady | Four autocannons |
 | Basilisk | 50 | 350 | 1 / 1 | slow | Earthshaker cannon |
@@ -180,7 +180,7 @@ Orks join a boss who has impressed them, so for most of these you have to win ba
 | Snotlings (led) | 2 | 20 | 0 | 100 | 5 | 0 | Pointy bits |
 | Burna Boy | 15 | 125 | 18 | 84 | 42 | 0 | Burna |
 | Breacha Boy | 17 | 140 | 20 | 88 | 48 | 0 | Breacha ram |
-| Snipa Boy | 16 | 120 | 38 | 88 | 40 | 0 | Scoped big shoota |
+| Snipa Boy | 20 | 120 | 38 | 88 | 40 | 0 | Scoped big shoota |
 | Spanner | 12 | 125 | 22 | 82 | 42 | 0 | Big shoota |
 | Bannernob | 21 | 200 | 22 | 84 | 75 | 1 | Big choppa |
 | Big Mek | 30 | 190 | 28 | 74 | 60 | 1 | Kustom mega-blasta |
@@ -211,8 +211,8 @@ What they do:
 | Deff Dread | 35 | 450 | 2 / 1 | steady | Two klaws, two big shootas |
 | Battlewagon | 50 | 750 | 3 / 1 | slow | Kannon, deff rolla |
 | Warbiker | 14 | 160 | 0 / 0 | very fast | Twin dakkaguns |
-| Killa Kan | 22 | 260 | 2 / 1 | steady | Grotzooka or a saw |
-| Boom Buggy | 26 | 220 | 1 / 1 | very fast | Rokkits |
+| Killa Kan | 20 | 260 | 2 / 1 | steady | Grotzooka or a saw |
+| Boom Buggy | 30 | 220 | 1 / 1 | very fast | Rokkits |
 | Deffkopta | 24 | 180 | 1 / 1 | flies | Rokkits, big bomb |
 | Mek Gun | 24 | 200 | 1 / 0 | pushed | Zzap gun, bubblechukka or kannon |
 | Looted Wagon | 45 | 550 | 2 / 1 | slow | The captured tank's cannon |
@@ -313,9 +313,9 @@ The swarm learns to grow new creatures from what it has eaten and fought. Once i
 | Mucolid Spore (led) | 6 | 80 | 0 | 50 | 10 | 0 | Explosion |
 | Von Ryan's Leaper | 14 | 110 | 0 | 122 | 50 | 0 | Rending claws |
 | Pyrovore | 20 | 190 | 0 | 74 | 45 | 1 | Flamespurt |
-| Hive Guard | 28 | 240 | 30 | 64 | 60 | 2 | Impaler cannon |
-| Tyrant Guard | 28 | 300 | 0 | 82 | 90 | 2 | Crushing claws |
-| Hyperadapted Ravener | 28 | 210 | 0 | 112 | 60 | 1 | Scything talons |
+| Hive Guard | 32 | 240 | 30 | 64 | 60 | 2 | Impaler cannon |
+| Tyrant Guard | 24 | 300 | 0 | 82 | 90 | 2 | Crushing claws |
+| Hyperadapted Ravener | 32 | 210 | 0 | 112 | 60 | 1 | Scything talons |
 | Neurolictor | 30 | 180 | 0 | 108 | 85 | 1 | Rending claws |
 | Tyranid Prime | 34 | 230 | 38 | 92 | 90 | 1 | Lash whip, boneswords |
 | Broodlord | 36 | 260 | 0 | 112 | 95 | 1 | Rending claws |
@@ -346,7 +346,7 @@ These are all of the monsters, including the three you start with.
 | Screamer-Killer | 46 | 620 | 3 / 2 | steady | Talons, bio-plasma scream |
 | Haruspex | 48 | 750 | 2 / 2 | steady | Claws, a tongue 200 long |
 | Psychophage | 44 | 600 | 2 / 1 | fast | Mouths |
-| Trygon | 50 | 700 | 2 / 2 | fast | Talons, lightning |
+| Trygon | 54 | 700 | 2 / 2 | fast | Talons, lightning |
 | Maleceptor | 52 | 600 | 2 / 2 | slow | Psychic energy |
 | Tyrannofex | 62 | 850 | 3 / 3 | very slow | Rupture cannon |
 | Norn Emissary | 75 | 900 | 3 / 3 | steady | Claws, tendrils |
@@ -467,7 +467,7 @@ Which of them you meet depends on your army. If you play the Guard, other office
 - **Major Petra Vance**, Cadian. She doesn't send in her reserves until you've sent in yours. Send in a few of yours early, and she sends all of hers while you still have the rest. Her brother was with a patrol that disappeared near the docks, and she goes wherever she might find out what happened to him. If you find him, she leaves you alone for the rest of the campaign.
 - **Captain Oswin Lisle**, Mordian. He attacks at the same minute in every battle, so after the first one you know when to be ready. He wants victories that look good in his reports, so he goes for sites that are easy to hold afterwards. If you're ready for him twice and beat him, he's sent home.
 - **"Uncle" Dov Harrak**, Catachan. His troops hide, let you walk past and then attack from behind. Come at them from a side they aren't watching. Years ago somebody in your army left Harrak's section behind on Thornmere, and he's hunting that person. If you win, he tells you who it was. If you hand the soldier over, Harrak fights on your side in one battle. If you keep him, Harrak comes back. If you aren't the Guard, he's after whatever killed that section.
-- **Lady-Commissar Ione Brack**, penal companies. She shoots any of her soldiers who fall back. She always fights at the very front, so it's easy to lure her into a trap. Her regiment is made up of convicts, and command doesn't care how many of them die, so she goes for the sites that are hardest to take. If you capture her alive, half of the convicts join you.
+- **Lady-Commissar Ione Brack**, penal companies. She shoots any of her soldiers who fall back. She always fights at the very front, so it's easy to lure her into a trap. Her regiment is made up of convicts, and Command doesn't care how many of them die, so she goes for the sites that are hardest to take. If you capture her alive, half of the convicts join you.
 - **Brigadier Tolly Marsh**, Steel Legion. Everything he brings is on tracks, so mud, mines and rubble stop him. His tanks need a lot of fuel, so he's always after Gant's Furnace, where it's made. Without it he can't move, and you can take his tanks where they're parked.
 - **Lieutenant Sable**, Tallarn. He attacks from whichever edge of the map you aren't watching and then disappears again. Leave some supplies near one edge as bait and wait for him there. He's been told to stop supplies from getting through, so he goes for your convoys. If you catch him, you learn where he has hidden everything he took.
 - **The Old Man of Slagside**, local militia. He has no real army, only 200 locals with rifles, and they go home if he's killed. He wants everybody out of his town, whichever army they belong to. If you leave Slagside alone, he never attacks you, and he warns you when another army is about to.

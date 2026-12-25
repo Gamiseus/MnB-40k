@@ -17,6 +17,8 @@ W.beams = {
   wh_lascannon = { color = { 1, 0.22, 0.12 }, width = 6, time = 0.4, glow = 22 },
   wh_meltagun = { color = { 1, 0.55, 0.15 }, width = 5, time = 0.3, glow = 24 },
   wh_warp_blast = { color = { 0.62, 0.45, 1 }, width = 1, time = 0.45, glow = 16 },
+  wh_multi_laser = { color = { 1, 0.2, 0.12 }, width = 2, time = 0.09, glow = 8 },
+  wh_zzap_gun = { color = { 0.35, 1, 0.3 }, width = 5, time = 0.35, glow = 26 },
 }
 
 -- A bullet you can see. It flies as fast as the game's shot takes to hit, and bursts where it ends.
@@ -27,6 +29,9 @@ local ROUNDS = {
   wh_snazzgun = { color = { 1, 0.8, 0.2 }, size = 2, length = 22 },
   wh_ripper_gun = { color = { 1, 0.85, 0.5 }, size = 1.5, length = 16, count = 7, spread = 0.16 },
   wh_shotgun = { color = { 1, 0.85, 0.5 }, size = 1, length = 12, count = 7, spread = 0.2 },
+  wh_heavy_stubber = { color = { 1, 0.85, 0.5 }, size = 1.2, length = 22 },
+  wh_dakkagun = { color = { 1, 0.8, 0.35 }, size = 1.3, length = 20 },
+  wh_grotzooka = { color = { 1, 0.75, 0.35 }, size = 2.5, length = 6, count = 3, spread = 0.12, burst = 16 },
   wh_fleshborer = { color = { 0.45, 0.55, 0.15 }, dark = true, size = 2.5, length = 8, wriggle = 5, burst = 4 },
   wh_devourer = { color = { 0.8, 0.45, 0.5 }, dark = true, size = 1.7, length = 12, wriggle = 4, count = 2, spread = 0.06 },
 }
@@ -34,11 +39,12 @@ local ROUNDS = {
 -- What flies as ordnance, by the ordnance's name. `stray`: how much of QuarterMaster's scatter is left at the weapon's range.
 local FLIGHTS = {
   plasma_gun = { stray = 0.4, color = { 0.3, 0.65, 1 }, size = 5, glow = 24, burst = 26 },
+  plasma_overcharge = { stray = 0, color = { 0.45, 0.8, 1 }, size = 9, glow = 46, burst = 58 },
   grenadier_gauntlet = { stray = 0.4, color = { 0.35, 0.4, 0.25 }, dark = true, size = 3, row = 30 },
   mortar = { stray = 1, color = { 0.25, 0.27, 0.2 }, dark = true, size = 4 },
   missile_launcher = { stray = 0.35, color = { 1, 0.7, 0.3 }, size = 3, length = 14, glow = 12, smoke = true },
   krak_missile = { stray = 0.25, color = { 1, 0.55, 0.2 }, size = 3, length = 14, glow = 14, smoke = true },
-  rokkit_launcha = { stray = 1.8, color = { 1, 0.6, 0.2 }, size = 4, length = 13, glow = 14, smoke = true, corkscrew = 13 },
+  rokkit_launcha = { stray = 1.1, color = { 1, 0.6, 0.2 }, size = 4, length = 13, glow = 14, smoke = true, corkscrew = 13 },
   kustom_mega_slugga = { stray = 0.4, color = { 0.35, 1, 0.3 }, size = 5, glow = 22, burst = 28 },
   kustom_blasta = { stray = 0.4, color = { 0.35, 1, 0.3 }, size = 7, glow = 32, burst = 38 },
   deathspitter = { stray = 0.4, color = { 0.7, 0.85, 0.15 }, dark = true, size = 4, wriggle = 2, burst = 22 },
@@ -50,8 +56,16 @@ local FLIGHTS = {
   bio_plasma = { stray = 0.4, color = { 0.45, 1, 0.25 }, size = 8, glow = 45, burst = 38 },
   bio_plasmic_cannon = { stray = 0.5, color = { 0.45, 1, 0.35 }, size = 11, glow = 55, burst = 58 },
   spore_mine = { stray = 1, color = { 0.6, 0.5, 0.35 }, dark = true, size = 7, wriggle = 2, burst = 50 },
+  card_rokkit = { color = { 1, 0.6, 0.2 }, size = 4, length = 13, glow = 14, smoke = true, corkscrew = 13 },
+  card_hunter = { color = { 1, 0.55, 0.2 }, size = 4, length = 22, glow = 18, smoke = true },
   rupture_tick = { stray = 0.15, color = { 0.5, 0.35, 0.2 }, dark = true, size = 5, wriggle = 3 },
   rupture_cannon = { stray = 0.15, color = { 0.8, 1, 0.3 }, size = 6, length = 14, glow = 25, burst = 36 },
+  -- A vehicle's guns. How far they stray is said in vehicles.lua.
+  battle_cannon = { color = { 1, 0.75, 0.4 }, size = 4, length = 12, glow = 14, smoke = true },
+  plasma_cannon = { color = { 0.3, 0.65, 1 }, size = 8, glow = 38, burst = 60 },
+  kannon = { color = { 0.3, 0.28, 0.25 }, dark = true, size = 5, smoke = true },
+  bubblechukka = { color = { 0.75, 0.5, 1 }, size = 11, glow = 40, wriggle = 7, burst = 55 },
+  wurrtower = { color = { 0.35, 1, 0.3 }, size = 7, glow = 42, burst = 48 },
 }
 
 -- In place of the game's yellow flash and sparks: a glow of this colour and size, or nothing.
@@ -65,6 +79,8 @@ local FLASHES = {
   wh_venom_cannon = false, wh_heavy_venom_cannon = false, wh_barblauncher = false, wh_impaler_cannon = false,
   wh_spore_mine = false, wh_rupture_cannon = false, wh_psychic_scream = false, wh_flamer = false, wh_burna = false,
   wh_flamespurt = false, wh_stikka = false,
+  wh_multi_laser = { RED, 12 }, wh_zzap_gun = { GREEN, 30, 0.3 }, wh_plasma_cannon = { { 0.3, 0.65, 1 }, 26, 0.7 },
+  wh_bubblechukka = { { 0.75, 0.5, 1 }, 26, 0.4 }, wh_wurrtower = { GREEN, 30, 0.5 }, wh_inferno_cannon = false,
 }
 
 -- How far in front of him a gun ends, in pixels.
@@ -77,7 +93,8 @@ local MUZZLE = {
 -- What it does. ---------------------------------------------------------------------------------------------------------
 local FLAMES = {
   wh_flamer = { reach = 110, color = { 1, 0.5, 0.12 } }, wh_burna = { reach = 100, color = { 1, 0.5, 0.12 } },
-  wh_flamespurt = { reach = 130, color = { 0.85, 0.7, 0.1 } },
+  wh_big_whoosh = { reach = 230, color = { 1, 0.5, 0.12 } },
+  wh_flamespurt = { reach = 130, color = { 0.85, 0.7, 0.1 } }, wh_inferno_cannon = { reach = 205, color = { 1, 0.5, 0.12 } },
 }
 -- Nobody aims these at anything further off, or a mortar at anything closer.
 local REACH = {
@@ -89,11 +106,12 @@ local NEAREST = { wh_mortar = 200 }
 local SCORCH = { wh_lascannon = 2, wh_meltagun = 1.2 }
 local LEAVES = { deathspitter = "acid", barblauncher = "barbs", toxic_lashes = "poison" }
 -- What has no row of its own in the design's list.
-local PENETRATION = { krak_missile = 3, rupture_tick = 1 }
+local PENETRATION = { krak_missile = 3, rupture_tick = 1, bubblechukka = 2, wurrtower = 2, big_bomb = 2, fuel_tanks = 1 }
+M.penetration, M.flashes = PENETRATION, FLASHES
 -- Blasts that shake the screen. The others are too small and too many for that.
 local SHAKES = {
   mortar = true, missile_launcher = true, krak_missile = true, rokkit_launcha = true,
-  bio_plasmic_cannon = true, rupture_cannon = true,
+  bio_plasmic_cannon = true, rupture_cannon = true, card_hunter = true, battle_cannon = true, kannon = true,
 }
 
 local function distance(a, b) return sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2) end
@@ -324,21 +342,28 @@ local function ending(s, target, hit, spread)
   return { s.x + cos(a) * d, s.y + sin(a) * d }, d
 end
 
+--- The picture of one shot from a muzzle at somebody. hit = false: past him. tag is the weapon's.
+function M.shot(tag, x, y, target, hit)
+  local look, beam = ROUNDS[tag], W.beams[tag]
+  local other = FLAMES[tag] and FLAME or tag == "wh_psychic_scream" and 0.6
+  if not (look or beam or other or FLASHES[tag]) then return end
+  local ends, reach, from = {}, 0, { x = x, y = y }
+  for i = 1, look and look.count or 1 do ends[i], reach = ending(from, target, hit, look and look.spread) end
+  local flight = reach / 2000
+  local seconds = beam and beam.time or look and flight + max(BURST, look.smoke or 0) or other or 0
+  local p = spawn_shot(tag, x, y, ends, flight, max(seconds, FLASHES[tag] and FLASHES[tag][3] or 0.08))
+  p.reach = reach
+  if SCORCH[tag] then QM.Decals.add("wh_scorch", ends[1][1], ends[1][2], math.rad(randNbr(360)), SCORCH[tag]) end
+  return p
+end
 local function show(s, target, hit, tag)
-  local look, beam, a = ROUNDS[tag], W.beams[tag], atan2(target.y - s.y, target.x - s.x)
+  local a = atan2(target.y - s.y, target.x - s.x)
   local prone = s.state == "proneFire"       -- he lies behind the gun then, a little to its right
   local out, left = min(prone and 75 or MUZZLE[tag] or 47, distance(s, target) * 0.8), prone and 8 or 0
   local x, y = s.x + cos(a) * out + sin(a) * left, s.y + sin(a) * out - cos(a) * left
   if FLASHES[tag] ~= nil then no_flash(s) end
-  local other = FLAMES[tag] and FLAME or tag == "wh_psychic_scream" and 0.6
-  if not (look or beam or other or FLASHES[tag]) then return end
-  local ends, reach = {}, 0
-  for i = 1, look and look.count or 1 do ends[i], reach = ending(s, target, hit, look and look.spread) end
-  local flight = reach / 2000
-  local seconds = beam and beam.time or look and flight + max(BURST, look.smoke or 0) or other or 0
-  local p = spawn_shot(tag, x, y, ends, flight, max(seconds, FLASHES[tag] and FLASHES[tag][3] or 0.08))
-  p.reach = other and s.weapon.range or reach
-  if SCORCH[tag] then QM.Decals.add("wh_scorch", ends[1][1], ends[1][2], math.rad(randNbr(360)), SCORCH[tag]) end
+  local p = M.shot(tag, x, y, target, hit)
+  if p and tag == "wh_psychic_scream" then p.reach = s.weapon.range end
 end
 
 -- CUSTOM: a flame in a soldier's hands. QuarterMaster has one for a vehicle's turret, and the game's flamethrower is a buff
@@ -402,6 +427,7 @@ function __qm_wk_melee_only(s, target)
   if melee_only(s, target) then return true end
   local far = REACH[s.weapon.tag]
   if not far then return false end
+  far = far * (W.army.rule(s).range or 1)
   local d = distance(s, target)
   if d <= far and d >= (NEAREST[s.weapon.tag] or 0) then return false end
   s.temporaryStop, s.aim = 0, 0
@@ -411,7 +437,9 @@ end
 -- Rounds. ---------------------------------------------------------------------------------------------------------------
 local function pick_round(s, target, tag)
   if tag == "missile_launcher" and (not target.weapon or target.wh and (target.wh.armour or 0) >= 2) then return "krak_missile" end
-  if tag == "rupture_cannon" and s.weapon and s.weapon.ammo > 0 then return "rupture_tick" end
+  -- A creature's gun is always full, and its rounds are counted in creature.rounds after each shot.
+  local left = s.creature and (s.creature.rounds and s.creature.rounds[1] or 2) - 1 or s.weapon and s.weapon.ammo or 0
+  if tag == "rupture_cannon" and left > 0 then return "rupture_tick" end
   return tag
 end
 
@@ -451,7 +479,7 @@ end, "mud_and_blood_40000")
 -- Runs before army.lua's, which reads the weapon and the penetration from the source.
 QM.Damage.on(function(s, amount, source)
   local tag
-  if source.kind == "melee" and source.by and source.by.weapon then
+  if source.kind == "melee" and source.by and source.by.weapon and not source.by.creature then
     source.weapon = M.blade(source.by)
     tag = source.weapon:match("^wh_(.+)")
   elseif source.kind == "blast" then
@@ -466,11 +494,29 @@ end, "mud_and_blood_40000:weapons")
 function M.blade(s)
   local held = QM.Weapons.get(s.weapon.tag)
   if held and held.ranged == false then return s.weapon.tag end
-  local unit = s.wh and W.units[s.wh.unit]
+  local unit = s.wh and (s.wh.character and W.units[s.wh.character] or W.units[s.wh.unit])
   local second = unit and unit.also and "wh_" .. unit.also[1]
   local keys = second and QM.Weapons.get(second)
   return keys and keys.ranged == false and second or s.weapon.tag
 end
+
+-- A round that armour on foot sends off: sparks where it struck, a sound, and now and then the words. A vehicle has its own.
+local told = setmetatable({}, { __mode = "k" })
+W.on("bounced", function(s, source)
+  local by = source.by
+  if s.faction ~= "allied" and s.flagged <= 0 or not by or by.x > 9999 then return end
+  local a = math.atan2(by.y - s.y, by.x - s.x)
+  for _ = 1, 3 do
+    local p = {}
+    addParticle(p, "muzzleSpark", s.x + math.cos(a) * 12, s.y + math.sin(a) * 12, a - math.pi / 2 + (love.math.random() - 0.5) * 2)
+    table.insert(player.topParticles, p)
+  end
+  W.sounds.at("metalHit" .. love.math.random(6), s, 0.6, 1.3)
+  if W.now() - (told[s] or -99) > 8 then
+    told[s] = W.now()
+    floatyText(s, "It bounces off")
+  end
+end, "weapons")
 
 -- CUSTOM: QuarterMaster reads the melee keys of the gun in his hands. A helper: melee = "<weapon>" on a class or soldier.
 for _, name in ipairs({ "damage", "skill", "defense" }) do

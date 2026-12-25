@@ -6,7 +6,8 @@
 -- money     a turn; recruits: how many more may join a turn; heal, repair: turns sooner; kit: finds an act
 -- vehicles, equipment   how much of the price is left; card: free support cards a battle
 -- sees      the enemy's targets a turn earlier; shows: what you know of a battle before you choose it
--- mods      what it changes in battles, as in effects.lua, with where = "site", "place" or "all"
+-- from      a site without which the place gives nothing. bridge: one more site that is next door
+-- mods      what it changes in battles, as in effects.lua, with where = "site", "place" or "all". card = true: the army's own big gun
 -- eats      what it gives instead to an army that eats
 local function here(id, n, side) return { id = id, n = n, side = side or "allied", where = "place" } end
 local function all(id, n, side) return { id = id, n = n, side = side or "allied", where = "all" } end
@@ -16,8 +17,8 @@ return {
     customs_row = { tags = { "loot", "parts" }, money = 5, kit = 1 },
     the_lower_habs = { tags = { "people", "town" }, recruits = 3, eats = { money = 4 } },
     relay_hill = { tags = { "vox", "high" }, sees = true },
-    the_long_stair = { tags = { "guns", "fort", "town", "lift" }, mods = { here("reserves", -60) } },
-    berth_nineteen = { tags = { "dock", "loot" }, port = true, vehicles = 0.9 },
+    the_long_stair = { tags = { "guns", "fort", "town", "lift" }, port = true, mods = { here("reserves", -60), { id = "card", n = 1, card = true, side = "allied", where = "place" } } },
+    berth_nineteen = { tags = { "dock", "loot" }, port = true, vehicles_away = 0.9 },
     the_sump = { tags = { "food", "below" }, links = true, money = 1 },
 
     quarry_nine = { tags = { "mine", "parts" }, mods = { all("item", "demolition_satchel") } },
@@ -48,28 +49,31 @@ return {
     clamps_one_and_two = { tags = { "dock", "power" } },
     the_spine = { tags = { "road" }, links = true },
     gate_seven = { tags = { "people", "dock" }, recruits = 2, eats = { money = 4 } },
-    fuel_ring = { tags = { "fuel" }, mods = { all("cooldown", 0.85) } },
+    fuel_ring = { tags = { "fuel" }, mods = { { id = "cooldown", n = 0.75, side = "allied", where = "all", calls = { "airstrike", "supply" } } } },
     the_door = { tags = { "dock", "fort" }, port = true },
 
     the_grain_sea = { tags = { "food", "cover", "open" }, money = 4, hides = true },
     silo_row = { tags = { "food", "rail" }, money = 2 },
     the_dykes = { tags = { "water", "road" }, floods = true },
     tithe_station = { tags = { "food", "dock", "rail" }, port = true, fast = true },
-    harrow_town = { tags = { "people", "town", "road" }, militia = true, eats = { money = 3 } },
+    harrow_town = {
+      tags = { "people", "town", "road" }, bridge = "silo_row", militia = true, mods = { { id = "bring", n = 12, unit = "conscript", side = "allied", where = "place" } },
+      eats = { money = 3 },
+    },
     the_slaughter_yards = { tags = { "food", "bodies" }, heal = 1, eats = { money = 6 } },
 
     the_wells = { tags = { "water" }, mods = { here("morale", 0.85, "axis") } },
     crawler_city = { tags = { "people", "mine", "town" }, links = true, money = 6, eats = { money = 8 } },
     the_tracks = { tags = { "cover", "road" }, mods = { here("cover", 1.2) } },
-    glass_flats = { tags = { "open", "high" }, mods = { here("card_price", -1) } },
-    red_cathedral = { tags = { "shrine", "people" }, guides = true },
+    glass_flats = { tags = { "open", "high" }, mods = { { id = "card_price", n = -1, side = "allied", where = "place", calls = { "airstrike", "artillery" } } } },
+    red_cathedral = { tags = { "shrine", "people" }, guides = true, mods = { here("hidden", 0.8) } },
     last_pump = { tags = { "water", "dock" }, port = true },
 
     station_cold_ear = { tags = { "vox" }, shows = "card" },
     hook_harbour = { tags = { "dock", "loot" }, port = true },
     the_blue_steps = { tags = { "high" }, warns = true },
     under_ice = { tags = { "below", "people", "food" }, links = true, eats = { money = 3 } },
-    the_lead = { tags = { "water", "road" }, money = 1 },
+    the_lead = { tags = { "water", "road" }, money = 1, mods = { here("resource", -2, "axis") } },
     widows_light = { tags = { "vox", "high" }, recruits = 1 },
 
     line_forty = { tags = { "parts", "guns", "power" }, port = true, tank = 8 },
@@ -81,7 +85,7 @@ return {
 
     the_delta = { tags = { "food", "water", "medicine" }, heal = 1 },
     kettle_trail = { tags = { "road" }, tanks = true },
-    the_green_temple = { tags = { "shrine", "psychic" }, mods = { here("psychic", 1.5) } },
+    the_green_temple = { tags = { "shrine", "psychic" }, mods = { here("psychic", 1.5), here("psychic", 1.5, "axis") } },
     camp_mercy = { tags = { "medicine", "people" }, heal = 1, half_wounds = true, eats = { money = 3 } },
     the_burn = { tags = { "open", "air", "dock" }, port = true, air = true },
     listening_tree = { tags = { "vox", "cover" }, guides = true },
@@ -94,23 +98,25 @@ return {
     the_orbital_tether = { tags = { "dock" }, port = true, lesson = "vehicles" },
 
     the_penitent_hour = { tags = { "loot", "guns" }, kit = 1 },
-    the_green_third = { tags = { "camp" }, recruits = 2, allies = true },
+    the_green_third = {
+      tags = { "camp" }, recruits = 2, allies = true, mods = { { id = "bring", n = 8, unit = "slugga_boy", side = "allied", where = "place" } }, eats = {},
+    },
     cold_storage = { tags = { "people" }, recruits = 2, eats = { money = 4 } },
     the_seam = { tags = { "road" }, port = true },
     the_nest = { tags = { "nest" }, nest = true },
     the_engine_that_works = { tags = { "power" }, steers = true },
 
     da_gate = { tags = { "loot", "fort", "dock" }, port = true, money = 4 },
-    mek_row = { tags = { "parts" }, equipment = 0.8 },
+    mek_row = { tags = { "parts" }, equipment = 0.7 },
     da_ring = { tags = { "camp" }, ring = true },
     da_track = { tags = { "open", "road" }, mods = { all("vehicle_speed", 1.1) } },
-    squig_town = { tags = { "food", "camp" }, eats = { money = 5 } },
+    squig_town = { tags = { "food", "camp" }, mods = { { id = "bring", n = 4, unit = "squig_herd", side = "allied", where = "all" } }, eats = { money = 5 } },
     da_pile = { tags = { "high", "camp" }, flag = true },
   },
 
   -- What the place itself gives to whoever holds more of its sites than anybody else.
   places = {
-    vesper_ix = { recruits = 2 },
+    vesper_ix = { recruits = 2, from = "the_lower_habs" },
     bridle = { frees = true },
     gants_furnace = { vehicles = 0.8, fuel = true },
     saint_orlans_rest = { card = 1, eats = { money = 6 } },

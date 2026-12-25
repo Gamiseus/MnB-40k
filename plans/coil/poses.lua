@@ -84,4 +84,14 @@ return {
       midL = { turn = 24, h = 2 }, midR = { turn = -24, h = 2 }, midfore = { turn = 60, h = 2 }, claw = { turn = 20, h = 1 }, back = { turn = -34, h = 2 }, backfore = { turn = 60, h = 2 }, backblade = { turn = 24, h = 1 },
       tail1 = 150, tail = { bends = { 20, 20, 24, 26, 28, 30, 22, 10, 4, 4, 8, 14, 20, 26, 28, 30 }, h = 1 }, wound = { hide = false } },
   },
+  -- Dazed: the coil comes loose and the blades lie on the ground.
+  stun = { every = 0.45,
+    { chest = { turn = 12, h = 6 }, head = { turn = 28, y = 1, h = 5 }, mandible = 16, armL = -20, armR = 6, forearm = 30, mid = 14, midfore = 24, back = 8, backfore = 20, blade = { turn = 14, h = 3 }, claw = { turn = 14, h = 3 }, backblade = { h = 3 }, tail1 = 40, tail = { bend = 110 } },
+    { chest = { turn = -8, h = 6 }, head = { turn = -20, y = 1.5, h = 5 }, mandible = 16, armL = 6, armR = -20, forearm = 30, mid = 14, midfore = 24, back = 8, backfore = 20, blade = { turn = 14, h = 3 }, claw = { turn = 14, h = 3 }, backblade = { h = 3 }, tail1 = 50, tail = { bend = 125 } },
+  },
+  -- The tail lashes about.
+  held = { every = 0.13,
+    { chest = 14, head = -26, mandible = 28, armL = 34, forearmL = 40, armR = -20, midL = 20, midR = -24, backL = 14, backR = -14, tail1 = 200, tail = { bend = 260, wave = { 40, 1, 0 } } },
+    { chest = -14, head = 26, mandible = 6, armR = 34, forearmR = 40, armL = -20, midR = 20, midL = -24, backR = 14, backL = -14, tail1 = 230, tail = { bend = 260, wave = { 40, 1, 0.5 } } },
+  },
 }

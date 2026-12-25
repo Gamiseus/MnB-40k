@@ -24,6 +24,7 @@ local TIRED = 6                            -- how much less anybody wants a site
 local LAST_SITE = 3                        -- times the usual garrison, when you start with a single site
 local EMPTY = 0.12                         -- the share that nobody holds
 local NEST_EVERY = 6                       -- turns between the attacks out of the nest on the space hulk
+local RIGGED = 0.4                         -- what is left of those who take a site that is full of explosives
 local PEOPLE_EVERY = 6                     -- turns between the crowds at the gate, a thousand people each
 local MOB_EVERY = 10                       -- turns between the mobs that join whoever holds their moon
 
@@ -49,7 +50,7 @@ return function(C)
       local near
       if a ~= b and x.place == y.place then
         local step = math.abs(x.nr - y.nr)
-        near = step == 1 or step == 5 or x.gives.links or y.gives.links
+        near = step == 1 or step == 5 or x.gives.links or y.gives.links or x.gives.bridge == b or y.gives.bridge == a
       elseif a ~= b then
         near = x.gives.port and y.gives.port
           and (PLACES[x.place].system == PLACES[y.place].system or a == "the_long_deck" or b == "the_long_deck")
@@ -107,10 +108,34 @@ return function(C)
     end
     return best
   end
-  --- How many of a site's neighbours a side holds.
+  -- The seam lies between the first three wrecks of the hulk and the last two.
+  local function half(id) return info[id].place == "mother_of_splinters" and id ~= "the_seam" and (info[id].nr < 4 and 1 or 2) or nil end
+  --- Whether a side gets from one site to the next. Clamps, doors and gaps that you hold stand in an enemy's way.
+  function C.way(c, from, to, side)
+    if side == "you" then return true end
+    local a, b = info[from].place, info[to].place
+    if a ~= b then return not ((a == "pilgrim_anchorage" or b == "pilgrim_anchorage") and C.holds(c, "clamps_one_and_two")) end
+    if to == "the_spine" and C.holds(c, to) then return false end
+    return not (half(from) and half(to) and half(from) ~= half(to) and C.holds(c, "the_seam"))
+  end
+  -- A site of yours that an enemy can't get at: beyond the seam, or the cells while the whole prison round them is yours.
+  local function out_of_reach(c, side, id)
+    if not C.holds(c, id) then return false end
+    if id == "block_omega" then return C.omega_safe(c) end
+    if not half(id) or not C.holds(c, "the_seam") then return false end
+    for _, other in ipairs(list) do if half(other) == half(id) and C.owner(c, other) == side then return false end end
+    return true
+  end
+  --- Whether what you keep in Block Omega is safe: you hold all of Bridle.
+  function C.omega_safe(c)
+    if not c.places.bridle then return false end
+    local _, n = C.majority(c, "bridle")
+    return n.you == 6 and C.gives(c, "block_omega")
+  end
+  --- How many of a site's neighbours a side holds, and can come from.
   function C.beside(c, site, side)
     local n = 0
-    for _, id in ipairs(info[site].next) do if C.owner(c, id) == side then n = n + 1 end end
+    for _, id in ipairs(info[site].next) do if C.owner(c, id) == side and C.way(c, id, site, side) then n = n + 1 end end
     return n
   end
 
@@ -132,6 +157,8 @@ return function(C)
     return out
   end
 
+  --- A site that nobody holds yet.
+  function C.new_site() return { garrison = 0, damage = 0, since = BEFORE, battles = 0, dead = 0 } end
   function C.start_front(c)
     local o, all = c.options, {}
     for _, place in ipairs(places) do
@@ -141,7 +168,7 @@ return function(C)
     end
     for _, id in ipairs(list) do
       if c.places[info[id].place] then
-        c.sites[id] = { garrison = 0, damage = 0, since = BEFORE, battles = 0, dead = 0 }
+        c.sites[id] = C.new_site()
         if not SITES.places[info[id].place].nobody then all[#all + 1] = id end
       end
     end
@@ -290,6 +317,10 @@ return function(C)
     local eats = C.own(c).eats
     local function count(gives, id, damage)
       gives = eats and gives.eats or gives
+      if gives.from and not (C.holds(c, gives.from) and C.gives(c, gives.from)) then return end
+      -- Whoever you have let down there doesn't join you any more.
+      local place = c.places[info[id] and info[id].place or id]
+      if gives.recruits and place and place.abandoned then t.recruits = t.recruits - gives.recruits end
       for key in pairs({ money = 1, recruits = 1, heal = 1, repair = 1, kit = 1, card = 1 }) do
         t[key] = t[key] + (gives[key] or 0) * (key == "money" and 1 - damage * 0.2 or 1)
       end
@@ -328,7 +359,8 @@ return function(C)
     for _, e in ipairs(t.mods) do
       local where = info[e.from] and info[e.from].place or e.from
       if e.mod.where == "all" or (e.mod.where == "place" and where == offer.place) or e.from == offer.site then
-        add(e.mod.id, e.mod.n, e.from, e.mod.side)
+        local gun = e.mod.id == "card" and e.mod.card and C.own(c).gets.favour
+        if e.mod.id ~= "card" or gun then add(e.mod.id, e.mod.n, e.from, e.mod.side, { calls = e.mod.calls, unit = e.mod.unit, card = gun }) end
       end
     end
     if t.card > 0 then add("card", t.card, t.has.saint_orlans_rest and "saint_orlans_rest" or "gants_chair") end
@@ -337,15 +369,30 @@ return function(C)
       if info[id].place == offer.place and C.holds(c, id) and C.gives(c, id) then add("no_surprise", true, id) end
     end
     if offer.kind == "attack" then
-      for _, id in ipairs({ "the_gardens", "the_grain_sea" }) do
+      for _, id in ipairs({ "the_gardens", "the_grain_sea", "the_warren", "under_ice" }) do
         if info[id].place == offer.place and id ~= offer.site and C.holds(c, id) then add("hidden", 0.6, id) end
       end
     end
+    if offer.site == "crawler_city" and C.holds(c, "last_pump") and offer.kind == "attack" then add("knows", true, "last_pump") end
+    if offer.place == "vesper_ix" and not C.holds(c, "relay_hill") and (W.conditions == nil or W.conditions.may("the_signal_is_loud")) and C.own(c).orders then
+      add("condition", "the_signal_is_loud", "relay_hill")
+    end
+    -- A store that has burned down is missed by the enemies too, and fuel goes only where you let it.
+    if offer.against and not C.side(c, offer.against).eats then
+      local dry = (c.no_fuel or 0) > c.turn and "tank_farm_six" or C.holds(c, "the_causeway") and "the_causeway"
+      if dry then add("breakdowns", true, dry, "axis") end
+    end
+    if (c.hungry or 0) > c.turn then add("morale", 0.9, "silo_row", "axis") end
     -- Two worlds that nothing heavy gets to unless somebody keeps the way open, and one with a single landing field.
     if offer.place == "thornmere" then
       if not C.holds(c, "kettle_trail") then add("no_tanks", true, "kettle_trail") end
       if not C.holds(c, "the_burn") then add("no_air", true, "the_burn") end
-    elseif offer.place == "lament" and c.sites.the_orbital_tether.damage == 3 then add("no_vehicles", true, "the_orbital_tether") end
+      if offer.against and C.owner(c, "kettle_trail") ~= offer.against then add("no_tanks", true, "kettle_trail", "axis") end
+      if offer.against and C.owner(c, "the_burn") ~= offer.against then add("no_air", true, "the_burn", "axis") end
+    elseif offer.place == "lament" and c.sites.the_orbital_tether.damage == 3 then
+      add("no_vehicles", true, "the_orbital_tether")
+      add("no_vehicles", true, "the_orbital_tether", "axis")
+    end
     if c.flares_off and offer.place == "gants_furnace" then add("condition", "night", "flare_field") end
     if c.light_out then
       add("no_reserves", true, "widows_light")
@@ -412,7 +459,7 @@ return function(C)
     local t, mobs = C.tally(c), C.side(c, side).mobs
     for _, id in ipairs(list) do
       local s, place = c.sites[id], info[id].place
-      if s and s.owner ~= side and not taken[id] and not (s.closed and s.closed > c.turn) and C.is_open(c, place) and not SITES.places[place].nobody and (s.owner or s.battles > 0 or worth(c, side, id) > 0) then
+      if s and s.owner ~= side and not taken[id] and not out_of_reach(c, side, id) and not (s.closed and s.closed > c.turn) and C.is_open(c, place) and not SITES.places[place].nobody and (s.owner or s.battles > 0 or worth(c, side, id) > 0) then
         local n = 2 + worth(c, side, id) + C.commander_wants(c, side, id)
         n = n + (C.beside(c, id, side) > 0 and 2.5 or 0) + (C.majority(c, place) == side and 1 or 0)
         n = n - C.garrison(c, id) * BLIND / ATTACK[c.act] * 3 * C.ground(c, id)
@@ -465,8 +512,8 @@ return function(C)
   function C.seen_plans(c)
     local t = C.tally(c)
     if t.has.sees or (c.sees_until or 0) >= c.turn then return c.plans, c.next_plans end
-    local out = {}
-    for _, p in ipairs(c.next_plans or {}) do if C.shows_himself(c, p.side) then out[#out + 1] = p end end
+    local out, coast = {}, C.holds(c, "the_blue_steps") and C.gives(c, "the_blue_steps")
+    for _, p in ipairs(c.next_plans or {}) do if C.shows_himself(c, p.side) or coast and info[p.site].place == "whitewake" then out[#out + 1] = p end end
     return c.plans, out
   end
 
@@ -481,6 +528,13 @@ return function(C)
     return won, C.round(attack * (1 - (won and winner or loser))), C.round(defence * (1 - (won and loser or winner)))
   end
 
+  --- The charges you left somewhere go off under whoever moves in. Gives the share of his troops that is still standing.
+  function C.go_off(c, id, side)
+    c.sites[id].barren, c.sites[id].barren_act = c.turn + 99, c.act
+    C.damage(c, id, 1)
+    C.say(c, "The charges you left at {site} went off when {enemy} moved in.", { site = C.site_name(id), enemy = side and C.called(c, side) or "others" })
+    return RIGGED
+  end
   local function resolve(c, p)
     local s, e, id = c.sites[p.site], c.sides[p.side], p.site
     local owner, before = s.owner, C.garrison(c, p.site)
@@ -489,12 +543,7 @@ return function(C)
     local won, left, stays = C.clash(c, strength, held, C.ground(c, id))
     left = C.round(p.points * left / math.max(strength, 1))
     stays = C.round(before * math.min(1, stays / math.max(held, 1)))
-    if s.rigged and won then
-      left = C.round(left * 0.4)
-      s.barren, s.barren_act = c.turn + 99, c.act
-      C.damage(c, id, 1)
-      C.say(c, "The charges you left at {site} went off when {enemy} moved in.", { site = C.site_name(id), enemy = C.called(c, p.side) })
-    end
+    if s.rigged and won then left = C.round(left * C.go_off(c, id, p.side)) end
     e.strength = math.max(0, e.strength - p.points)
     s.dead = s.dead + C.round((p.points - left + before - stays) / 10)
     s.battles, s.last, s.fought = s.battles + 1, c.turn, { p.side, owner }
@@ -569,8 +618,9 @@ return function(C)
         if s.owner == "you" then C.say(c, "Creatures from the Nest came out at night and killed part of your garrison at {site}.", { site = C.site_name(id) }) end
       end
     end
-    if C.holds(c, "gate_seven") and c.turn % PEOPLE_EVERY == 0 and c.totals.people then
+    if C.holds(c, "gate_seven") and c.turn % PEOPLE_EVERY == 0 and not C.own(c).eats then
       C.add(c, "people", 1000, "New arrivals at Gate Seven")
+      c.sees_until = math.max(c.sees_until or 0, c.turn + 2)
       c.sites.gate_seven.garrison = math.max(0, c.sites.gate_seven.garrison - 10)
     end
     local mob = C.own(c).gets.mob

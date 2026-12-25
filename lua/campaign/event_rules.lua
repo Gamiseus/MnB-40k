@@ -30,6 +30,7 @@ return function(C)
   local function later(c, mod, why) C.later(c, mod, { why = why }) end
   local function site(c, id) return { site = id, name = C.site_name(id), place = C.place_name(C.place_of(id)) } end
   local gone = C.part_with
+  local MOB = 12                           -- how many a mob is that leaves
   local function new_leader(c, p)
     local old = C.leader(c)
     if old then
@@ -215,12 +216,14 @@ return function(C)
       end },
       { id = "keep", name = "Keep them together", run = function(c, x)
         C.person(c, x.other_id).group = person(c, x).group
+        x.fought = c.fought + 3
         C.due(c, 3, "soldiers_havent_got_since", "after", x)
       end },
     },
     parts = { after = function(c, x)
       local p, other = person(c, x), C.person(c, x.other_id)
       if not p or not other then return end
+      if c.fought < x.fought then C.due(c, 1, "soldiers_havent_got_since", "after", x) return end
       if chance(c, 0.5) then
         p.friend, other.friend, p.together, other.together = other.id, p.id, 8, 8
         C.trait(c, p, "old_friends")
@@ -329,7 +332,7 @@ return function(C)
       { id = "look", name = "Have a look", run = function(c, x)
         local side = eater(c)
         if side and chance(c, 0.5) then
-          C.extra_offer(c, { type = "infestation", site = x.site, against = side, turns = 1, must = false, points = 300, win = { strength = -60, money = 10 }, loss = { gone = 4 }, left = { gone = 4 }, why = "The tapping in the walls near {site} was a nest.", gain = "Nobody taps on your walls any more.", leave = "They come out at night and take four of your people." }, { why = "The tapping in the walls" })
+          C.extra_offer(c, { type = "infestation", site = x.site, against = side, turns = 1, must = true, points = 300, win = { strength = -60, money = 10 }, loss = { gone = 4 }, left = { gone = 4 }, why = "The tapping in the walls near {site} was a nest.", gain = "Nobody taps on your walls any more.", leave = "They come out at night and take four of your people." }, { why = "The tapping in the walls" })
           C.say(c, "It was a nest, and now it's awake.")
         else
           C.later(c, { id = "start", n = "inside", site = x.site, text = "There's a tunnel into the site." }, { why = "The tapping in the walls" })
@@ -407,11 +410,11 @@ return function(C)
   R.fighting_army_own_kind = {
     talks = true, about = "It's {name}.", when = function(c) return own_kind(c) and someone(c) end,
     choices = {
-      { id = "let_him", name = "Let him send a message", run = function(c)
-        if chance(c, 0.6) then C.later(c, { id = "mutinous", n = true, army = true, text = "He has written to his friend on the other side." }, { why = "A message", side = own_kind(c) }) end
+      { id = "let_him", name = "Let him send a message", run = function(c, x)
+        if chance(c, 0.6) then C.later(c, { id = "mutinous", n = true, who = x.id, army = true, text = "He has written to his friend on the other side." }, { why = "A message", side = own_kind(c) }) end
       end },
-      { id = "forbid", name = "Forbid it", run = function(c)
-        if chance(c, 0.6) then C.later(c, { id = "mutinous", n = true, army = true, secret = true, text = "He sent a message anyway." }, { why = "A message you had forbidden", side = own_kind(c) }) end
+      { id = "forbid", name = "Forbid it", run = function(c, x)
+        if chance(c, 0.6) then C.later(c, { id = "mutinous", n = true, who = x.id, army = true, secret = true, text = "He sent a message anyway." }, { why = "A message you had forbidden", side = own_kind(c) }) end
       end },
     },
   }
@@ -463,7 +466,7 @@ return function(C)
       local p = x.id and C.person(c, x.id)
       c.spares = nil
       if p then gone(c, p) end
-      C.say(c, "Somebody from command has come to count the six tanks. He took back what was left of them.")
+      C.say(c, "Somebody from Command has come to count the six tanks. He took back what was left of them.")
     end },
   }
   R.get_box_medals_more = {
@@ -521,7 +524,7 @@ return function(C)
     about = "It's {name}.", when = function(c) return c.fought >= 3 and someone(c, function(p) return not p.kit end) end,
     choices = {
       { id = "keep", name = "Let him keep it", text = "He can use it.", run = function(c, x)
-        C.find_kit(c, true, "A card game")
+        C.find_kit(c, true, "A card game", nil, person(c, x))
         C.equip(c, #c.stock, x.id)
       end },
       { id = "give_back", name = "Make him give it back", text = "The section it came from joins you for one battle.", now = { later = { { id = "bring", unit = "line", n = 8, text = "A section has come to thank you." } } } },
@@ -534,7 +537,7 @@ return function(C)
       { id = "fighting", name = "Show him the fighting", run = function(c)
         if chance(c, 0.35) then
           C.add(c, "standing", -1, "A general who died at the front")
-          C.say(c, "The general was killed at the front, and command wants to know whose idea that was.")
+          C.say(c, "The general was killed at the front, and Command wants to know why he was there.")
         else
           c.favours = (c.favours or 0) + 1
           C.effect(c, { money = 30, recruits = 6, say = "The general has survived the front, and sends you more supplies." }, { why = "A general's visit" })
@@ -608,7 +611,7 @@ return function(C)
     choices = {
       { id = "look", name = "Go and look", text = "It takes a turn. Half of the time he's right, and you can join in on either side.", run = function(c)
         if chance(c, 0.5) then
-          local at = some_site(c, function(s) return s.owner ~= nil end)
+          local at = some_site(c, function(s, i) return s.owner ~= nil and C.place_of(i) ~= c.last_place end) or some_site(c, function(s) return s.owner ~= nil end)
           for _, side in ipairs(C.enemies(c)) do
             C.extra_offer(c, { type = "meeting_engagement", site = at, against = side, turns = 3, win = { totals = { noise = 1 }, money = 25 }, why = "There really is a bigger fight at {site}. You could join in against {enemy}.", gain = "A proper fight, and whatever is lying around afterwards.", leave = "It'll be over soon." }, { why = "A bigger fight" })
           end
@@ -683,13 +686,13 @@ return function(C)
         if chance(c, 0.6) then
           C.join(c, "line", 5)
           C.effect(c, { totals = { noise = 1 }, say = "You won, and the mob does what you say again." }, { why = "A fight at the camp" })
-        else C.effect(c, { totals = { mobs = -1 }, gone = 8, say = "You lost, and some of your own Boyz went with them." }, { why = "a fight at the camp" }) end
+        else C.effect(c, { totals = { mobs = -1 }, gone = MOB, say = "You lost, and some of your own Boyz went with them." }, { why = "a fight at the camp" }) end
       end },
       { id = "let_go", name = "Let them go", run = function(c)
         C.effect(c, { totals = { mobs = -1 } }, { why = "A mob that left" })
         local left = 0
         for _, p in ipairs(C.those(c, function(q) return C.is_fit(c, q) and q.unit == W.armies[c.sides.you.army].roles.line and q.id ~= c.leader end)) do
-          if left < 8 then gone(c, p) left = left + 1 end
+          if left < MOB then gone(c, p) left = left + 1 end
         end
         C.due(c, 6 + roll(c, 8), "mobs_hasnt_decent_fight", "met", {})
       end },
@@ -752,7 +755,7 @@ return function(C)
   R.something_swarm_ate_infected = {
     again = 25, when = function(c) return c.fought >= 3 and {} end,
     choices = {
-      { id = "empty", name = "Empty the pool", run = function(c) c.pool_closed = c.turn + 2 end },
+      { id = "empty", name = "Empty the pool", run = function(c) c.pool_closed = c.turn + 1 end },
       { id = "leave", name = "Leave it alone", run = function(c)
         local p = C.join(c, "elite", 1, { rank = 3 })[1]
         p.wild, p.better = true, "tougher"

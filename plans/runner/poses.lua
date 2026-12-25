@@ -12,6 +12,34 @@ return {
     { from = "walk:1", mirror = true },
     { from = "walk:2", mirror = true },
   },
+  -- Bent low, long strides, the body thrown from side to side.
+  run = { step = 16,
+    { legL = { to = { 9.5, 17 } }, legR = { to = { 9, -17 } }, footR = { h = 5 }, chest = { turn = 10, long = 1.06, y = 1 }, head = { turn = -10, y = 1 }, bladeL = -8, bladeR = 16, tail = { bend = 40 } },
+    { legL = { to = { 10.5, 1 } }, legR = { to = { 13.5, 3 } }, footR = { h = 6 }, chest = { y = 3, long = 1.02 }, head = { y = 1 }, blade = 18, tail = { bend = 6 } },
+    { from = "run:1", mirror = true },
+    { from = "run:2", mirror = true },
+  },
+  -- In the air the legs trail behind. What has wings beats them in its own file.
+  fly = { every = 0.11,
+    { leg = { to = { 6.5, -24 } }, thigh = { h = 8 }, shin = { h = 8 }, foot = { h = 8 }, chest = { y = -1.5 }, tail = { bend = 12 } },
+    { leg = { to = { 6.5, -24 } }, thigh = { h = 8 }, shin = { h = 8 }, foot = { h = 8 }, chest = { y = -0.5 }, tail = { bend = 4 } },
+    { leg = { to = { 6, -25 } }, thigh = { h = 8 }, shin = { h = 8 }, foot = { h = 8 }, chest = { y = 1.5 }, tail = { bend = -8 } },
+    { leg = { to = { 6, -25 } }, thigh = { h = 8 }, shin = { h = 8 }, foot = { h = 8 }, chest = { y = 0.5 } },
+  },
+  -- On the spot it hangs upright: the body shorter, the legs drawn up under it.
+  hover = { every = 0.11,
+    { leg = { to = { 9, -9 } }, thigh = { h = 8 }, shin = { h = 6 }, foot = { h = 6 }, chest = { y = -1.5, long = 0.94 }, tail = { bend = 30 } },
+    { leg = { to = { 9, -9 } }, thigh = { h = 8 }, shin = { h = 6 }, foot = { h = 6 }, chest = { y = -0.5, long = 0.94 }, tail = { bend = 24 } },
+    { leg = { to = { 9.5, -10 } }, thigh = { h = 8 }, shin = { h = 6 }, foot = { h = 6 }, chest = { y = 1.5, long = 0.94 }, tail = { bend = 12 } },
+    { leg = { to = { 9.5, -10 } }, thigh = { h = 8 }, shin = { h = 6 }, foot = { h = 6 }, chest = { y = 0.5, long = 0.94 }, tail = { bend = 18 } },
+  },
+  -- Flat on the ground, the head drawn in and the arms over it.
+  cower = { every = 0.5,
+    { leg = { to = { 9.5, 1 } }, chest = { y = -3, long = 0.86, h = 5 }, head = { y = -3.5, long = 0.9, h = 4 }, mandible = { turn = -10, h = 4 }, arm = { turn = -40, h = 5 }, forearm = { turn = -34, h = 5 }, blade = { turn = -26, order = 46, h = 6 },
+      mid = { turn = -18, h = 4 }, midfore = { h = 4 }, claw = { h = 3 }, tail = { bend = 130, h = 3 }, tailtip = { h = 2 } },
+    { from = "cower:1", chest = { y = -3.8, turn = 2, long = 0.84, h = 5 }, head = { y = -3.5, turn = 7, long = 0.9, h = 4 }, tail = { bend = 142, h = 3 } },
+  },
+
 
   slash = { hit = 3, times = { 0.14, 0.13, 0.08, 0.22 }, with = "armL",
     { chest = 6, head = -4, armL = 12, forearmL = 20, bladeL = 10, tail = { bend = -14 } },
@@ -24,6 +52,19 @@ return {
     { chest = { y = -2 }, head = { y = -2, size = 1.06 }, mandible = 26, arm = 10, tail = { bend = 16 } },
     { chest = { y = 3 }, head = { y = 3.5, long = 1.08 }, mandible = -10, arm = 16, tail = { bend = -10 } },
     { chest = { y = 1 }, head = { y = 1 }, mandible = -4, arm = 6 },
+  },
+  -- Down on its legs, off the ground at full length, and onto its prey with both blades.
+  leap = { warn = 1, act = 2, hit = 4, after = 5, times = { 0.2, 0.14, 0.16, 0.1, 0.2 }, with = "blade",
+    { leg = { to = { 14.5, 1 } }, chest = { y = -6, long = 0.88 }, head = { y = -1.5 }, arm = 16, forearm = 34, blade = 18, mid = -10, tail = { bend = 44 } },
+    { leg = { to = { 6.5, -28 } }, foot = { h = 5 }, chest = { y = 3, long = 1.14 }, head = { y = 2 }, mandible = 20, arm = 44, forearm = 56, blade = { turn = 34, long = 1.05, order = 46 }, mid = 34, tail = { bend = -6 } },
+    { leg = { to = { 13, -4 } }, foot = { h = 9 }, chest = { y = 2, size = 1.06 }, head = { y = 2 }, mandible = 30, arm = 4, forearm = 62, blade = { turn = 10, long = 1.05, order = 46 }, mid = 10, tail = { bend = 20 } },
+    { leg = { to = { 13, 15 } }, chest = { y = 5, long = 1.04 }, head = { y = 1.5 }, mandible = -8, arm = { turn = -56, long = 1.1 }, forearm = { turn = 44, long = 1.25 }, blade = { turn = -10, long = 1.15, order = 46 }, mid = 24, tail = { bend = -26 } },
+    { leg = { to = { 14, 9 } }, chest = { y = -1, long = 0.93 }, arm = -34, forearm = 6, blade = { turn = -22, order = 46 }, tail = { bend = 20 } },
+  },
+  -- What holds a gun braces against its kick.
+  fire = { hit = 1, times = { 0.07, 0.12 },
+    { chest = { y = -2.6, turn = 4 }, head = { y = -0.6, turn = -6 }, mandible = 14, tail = { bend = 30 } },
+    { chest = { y = -1.2, turn = 2 }, tail = { bend = 12 } },
   },
 
   -- The whole mind speaks through it: everything it has is flung open.
@@ -58,5 +99,15 @@ return {
     { chest = { turn = 26, y = -1, h = 6 }, head = { turn = 14, h = 5 }, mandible = 18, armL = 46, forearmL = 40, armR = 20, forearmR = 30, bladeR = 20, mid = 26, legL = { to = { 17, -2 } }, legR = { to = { 10, -10 } }, tail = { bend = -20, h = 4 } },
     { chest = { turn = 38, h = 2 }, head = { turn = 34, y = 1, h = 2 }, mandible = { turn = 24, h = 2 }, armL = { turn = 40, h = 2 }, forearmL = { turn = 62, h = 2 }, armR = { turn = -14, h = 2 }, forearmR = { turn = 52, h = 2 },
       blade = { turn = 18, h = 1 }, mid = { turn = 34, h = 2 }, midfore = { turn = 30, h = 2 }, claw = { h = 1 }, legL = { to = { 20, -4 } }, legR = { to = { 9, -16 } }, leg = { h = 1 }, tail = { bend = 70, h = 1 }, tailtip = { h = 1 }, wound = { hide = false } },
+  },
+  -- Dazed: it sways on its feet, the head and the blades hanging.
+  stun = { every = 0.4,
+    { leg = { to = { 14, 3 } }, chest = { turn = 9, y = -1, h = 8 }, head = { turn = 26, y = 1, h = 6 }, mandible = 18, armL = -26, armR = -8, forearm = 24, blade = { turn = 14, h = 5 }, claw = -14, tail = { bend = -50, h = 3 } },
+    { leg = { to = { 14, 3 } }, chest = { turn = -7, y = -1, h = 8 }, head = { turn = -18, y = 2, h = 6 }, mandible = 18, armL = -8, armR = -26, forearm = 24, blade = { turn = 14, h = 5 }, claw = -14, tail = { bend = 50, h = 3 } },
+  },
+  -- In somebody's grip: off its feet, all of it thrown from side to side.
+  held = { every = 0.13,
+    { legL = { to = { 15, -10 } }, legR = { to = { 7, -20 } }, thigh = { h = 9 }, shin = { h = 9 }, foot = { h = 9 }, chest = { turn = 13 }, head = { turn = -24, y = 1 }, mandible = 30, armL = 30, forearmL = 40, bladeL = 16, armR = -22, claw = 20, tail = { bend = 80 } },
+    { legL = { to = { 7, -20 } }, legR = { to = { 15, -10 } }, thigh = { h = 9 }, shin = { h = 9 }, foot = { h = 9 }, chest = { turn = -13 }, head = { turn = 24, y = 1 }, mandible = 8, armR = 30, forearmR = 40, bladeR = 16, armL = -22, claw = -10, tail = { bend = -80 } },
   },
 }

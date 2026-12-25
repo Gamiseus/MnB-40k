@@ -3,7 +3,7 @@ return {
   backgrounds = {
     guard_deserter = {
       id = "guard_deserter", nr = 1, name = "Guard deserter",
-      text = "You ran from a battle with four other soldiers, and your old regiment is looking for all of you. You ran because your own artillery was shelling you by mistake, and command is covering that up. You can use what you know to clear your name, or sell it.",
+      text = "You ran from a battle with four other soldiers, and your old regiment is looking for all of you. You ran because your own artillery was shelling you by mistake, and Command is covering that up. You can use what you know to clear your name, or sell it.",
     },
     a_rogue_traders_unwanted_heir = {
       id = "a_rogue_traders_unwanted_heir", nr = 2, name = "A rogue trader's unwanted heir",

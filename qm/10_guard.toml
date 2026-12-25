@@ -1,8 +1,116 @@
 #:schema https://gamiseus.github.io/schemas/qm.schema.json
-# Astra Militarum: resource, buffs, shells, support cards, vehicles and sound lines.
+# Astra Militarum: what Orders and skills give, and what its people throw, lay and call in.
 
 [manifest]
 version = "0.1.0"
+
+# Orders and skills. lua/guard.lua and lua/guard_units.lua hand these out and take them away, so none runs out by itself.
+# Take Cover!, Fix Bayonets! and Duty and Honour! are in the Lua, since no number here says them.
+[buffs.move_move_move]
+name = "Move! Move! Move!"
+time = "lasting"
+stack = false
+move_bonus = 35
+pin_resist = 100
+
+# Held while he stands still.
+[buffs.take_aim]
+name = "Take Aim!"
+time = "lasting"
+stack = false
+skill_bonus = 25
+
+[buffs.charging]
+name = "Charge"
+time = "lasting"
+stack = false
+move_bonus = 40
+pin_resist = 100
+
+[buffs.hold_fast]
+name = "Hold Fast"
+time = "lasting"
+stack = false
+pin_resist = 100
+
+[buffs.not_one_step]
+name = "Not One Step"
+time = "lasting"
+stack = false
+pin_resist = 100
+
+[buffs.stimms]
+name = "Stimms"
+time = "lasting"
+stack = false
+pin_resist = 100
+move_bonus = 15
+
+[buffs.breach]
+name = "Breach"
+time = "lasting"
+stack = false
+move_bonus = 30
+pin_resist = 60
+
+[buffs.litany]
+name = "Litany"
+time = "lasting"
+stack = false
+pin_resist = 100
+
+[buffs.hidden]
+name = "Hidden"
+time = "lasting"
+stack = false
+stealth = 100
+
+# What a unit always has. lua/guard_units.lua says which.
+[buffs.steady]
+name = "Steady"
+time = "lasting"
+stack = false
+pin_resist = 20
+aura = { radius = 180 }
+
+[buffs.never_pinned]
+name = "Too big to pin"
+time = "lasting"
+stack = false
+pin_resist = 100
+
+# What a regiment is like: factions/guard.lua, `origins`, says which.
+[buffs.in_line]
+name = "In line"
+time = "lasting"
+stack = false
+skill_bonus = 33
+
+[buffs.out_of_line]
+name = "Out of line"
+time = "lasting"
+stack = false
+skill_bonus = -15
+
+[buffs.long_coats]
+name = "Long coats"
+time = "lasting"
+stack = false
+move_bonus = -12
+
+# What Deep Mud takes off.
+[buffs.used_to_mud]
+name = "Used to mud"
+time = "lasting"
+stack = false
+move_bonus = 20
+
+[buffs.on_foot]
+name = "On foot"
+time = "lasting"
+stack = false
+skill_bonus = -10
+pin_resist = -10
 
 # An explosion has its weapon's id, so that armour knows what hit it.
 [[explosions]]
@@ -15,3 +123,128 @@ id = "frag_grenade"
 sprite = "assets/weapons/top_wh_frag_grenade.png"
 explosion = "frag_grenade"
 range = 300
+
+[[explosions]]
+id = "krak_grenade"
+based_on = "at_grenade"
+at_damage = 140
+at_radius = 60
+frag_damage = 140
+frag_radius = 22
+blast_radius = 0
+blast_damage = 0
+demo_radius = 45
+size = 0.8
+
+[[ordnance]]
+id = "krak_grenade"
+sprite = "assets/weapons/top_wh_krak_grenade.png"
+explosion = "krak_grenade"
+range = 240
+impact = true
+
+[[ordnance]]
+id = "smoke_grenade"
+sprite = "assets/weapons/top_wh_smoke_grenade.png"
+explosion = "smoke"
+range = 320
+
+# It only cracks open: what the gas does is in lua/guard_support.lua.
+[[explosions]]
+id = "gas_grenade"
+based_on = "frag"
+frag_damage = 1
+frag_radius = 5
+blast_radius = 0
+blast_damage = 0
+at_damage = 0
+at_radius = 1
+demo_radius = 0
+crater = 0
+size = 0.2
+
+[[ordnance]]
+id = "gas_grenade"
+sprite = "assets/weapons/top_wh_gas_grenade.png"
+explosion = "gas_grenade"
+range = 280
+
+# What lies on the ground until somebody comes.
+[[explosions]]
+id = "booby_trap"
+based_on = "frag"
+frag_damage = 110
+frag_radius = 60
+blast_radius = 0
+blast_damage = 0
+at_damage = 60
+at_radius = 40
+crater = 3
+
+[[explosions]]
+id = "minefield"
+based_on = "frag"
+frag_damage = 120
+frag_radius = 45
+blast_radius = 0
+blast_damage = 0
+at_damage = 220
+at_radius = 55
+crater = 4
+
+[[explosions]]
+id = "melta_mine"
+based_on = "at_grenade"
+at_damage = 320
+at_radius = 60
+frag_damage = 200
+frag_radius = 40
+blast_radius = 0
+blast_damage = 0
+demo_radius = 10
+crater = 5
+
+[[explosions]]
+id = "melta_charge"
+based_on = "at_grenade"
+at_damage = 320
+at_radius = 90
+frag_damage = 160
+frag_radius = 55
+blast_radius = 0
+blast_damage = 0
+demo_radius = 80
+crater = 7
+size = 2
+
+# A plasma gun fired with everything it has. lua/weapons.lua draws the round.
+[[explosions]]
+id = "plasma_overcharge"
+based_on = "strafe"
+frag_damage = 200
+frag_radius = 45
+blast_radius = 0
+blast_damage = 0
+at_damage = 200
+at_radius = 45
+demo_radius = 5
+crater = 3
+size = 0.4
+morale_hit = 12
+
+[[ordnance]]
+id = "plasma_overcharge"
+kind = "launcher"
+sprite = "assets/weapons/top_wh_living.png"
+explosion = "plasma_overcharge"
+speed = 380
+range = 700
+
+# What the Vox Operator calls in.
+[[explosions]]
+id = "mortar_mission"
+based_on = "mortar"
+frag_damage = 80
+frag_radius = 60
+blast_radius = 0
+blast_damage = 0

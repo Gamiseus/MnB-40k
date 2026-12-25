@@ -64,10 +64,10 @@ local MODS = {
   item = "one free use of the equipment named in n",
   wild = "the unit named in `unit` attacks whoever is closest, friends too",
   obeys = "one mob does exactly what it is told",
-  mutinous = "friends on the other side may refuse to shoot",
+  mutinous = "the group of the person in `who` and one of the enemy's don't shoot at each other. `secret`: nobody is told before",
   card = "n free uses of support cards, or of the card named in `card`",
-  card_price = "support cards cost n more",
-  cooldown = "how long support cards take to come back, times n",
+  card_price = "support cards cost n more. `calls`: only those that call in one of these, as in cards.lua",
+  cooldown = "how long support cards take to come back, times n. `calls` as above",
   no_cards = "no support cards",
   no_artillery = "no artillery",
   reserves = "reserves arrive n seconds later, earlier below 0",
@@ -79,12 +79,11 @@ local MODS = {
   vehicle_price = "what vehicles cost, times n",
   vehicle_speed = "how fast vehicles are, times n",
   breakdowns = "vehicles and machines break down now and then",
-  start = "where they start: `n` is behind, inside, trap, split, choose, half, wrong_end",
+  start = "where they start: `n` is behind, inside (a part of them), trap (half of the others behind them), split, choose, half (the rest comes later), wrong_end",
   no_surprise = "nobody can ambush them or come up behind them",
   condition = "the battle has the condition named in n",
   adapted = "they have an adaptation against the other side",
-  adapt_more = "n more adaptations to pick from",
-  detected = "they are seen from further away, times n",
+  detected = "they are seen from further away, times n. `vehicles`: only those",
   hidden = "they are seen from less far, times n",
   copies = "Copied Voice reaches n more groups, or works n times",
   fakes = "how long it takes to see through a false call, times n",
@@ -98,11 +97,11 @@ local MODS = {
   knows = "they know the other side's force and conditions",
   knows_one = "one condition of the enemy is known before you choose",
   vehicle_fire = "their vehicles have flamethrowers",
-  yours = "one use of the captured weapon named in n",
+  yours = "they have the captured weapon named in n, for this battle",
   prepared = "they have brought what stops n: line, vehicles, specialists or cards",
   thief = "their commander steals something within the first minute",
   no_air = "no aircraft",
-  spoils = "crates are marked on the map from the start",
+  spoils = "crates are marked on the map from the start, and what is in them is theirs",
   beast = "a huge animal is on the map and attacks everyone",
   mines = "the site is full of booby traps",
   hurry = "twice as many of them come, for half the time",
@@ -115,7 +114,13 @@ return function(C)
   local function half(n, share) return share == 1 and n or n * share end
   local function whole(n, share) return share == 1 and n or n < 0 and math.floor(n * share) or math.ceil(n * share) end
 
-  --- Something that changes battles to come. ctx: whose doing it is.
+  local function fits(c, m, offer)
+    local against = offer.against and c.sides[offer.against]
+    return not (m.act and m.act ~= c.act) and not (m.place and m.place ~= offer.place) and not (m.site and m.site ~= offer.site)
+      and not (m.op and m.op ~= offer.op) and not (m.type and m.type ~= offer.type)
+      and not (m.army and not (against and against.army == m.army)) and not (m.own and offer.kind ~= "relief" and offer.kind ~= "hub")
+  end
+  --- Something that changes battles to come, the turn's offers among them. ctx: whose doing it is.
   function C.later(c, mod, ctx, share)
     local m = C.copy(mod)
     m.side = m.side or "allied"
@@ -127,14 +132,14 @@ return function(C)
     if m.act == true then m.act = c.act end
     if not (m.act or m.always or m.op) then m.battles = math.max(1, whole(m.battles or 1, share or 1)) end
     c.later[#c.later + 1] = m
+    for _, o in ipairs(c.offers) do
+      if o.type and fits(c, m, o) then
+        o.mods[#o.mods + 1] = C.copy(m)
+        if m.id == "condition" then C.force_condition(o, m) end
+      end
+    end
   end
 
-  local function fits(c, m, offer)
-    local against = offer.against and c.sides[offer.against]
-    return not (m.act and m.act ~= c.act) and not (m.place and m.place ~= offer.place) and not (m.site and m.site ~= offer.site)
-      and not (m.op and m.op ~= offer.op) and not (m.type and m.type ~= offer.type)
-      and not (m.army and not (against and against.army == m.army)) and not (m.own and offer.kind ~= "relief" and offer.kind ~= "hub")
-  end
   --- What changes this battle: from events and earlier battles, and from the sites that are yours. { id, n, side, why, text }
   function C.mods(c, offer)
     local out = {}
@@ -196,6 +201,9 @@ return function(C)
       if t.id == id then c.totals[id] = C.clamp(was + n, t.low or 0, t.high) end
     end
     n = c.totals[id] - was
+    -- What moved it last, for the page of the totals.
+    c.moved = c.moved or {}
+    if n ~= 0 then c.moved[id] = { n = n, why = why or "", turn = c.turn } end
     for _, e in ipairs(c.changes) do
       if e.id == id and e.why == why then
         e.n, n = e.n + n, 0

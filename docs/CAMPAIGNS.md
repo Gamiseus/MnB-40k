@@ -60,7 +60,7 @@ Each act starts and ends with a story battle that you always play. In between, y
 
 Besides the site you fight over, every battle changes something that lasts. Each army has four or five totals that carry on through the whole campaign, and you can look at them at any time:
 
-- The Guard count the people they've found, the ships that can carry them, what they know about the distress call, how much command trusts them (their standing), and how much the swarm has eaten.
+- The Guard count the people they've found, the ships that can carry them, what they know about the distress call, how much Command trusts them (their standing), and how much the swarm has eaten.
 - The Orks count the mobs (groups of Orks) that follow them, the parts for a big machine their Meks (mechanics) are building, how much noise they've made by fighting, and what the other bosses think of them.
 - The Tyranids count what they've eaten, how much the Imperium knows about them (the alarm), what they've learned, and how many ways they have into the docks.
 
@@ -146,7 +146,7 @@ Everyone in your army has a face, a rank and a service record, as in the game. G
 
 Soldiers who go down in a battle that you win or withdraw from are wounded and miss the next battle or two, where the game has everybody fit again for the next one. You can pay to get them back sooner. The dead are remembered on a wall in the hub, with where they died and what killed them, as in the game's Memorial.
 
-Your recruits depend on your army. Guardsmen join from the places you hold. They fight better there, and lose morale if the place is captured. Orks turn up when they've heard that you win. They also grow from spores, so there are more of them wherever a lot of Orks have died. Tyranids are made from what the swarm has eaten, so a brood that grew from Orks is a little tougher and one that grew from Guardsmen shoots a little better.
+Your recruits depend on your army. More of them come in every turn as the battles get larger. Guardsmen join from the places you hold. They fight better there, and lose morale if the place is captured. Orks turn up when they've heard that you win. They also grow from spores, so there are more of them wherever a lot of Orks have died. Tyranids are made from what the swarm has eaten, so a brood that grew from Orks is a little tougher and one that grew from Guardsmen shoots a little better.
 
 Soldiers change if they survive long enough. Orks get bigger, and now and then one of them fights the boss for his job at the camp while you watch. Tyranids get darker shells and longer claws. Guardsmen talk less, and their voice lines change.
 
@@ -184,7 +184,7 @@ If a character does die, the story carries on and somebody else takes over their
 
 ## Money and choosing a force
 
-Each army has its own currency: Requisition for the Guard, Loot for the Orks and Biomatter for the Tyranids. The Guard are paid by command for holding places and get more when command trusts them. Orks get Loot from whatever they've carried off, and Tyranids get Biomatter from what they've eaten. You spend it on recruits, who are free in the game's campaign, and on equipment, medical care, improvements to your hub, and extras for a single battle, such as a second tank. If you run out completely, you still get a free force of basic troops, so you can keep playing.
+Each army has its own currency: Requisition for the Guard, Loot for the Orks and Biomatter for the Tyranids. The Guard are paid by Command for holding places and get more when Command trusts them. Orks get Loot from whatever they've carried off, and Tyranids get Biomatter from what they've eaten. You spend it on recruits, who are free in the game's campaign, and on equipment, medical care, improvements to your hub, and extras for a single battle, such as a second tank. What you're paid every turn grows with the size of the battles too. If you run out completely, you still get a free force of basic troops, so you can keep playing.
 
 When you choose your force, you can see who's fit to fight, what each group does and what you're likely to be up against. If the enemy has tanks and you're bringing nothing that can hurt them, the game warns you once. You can save a force and use it again.
 
@@ -224,9 +224,9 @@ You only get the ones that suit your army. Tyranids can't talk or trade, so thei
 
 - New orders arrive, and they're based on a map that's two weeks old. If you follow them, you gain standing and lose the turn. If you argue, you don't have to go, but you use up a favour that you could have traded for artillery. You can also say the orders never arrived. That works twice, and the third time command treats it as a refusal.
 - One of your soldiers ran away in the last battle, and the Commissar wants to shoot him as an example to the others. If you let him, you lose the soldier and nobody runs in the next three battles. If you step in, you keep him, and he never runs again.
-- Six tanks have been delivered to you for a regiment that doesn't exist any more. If you report it, command takes them back and you gain standing. If you repaint them, you have one tank that works and five for spare parts, until somebody from command comes to count them.
+- Six tanks have been delivered to you for a regiment that doesn't exist any more. If you report it, Command takes them back and you gain standing. If you repaint them, you have one tank that works and five for spare parts, until somebody from command comes to count them.
 - You get a box of medals, and there are more medals in it than names on the list. If you give the extra ones to living soldiers, they get experience. If you give them to the dead, everyone who knew them gets morale.
-- Command has sent you 400 recruits with two weeks of training, because it has nobody else left. Take all of them, and you have cheap Conscripts for the rest of the act, but a lot of them die in every battle. Pick the ten best and train them, and command sends the others straight into battle somewhere else.
+- Command has sent you 400 recruits with two weeks of training, because it has nobody else left. Take all of them, and you have cheap Conscripts for the rest of the act, but a lot of them die in every battle. Pick the ten best and train them, and Command sends the others straight into battle somewhere else.
 - The regiment's priest has buried too many people and is losing his faith. If you talk to him, it costs you a turn and he's a better Priest than before. If you only keep him busy, he carries on until the next heavy loss, and then he leaves.
 - The Munitorum, which supplies the army, says you've used up too many boots. Pay for them, or explain yourself. That costs no money, but an inspector comes along to your next battle and you have to keep him alive.
 - The regiment next to you has stopped answering. If you send a patrol, you find out which enemy is coming a turn before it reaches you. If you cover their part of the front as well, you hold it, but your force is split in the next battle.

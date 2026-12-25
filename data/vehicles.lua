@@ -25,7 +25,7 @@ return {
     text = "A slower Sentinel with more armour and a bigger gun.",
   },
   hellhound = {
-    id = "hellhound", nr = 5, army = "guard", name = "Hellhound", cost = 45, hp = 420, armour = { front = 2, rear = 1 },
+    id = "hellhound", nr = 5, army = "guard", name = "Hellhound", cost = 42, hp = 420, armour = { front = 2, rear = 1 },
     pace = "fast", guns = { "Inferno cannon" }, stands_on = { allied = "churchill", axis = "flakPanzer" },
     reinforcement = true,
     text = "A flame tank that can clear out a building in one go. When it's destroyed, its fuel tanks explode.",
@@ -79,12 +79,12 @@ return {
     reinforcement = true, text = "They come in threes. They're hard to hit and hard to steer.",
   },
   killa_kan = {
-    id = "killa_kan", nr = 15, army = "orks", name = "Killa Kan", cost = 22, hp = 260, armour = { front = 2, rear = 1 },
+    id = "killa_kan", nr = 15, army = "orks", name = "Killa Kan", cost = 20, hp = 260, armour = { front = 2, rear = 1 },
     pace = "steady", guns_choice = { "Grotzooka", "A saw" }, stands_on = { allied = "greyHound", axis = "sdkfz222" },
     reinforcement = true, text = "A small walker with a Grot driving it. He panics when the walker gets badly damaged.",
   },
   boom_buggy = {
-    id = "boom_buggy", nr = 16, army = "orks", name = "Boom Buggy", cost = 26, hp = 220,
+    id = "boom_buggy", nr = 16, army = "orks", name = "Boom Buggy", cost = 30, hp = 220,
     armour = { front = 1, rear = 1 }, pace = "very fast", guns = { "Rokkits" },
     stands_on = { allied = "jeep", axis = "kubel" }, reinforcement = true,
     text = "Can shoot backwards while it drives away.",
@@ -144,7 +144,7 @@ return {
     text = "Goes after psykers and officers, and spits out a cloud that protects the creatures around it.",
   },
   trygon = {
-    id = "trygon", nr = 27, army = "tyranids", name = "Trygon", monster = true, cost = 50, hp = 700,
+    id = "trygon", nr = 27, army = "tyranids", name = "Trygon", monster = true, cost = 54, hp = 700,
     armour = { front = 2, rear = 2 }, pace = "fast", guns = { "Talons", "Lightning" }, stands_on = "soldier",
     reinforcement = true, text = "Comes up out of the ground and leaves a tunnel that other creatures can use.",
   },

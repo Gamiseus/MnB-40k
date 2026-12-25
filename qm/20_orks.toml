@@ -90,3 +90,88 @@ crater = 0
 size = 0.6
 morale_hit = 0
 stun_range = 0
+
+# A blow at a vehicle, by hand or out of a Weirdboy's head. It does nothing to people.
+[[explosions]]
+id = "chop_at_a_vehicle"
+based_on = "strafe"
+frag_damage = 0
+frag_radius = 0
+blast_radius = 0
+blast_damage = 0
+at_damage = 60
+at_radius = 50
+demo_radius = 0
+crater = 0
+size = 0.2
+morale_hit = 0
+stun_range = 0
+
+# Only what is seen and heard. ork_units.lua says whom it hurts.
+[[explosions]]
+id = "weirdboy_head"
+based_on = "strafe"
+frag_damage = 0
+frag_radius = 0
+blast_radius = 0
+blast_damage = 0
+at_damage = 0
+at_radius = 0
+demo_radius = 0
+crater = 2
+size = 1.2
+morale_hit = 0
+stun_range = 0
+
+# Gitbeard's thief, until he has what he came for.
+[buffs.ork_thief]
+name = "Sneaking"
+time = "lasting"
+stack = false
+pin_resist = 100
+stealth = 100
+
+# What a klan is like, for as long as he belongs to it.
+[buffs.klan_goffs]
+name = "Goffs"
+time = "lasting"
+stack = false
+reaction_bonus = -90
+burst_bonus = -50
+
+[buffs.klan_evil_sunz]
+name = "Evil Sunz"
+time = "lasting"
+stack = false
+move_bonus = 15
+
+# What Mek-Boss Fizzgob has been building.
+[[explosions]]
+id = "fizzgob_gun"
+based_on = "artillery"
+frag_damage = 240
+frag_radius = 95
+blast_radius = 0
+blast_damage = 0
+at_damage = 260
+at_radius = 100
+demo_radius = 80
+crater = 12
+size = 4
+morale_hit = 30
+
+# A gun with a kustom job that goes off all at once. kustom.lua says whom it hurts.
+[[explosions]]
+id = "kustom_gun_explodes"
+based_on = "strafe"
+frag_damage = 0
+frag_radius = 0
+blast_radius = 0
+blast_damage = 0
+at_damage = 0
+at_radius = 0
+demo_radius = 0
+crater = 3
+size = 1.4
+morale_hit = 0
+stun_range = 0

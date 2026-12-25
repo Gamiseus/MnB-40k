@@ -284,15 +284,15 @@ These only turn up in the place they belong to. The [places](BATTLES.md#places) 
 
 ## Astra Militarum, when they are yours
 
-- **Full Strength.** You get one extra section of Cadians for free. *Why:* You've gone three battles without heavy losses, so command has sent you replacements.
+- **Full Strength.** You get one extra section of Cadians for free. *Why:* You've gone three battles without heavy losses, so Command has sent you replacements.
 - **Whiteshields.** A third of your infantry is replaced with recruits, but you get two for every soldier they replace. *Why:* The regiment has run out of trained soldiers.
 - **Inspection.** A senior officer has come to watch. Medals count double, and you aren't allowed to withdraw. *Why:* Command has heard about your last few battles and wants to see if the stories are true.
 - **Clear Vox.** Officers' Orders reach the whole map. *Why:* You hold the vox mast in this place.
 - **Letters From Home.** Morale is a third higher until you lose your first soldier. *Why:* A mail ship got through.
 - **No Officers.** Your officers are all away. Sergeants can give any Order in their place, but it lasts half as long. *Why:* They've been called to a meeting, or they were wounded in the last battle.
 - **Two Captains.** You have two senior officers who don't agree with each other. If they're within 400 pixels of each other, neither one's Orders work. *Why:* Part of another regiment has joined you and brought its captain.
-- **Penal Detail.** Twenty convicts in explosive collars fight for you in this battle. Their morale never breaks. *Why:* You hold the prison on Bridle, and command has promised to free prisoners who fight.
-- **Armour Attached.** You get a Leman Russ for the first six minutes. Then it's needed somewhere else. *Why:* You've done command a favour, so it has lent you a tank that's on its way to another front.
+- **Penal Detail.** Twenty convicts in explosive collars fight for you in this battle. Their morale never breaks. *Why:* You hold the prison on Bridle, and Command has promised to free prisoners who fight.
+- **Armour Attached.** You get a Leman Russ for the first six minutes. Then it's needed somewhere else. *Why:* You've done Command a favour, so it has lent you a tank that's on its way to another front.
 - **Fire Plan.** Before the battle you pick three spots. Artillery called in on any of them lands immediately. *Why:* You've held a site close to here for two turns, so the gunners have had time to work out the distances.
 - **Sappers Forward.** Your trenches and wire are already in place when the battle starts, and you choose where. *Why:* Your engineers got here a turn before you did.
 - **By the Book.** Orders recharge twice as fast, but only soldiers in cover follow them. *Why:* A new officer has arrived, and he wants everything done the way it's written in the manual.
@@ -355,7 +355,7 @@ These only turn up in the place they belong to. The [places](BATTLES.md#places) 
 
 - **Gun Line.** Three heavy bolters cover the longest open lane on the map. *Why:* The Guard have had two turns to choose the best positions.
 - **Registered Targets.** If one of your groups stands still for 15 seconds, shells land on it. *Why:* The Guard's gunners have shelled this place before and know the exact distances.
-- **Commissars.** Every enemy section has a Commissar with it, and won't break until he's dead. *Why:* This army ran away from you in an earlier battle, and command doesn't want that to happen again.
+- **Commissars.** Every enemy section has a Commissar with it, and won't break until he's dead. *Why:* This army ran away from you in an earlier battle, and Command doesn't want that to happen again.
 - **Armoured Fist.** Every enemy section rides in its own Chimera. *Why:* The Guard hold a fuel depot and have plenty of vehicles.
 - **Snipers in the Ruins.** Four Ratling snipers are hiding on the map, and they're looking for your leader. *Why:* You've won so many battles that the Guard want your leader dead.
 - **Fortress Company.** The enemy holds a line of bunkers. The firing slits all face the same way, so attack from the side. *Why:* The bunkers were built long before this war, and the Guard have moved into them.
@@ -416,7 +416,7 @@ Each pairing has five of its own. The first army named is the one you play.
 
 ## Guard against Orks
 
-- **Thin Line.** The Orks outnumber you two to one, but you can put up as much barbed wire as you like. *Why:* The Orks have been gathering here for several turns, and command has nobody else to send.
+- **Thin Line.** The Orks outnumber you two to one, but you can put up as much barbed wire as you like. *Why:* The Orks have been gathering here for several turns, and Command has nobody else to send.
 - **Ladz at the Wire.** Boyz throw themselves onto barbed wire so the ones behind them can run across. *Why:* These Orks have been stopped by barbed wire before, and this was the best idea they had.
 - **Wounded Boss.** The Ork boss starts the battle badly hurt, and his own Nobz have noticed. If you leave him alive, they may start fighting each other. *Why:* You wounded him in an earlier battle.
 - **Stolen Standard.** The Orks have stolen your regiment's banner. Your troops gain a lot of morale if you get it back. *Why:* The banner was at a site that the Orks took from you.

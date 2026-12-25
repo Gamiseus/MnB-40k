@@ -22,7 +22,7 @@ return {
   totals = {
     {
       army = "guard",
-      text = "The Guard count the people they've found, the ships that can carry them, what they know about the distress call, how much command trusts them (their standing), and how much the swarm has eaten.",
+      text = "The Guard count the people they've found, the ships that can carry them, what they know about the distress call, how much Command trusts them (their standing), and how much the swarm has eaten.",
     },
     {
       army = "orks",
@@ -76,9 +76,9 @@ return {
   },
   joins = {
     {
-      army = "guard", text = "Conscripts arrive when you've lost fifty soldiers, because command has nobody else left.",
+      army = "guard", text = "Conscripts arrive when you've lost fifty soldiers, because Command has nobody else left.",
     },
-    { army = "guard", text = "Krieg Grenadiers and Officers of the Fleet are sent when command trusts you." },
+    { army = "guard", text = "Krieg Grenadiers and Officers of the Fleet are sent when Command trusts you." },
     { army = "guard", text = "Ministorum Priests and Standard Bearers come from Saint Orlan's Rest." },
     { army = "guard", text = "Astropaths come from the astropathic choir on Relay Hill." },
     {

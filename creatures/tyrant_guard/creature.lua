@@ -11,5 +11,6 @@ return {
     shield  = { pair = true, on = "chest", at = { 10.7, -0.3 }, order = 32, h = 12 },
     collar  = { on = "chest", at = { 0, 5 }, wide = 1.4, art = "plate", box = { 13, 11 }, shape = "plate", order = 41, h = 12 },
   },
+  attacks = { "slash", "slash2" },
   body = { health = 300, skill = 0, speed = 82 },
 }

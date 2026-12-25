@@ -7,6 +7,7 @@ local M = {}
 local GROUPS = 12                  -- portraits on the screen
 local NEAR = 0.95                  -- how much of the points a force that builds itself has to use
 local TRIES = 100                  -- nearly always one is enough
+local FEW = 10                     -- where there are only so many of each: more tries find nothing better
 
 local function item(id) return W.units[id] or W.data("vehicles")[id] or W.data("characters")[id] end
 local function is_vehicle(id) return W.data("vehicles")[id] ~= nil end
@@ -19,6 +20,13 @@ local function pack(army) return W.armies[army].muster end
 local function origin_rules(origin)
   local o = origin and W.data("origins")[origin]
   return o and (pack(o.army).origins or {})[origin] or {}
+end
+
+local function sorted(t)
+  local keys = {}
+  for k in pairs(t or {}) do keys[#keys + 1] = k end
+  table.sort(keys)
+  return keys
 end
 
 local rules = {}
@@ -37,6 +45,15 @@ function M.rule(id)
   return rules[id]
 end
 local function special(id) return (pack(item(id).army).units or {})[id] or {} end
+local function character(id) return (W.armies[item(id).army].characters or {})[id] end
+-- Whether a list of units has this one, or the one that a character stands on: he can lead whom that one leads, and go along with them.
+local function takes(list, id) return has(list, id) or character(id) ~= nil and has(list, character(id).unit) end
+--- A list of units with the characters that can take their places, of those there are.
+function M.choices(list, available)
+  local out = { unpack(list or {}) }
+  for _, id in ipairs(sorted(available)) do if not has(out, id) and character(id) and takes(list, id) then out[#out + 1] = id end end
+  return out
+end
 
 --- The smallest and the largest number in a group of them, and the step between.
 function M.size(id, origin)
@@ -89,6 +106,13 @@ function M.points(entries, origin, prices)
   local n = 0
   for _, e in ipairs(entries) do n = n + M.price(e, origin, entries, prices) end
   return n
+end
+--- Whether everybody in a force is there. One that was saved may be from another version of the mod.
+function M.known(entries)
+  for _, e in ipairs(entries) do
+    for _, id in ipairs({ e.unit, e.leader or e.unit, unpack(e.with or {}) }) do if not item(id) then return false end end
+  end
+  return true
 end
 --- How many will stand on the field. A vehicle or a monster counts as one.
 function M.bodies(entries)
@@ -148,9 +172,22 @@ local function armoured(e)
   local a = item(e.unit).armour
   return is_vehicle(e.unit) or a and a >= 2
 end
+--- Whether a kind of force usually brings a vehicle or anything else that only heavy weapons hurt.
+function M.brings_armour(army, template)
+  for _, line in ipairs(pack(army).templates[template] or {}) do
+    for _, id in ipairs((line.always or line.groups) and line.units or {}) do if armoured({ unit = id }) then return true end end
+  end
+  return false
+end
 local function forbidden(id, rule)
   return has(rule.forbids, id) or rule.vehicles and is_vehicle(id) and not has(rule.vehicles, id)
 end
+--- Whether a unit can be a group of its own in a force of this origin and size.
+function M.stands(id, origin, size)
+  local more = special(id)
+  return more.alone ~= false and not forbidden(id, origin_rules(origin)) and size >= (more.from or 0)
+end
+function M.unique(id) return special(id).unique == true or character(id) ~= nil end
 local function called(i, e) return ("Group %d (%s)"):format(i, item(e.unit).name) end
 
 -- What is wrong with one group on its own.
@@ -160,15 +197,17 @@ local function check_group(e, name, origin, size, bad)
   if from and size < from then bad("%s is too heavy for this battle. It needs a battle of %d points or more.", name, from) end
 
   local low, high, step = M.size(e.unit, origin)
+  -- What is left of a brood comes as it is.
+  if e.roster and #e.roster == 1 then low, step = 1, 1 end
   if e.n < low then bad("%s needs at least %d.", name, low)
   elseif e.n > high then bad("%s can't have more than %d.", name, high)
   elseif (e.n - low) % step ~= 0 then bad("%s can only be bought %d at a time.", name, step) end
 
-  if e.leader and not has(rule.leaders, e.leader) then bad("%s can't be led by this unit: %s.", name, item(e.leader).name)
+  if e.leader and not takes(rule.leaders, e.leader) then bad("%s can't be led by this unit: %s.", name, item(e.leader).name)
   elseif not e.leader and rule.leader == "must" then bad("%s needs a leader: %s.", name, item(rule.leaders[1]).name) end
 
   for _, id in ipairs(with) do
-    if not has(rule.with, id) then bad("%s can't take this unit along: %s.", name, item(id).name) end
+    if not takes(rule.with, id) then bad("%s can't take this unit along: %s.", name, item(id).name) end
   end
   if rule.with and #with > rule.most_with then
     bad("%s has too many others with it. The most it can take is %d.", name, rule.most_with)
@@ -183,7 +222,7 @@ local function check_group(e, name, origin, size, bad)
   end
 end
 
-local function problems(entries, army, origin, size, prices)
+local function problems(entries, army, origin, size, limits)
   local out, seen = {}, {}
   local function bad(text, ...) out[#out + 1] = text:format(...) end
   if #entries == 0 then bad("There's nobody in this force yet.") end
@@ -200,14 +239,22 @@ local function problems(entries, army, origin, size, prices)
     if is_vehicle(e.unit) then vehicles = vehicles + 1 end
     for _, id in ipairs(kinds(e)) do
       seen[id] = (seen[id] or 0) + (id == e.unit and e.n or 1)
-      if special(id).unique and seen[id] == 2 then bad("You can only have one of this unit: %s.", item(id).name) end
+      if M.unique(id) and seen[id] == 2 then bad("You can only have one of this unit: %s.", item(id).name) end
     end
   end
-  local most = M.vehicles(army, size)
+  local most = M.vehicles(army, size) + (limits.vehicles or 0)
   if vehicles > most then
     bad("This force has too many vehicles or monsters. It has %d groups of them, and the most for this battle is %d.", vehicles, most)
   end
-  local points = M.points(entries, origin, prices)
+  for _, id in ipairs(sorted(limits.available or limits.without and seen)) do
+    local n = limits.available and limits.available[id] or 0
+    if limits.without and limits.without[id] and seen[id] then bad("This unit can't be brought to this battle: %s.", item(id).name)
+    elseif limits.available and (seen[id] or 0) > n then bad("This force needs %d of this unit, and you have %d: %s.", seen[id], n, item(id).name) end
+  end
+  for _, id in ipairs(limits.available and sorted(seen) or {}) do
+    if not limits.available[id] then bad("You have none of this unit: %s.", item(id).name) end
+  end
+  local points = M.points(entries, origin, limits.prices)
   if points > size then bad("This force costs %d points, and you have %d.", points, size) end
   return out
 end
@@ -220,7 +267,7 @@ local function warnings(entries, army, origin, enemy)
     warn("Nothing in this force can get through the front of a tank or a large monster.")
   end
   for _, need in ipairs(pack(army).wants or {}) do
-    if not some(entries, function(e) return has(need.units, e.unit) end) then warn("%s", need.text) end
+    if not some(entries, function(e) return takes(need.units, e.unit) end) then warn("%s", need.text) end
   end
   for i, e in ipairs(entries) do
     local rule = M.rule(e.unit)
@@ -238,20 +285,54 @@ end
 
 --- Two lists of whole sentences for the player: what makes the force impossible, and what he should think about.
 --- size is the points of the battle. enemy is the other side's entries where they are known: without tanks there, no warning about them.
-function M.check(entries, army, origin, size, enemy, prices)
-  return problems(entries, army, origin, size, prices), warnings(entries, army, origin, enemy)
+--- limits, where not everything can be had: available = { [id] = n }, without = { [id] = true }, prices = { [id] = points },
+--- vehicles = so many more groups of vehicles or monsters than usual.
+function M.check(entries, army, origin, size, enemy, limits)
+  if not M.known(entries) then return { "Somebody in this force isn't in this version of the mod." }, {} end
+  return problems(entries, army, origin, size, limits or {}), warnings(entries, army, origin, enemy)
+end
+
+--- Gives everybody in a force a name: entry.roster = { ids }, the leader's first, then the unit's, then those of `with`. people
+--- is the list of a campaign, { id, unit, state, n }. Who was in a group and still has a place there keeps it, and the other
+--- places go to whoever is free. One with n is a whole brood, and its group has only his id.
+function M.assign(entries, people)
+  local by, taken, open = {}, {}, {}
+  for _, p in ipairs(people) do by[p.id] = p end
+  for _, e in ipairs(entries) do
+    local was, now = e.roster or {}, {}
+    local first = was[1] and by[was[1]]
+    if first and first.n and first.unit == e.unit then
+      now[1], taken[first.id] = first.id, true
+    else
+      local units = { e.leader }
+      for _ = 1, e.n do units[#units + 1] = e.unit end
+      for _, id in ipairs(e.with or {}) do units[#units + 1] = id end
+      for i, unit in ipairs(units) do
+        for k, id in pairs(was) do
+          local p = by[id]
+          if p and (p.state or "fit") == "fit" and p.unit == unit and not taken[id] then
+            now[i], taken[id], was[k] = id, true, nil
+            break
+          end
+        end
+        if not now[i] then open[#open + 1] = { now, i, unit } end
+      end
+    end
+    e.roster = now
+  end
+  for _, o in ipairs(open) do
+    for _, p in ipairs(people) do
+      if (p.state or "fit") == "fit" and p.unit == o[3] and not p.n and not taken[p.id] then
+        o[1][o[2]], taken[p.id] = p.id, true
+        break
+      end
+    end
+  end
 end
 
 -- Forces that build themselves. -----------------------------------------------------------------------------------------
 -- A template in a pack is a list of lines, the most important first. First each line gets its groups at their smallest,
 -- then the rest of the points makes them larger and adds more groups.
-local function sorted(t)
-  local keys = {}
-  for k in pairs(t or {}) do keys[#keys + 1] = k end
-  table.sort(keys)
-  return keys
-end
-
 -- A line's groups are for 600 points. Larger battles have more of them, and larger ones too, since twelve is the most.
 -- What is left of a group is the chance of one more.
 local function groups_for(line, points, rng)
@@ -503,7 +584,7 @@ function M.build(army, origin, points, template, rng, options)
   local lines = pack(army).templates[template]
   local best, best_worth
   local early = false
-  for _ = 1, TRIES do
+  for _ = 1, options.available and FEW or TRIES do
     local entries, spent = attempt(army, origin, points, lines, rng, options, early)
     local armed = some(entries, M.hurts_armour)
     if armed and spent >= points * NEAR then best = entries break end
@@ -516,17 +597,18 @@ function M.build(army, origin, points, template, rng, options)
 end
 
 --- A first force for somebody new: some of everything the army starts with, and the same one every time.
---- options: available and prices, as for M.build.
+--- options: available, prices and without, as for M.build.
 function M.suggest(army, origin, points, options)
   local s, later = 1, {}
   options = options or {}
-  for _, kind in ipairs({ W.units, W.data("vehicles") }) do
+  for _, kind in ipairs(options.available and {} or { W.units, W.data("vehicles") }) do
     for id, u in pairs(kind) do later[id] = u.reinforcement end
   end
+  for id in pairs(options.without or {}) do later[id] = true end
   return M.build(army, origin, points, "first", function(n)
     s = s * 16807 % 2147483647
     return n and math.floor(s / 2147483647 * n) + 1 or s / 2147483647
-  end, { without = not options.available and later or nil, available = options.available, prices = options.prices })
+  end, { without = later, available = options.available, prices = options.prices })
 end
 
 -- A force as a text. ----------------------------------------------------------------------------------------------------

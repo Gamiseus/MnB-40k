@@ -76,6 +76,9 @@ function C.weighted(c, stream, list)
   return list[#list]
 end
 
+--- Whether equipment, a gift or an adaptation does something in a battle. Nobody gets what does nothing.
+function C.works(id) return W.campaign_battle == nil or W.campaign_battle.works(id) end
+
 -- Armies. ---------------------------------------------------------------------------------------------------------------
 -- What a pack without campaign rules of its own plays by. A pack's `campaign` replaces any of it: factions/_template.lua.
 local PLAIN = {
@@ -125,7 +128,7 @@ function C.say(c, text, names, small)
   end
 end
 
-for _, part in ipairs({ "effects", "front", "people", "money", "rivals", "types", "causes", "generator", "offers", "story", "events", "custom" }) do
+for _, part in ipairs({ "effects", "front", "people", "money", "rivals", "types", "causes", "generator", "offers", "story", "events", "custom", "mend" }) do
   local rules = require("mud_and_blood_40000/campaign/" .. part)
   if jit then jit.off(rules, true) end
   rules(C)
@@ -172,21 +175,25 @@ local function lengths(length)
   return out
 end
 
+--- What a campaign has before anything has happened.
+function C.blank()
+  return {
+    turn = 1, act = 1, act_turn = 1, fought = 0,
+    sites = {}, places = {}, plans = {}, totals = {}, flags = {}, last = {}, later = {}, due = {}, extra = {}, promises = {},
+    people = {}, dead = {}, next_id = 1, group = 1, money = 0, improvements = {}, stock = {}, adaptations = {}, unlocked = {},
+    rivals = {}, seen = {}, recent = {}, clients = {}, done = {}, offers = {}, news = {}, changes = {}, log = {},
+    met = {}, count = { wins = 0, losses = 0, streak = 0, lost = 0, vehicles_lost = 0, no_rest = 0 },
+  }
+end
 --- options: army; and as wanted origin, mode ("story" or "custom"), length (a number, "short", "normal", "long" or
 --- "none"), seed, and for a custom one what C.options lists. nil and a reason when it can't be played.
 function C.new(options)
   local o, problem = C.checked(options)
   if not o then return nil, problem end
   local length = o.length ~= "none" and o.length or nil
-  local c = {
-    version = 1, seed = o.seed, rng = {}, army = o.army, mode = o.mode, length = length, acts = lengths(length), options = o,
-    turn = 1, act = 1, act_turn = 1, fought = 0,
-    sides = { you = { army = o.army, origin = o.origin } },
-    sites = {}, places = {}, plans = {}, totals = {}, flags = {}, last = {}, later = {}, due = {}, extra = {}, promises = {},
-    people = {}, dead = {}, next_id = 1, group = 1, money = 0, improvements = {}, stock = {}, adaptations = {}, unlocked = {},
-    rivals = {}, seen = {}, recent = {}, clients = {}, done = {}, offers = {}, news = {}, changes = {}, log = {},
-    met = {}, count = { wins = 0, losses = 0, streak = 0, lost = 0, vehicles_lost = 0, no_rest = 0 },
-  }
+  local c = C.blank()
+  c.version, c.seed, c.rng, c.army, c.mode, c.length, c.acts, c.options = 1, o.seed, {}, o.army, o.mode, length, lengths(length), o
+  c.sides = { you = { army = o.army, origin = o.origin } }
   for i, enemy in ipairs(o.enemies) do
     c.sides[C.ENEMIES[i]] = { army = enemy.army, origin = enemy.origin, strength = 0, weak = 0 }
   end
@@ -294,7 +301,7 @@ function C.apply(c, offer, result)
   C.rival_after(c, offer, result, won)
   C.remember_conditions(c, offer)
   C.event_after(c, offer, result, won)
-  if c.slow_act == c.act and offer.place ~= c.home and offer.place ~= was then c.owed = (c.owed or 0) + 1 end
+  if c.slow_act == c.act and not C.holds(c, "tithe_station") and offer.place ~= c.home and offer.place ~= was then c.owed = (c.owed or 0) + 1 end
   if not c.over then C.pass(c, offer) end
   lose_turns(c)
   return { news = c.news, changes = c.changes }
@@ -317,7 +324,7 @@ function C.ended(c, result, won)
   if story then
     id = story.ending(c, result, won)
     local ending = W.data("stories").endings[id]
-    name, text = ending.name, ending.text
+    name, text = ending.name, story.epilogue and story.epilogue(c, C, id, result) or ending.text
   else id, name, text = C.custom_ending(c, won) end
   c.over = { ending = id, name = name, text = text, won = won, turn = c.turn }
   c.offers, c.event = {}, nil

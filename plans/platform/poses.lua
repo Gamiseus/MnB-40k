@@ -53,4 +53,13 @@ return {
       thigh1L = { turn = 30, h = 2 }, shin1L = { turn = 56, h = 2 }, foot1L = { turn = 20, h = 1 }, thigh1R = { turn = 12, h = 2 }, shin1R = { turn = 40, h = 2 }, foot1R = { turn = 30, h = 1 }, thigh2L = { turn = 8, h = 2 }, thigh2R = { turn = -20, h = 2 }, shin2 = { turn = 66, h = 2 }, foot2 = { turn = 14, h = 1 },
       thigh3 = { turn = 14, h = 2 }, shin3 = { turn = 50, h = 2 }, foot3 = { turn = 26, h = 1 }, gun = { turn = 14, x = 2, h = 4 }, bore = { glow = false, h = 4 }, wound = { hide = false } },
   },
+  -- Dazed: the legs slip outwards and the gun hangs to one side.
+  stun = { every = 0.6,
+    { leg1 = { to = { 9, 20 } }, leg2 = { to = { 17, 11 } }, leg3 = { to = { 22, -4 } }, chest = { turn = 6, h = 8 }, head = { turn = 28, y = 1, h = 5 }, mandible = 20, gun = { turn = 9, h = 9 }, bore = { glow = false, h = 9 } },
+    { leg1 = { to = { 9, 20 } }, leg2 = { to = { 17, 11 } }, leg3 = { to = { 22, -4 } }, chest = { turn = -5, h = 8 }, head = { turn = -24, y = 1, h = 5 }, mandible = 20, gun = { turn = 4, h = 9 }, bore = { glow = false, h = 9 } },
+  },
+  held = { every = 0.16,
+    { chest = { turn = 9 }, head = -26, mandible = 28, leg1L = { to = { 8, 28 } }, leg2L = { to = { 18, 7 } }, leg3L = { to = { 23, 2 } }, leg1R = { to = { 4, 17 } }, leg2R = { to = { 19, 16 } }, leg3R = { to = { 19, -12 } }, gun = -6 },
+    { chest = { turn = -9 }, head = 26, mandible = 6, leg1R = { to = { 8, 28 } }, leg2R = { to = { 18, 7 } }, leg3R = { to = { 23, 2 } }, leg1L = { to = { 4, 17 } }, leg2L = { to = { 19, 16 } }, leg3L = { to = { 19, -12 } }, gun = 6 },
+  },
 }

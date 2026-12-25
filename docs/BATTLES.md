@@ -91,10 +91,10 @@ In a campaign they don't come up at random. Each entry says what you do, then wh
 ## Attack
 
 - **Breakthrough.** You win at the far edge of the map, as in the game's Campaign, but only a third of your force has to get off it. The enemy falls back from line to line to stop you. *In a campaign:* You get this when a force of yours is cut off, or when you want to reach a site behind the front. Whoever gets off the map can fight in your next battle, and the rest are lost.
-- **Meeting Engagement.** Both sides arrive at the same time and fight over the middle of the map. The first to hold it for three minutes wins. *In a campaign:* Two armies are after the same empty site. The winner gets it with everything that's in it.
+- **Meeting Engagement.** Both sides arrive at the same time and fight over the middle of the map. The first to hold it for ten minutes in all wins, and less in a smaller battle. *In a campaign:* Two armies are after the same empty site. The winner gets it with everything that's in it.
 - **Assault the Line.** Take three enemy positions, one behind the other. The enemy counter-attacks once, and you lose if your reserves run out before you've taken the third. *In a campaign:* The enemy has held a site for two turns or more and has dug in. If you take it, you get its trenches, but they face your side, so they give less cover against a counter-attack.
 - **Storm the Stronghold.** The enemy is behind walls with plenty of guns and not many troops. Break through the wall and take the keep before you run out of time. *In a campaign:* The site is a fortress with an enemy commander or a garrison in it. If you win, the enemy's troops at the other sites in that place lose morale, and those sites are easier to attack for two turns.
-- **Bridgehead.** Get across a river at one of three crossings and dig in with half your force on the other side. The enemy can only cover two of the crossings. *In a campaign:* There's a river or a dyke between you and the sites you want. If you hold the crossing, you can attack all the sites behind it. If you don't, the enemy blows it up.
+- **Bridgehead.** Get across a river at one of three crossings and dig in with two fifths of your force on the other side. The enemy can only cover two of the crossings. *In a campaign:* There's a river or a dyke between you and the sites you want. If you hold the crossing, you can attack all the sites behind it. If you don't, the enemy blows it up.
 - **Street by Street.** Take nine city blocks, one after another, in 20 minutes. You attack each block from the one you took before it. The enemy leaves mines behind in the blocks it gives up. *In a campaign:* A town only counts as yours when you hold all of it. The more blocks you take without shelling them, the bigger the bonus you get from the town afterwards.
 - **Trench Raid.** Sneak into the enemy's trenches at night, take what you came for and get out again. *In a campaign:* You need something the enemy has, such as a map, a prisoner or a key, and you aren't strong enough to take the whole site. What you bring back helps you in the next battle against that army.
 - **Boarding Action.** Fight your way through three decks of a ship to the bridge. The defenders can lock doors and let the air out of a deck. *In a campaign:* Ships and stations can't be shelled without losing what's in them. If you win, you have a working ship or deck. If you lose, the crew seals it off so you can't get in.
@@ -106,7 +106,7 @@ In a campaign they don't come up at random. Each entry says what you do, then wh
 - **Hold the Line.** Hold at least two of your three positions for ten minutes while waves of enemies attack from changing directions. *In a campaign:* One of your sites is being attacked with everything the enemy has. If you hold it, that army is too weak to attack again for two turns.
 - **Last Stand.** There are too many enemies to beat and nobody is coming to help. You're scored on how long you last. *In a campaign:* You're going to lose this site, but there are people and supplies behind it that have to be moved first. Every minute you last saves more of them.
 - **Rearguard.** You have four lines of defence, one behind the other. Keep the enemy from getting past all of them for 15 minutes, and lose as few of your troops as you can. *In a campaign:* You've lost a battle nearby and your army is pulling back. How well you do here decides how much of it gets away.
-- **Relief.** One of your forces is surrounded, and a second one is on its way to get it out. You control both and win when they meet. *In a campaign:* One of your garrisons has been cut off and is still holding out. If you reach it, those soldiers join you as veterans. If you don't, you lose them and the site.
+- **Relief.** One of your forces is surrounded, and a second one is coming to get it out. You control both, and win when two fifths of the second have held out there for a few minutes. *In a campaign:* One of your garrisons has been cut off and is still holding out. If you reach it, those soldiers join you as veterans. If you don't, you lose them and the site.
 - **Siege.** Survive three big assaults with quiet periods in between. You don't get any new supplies, and the enemy decides when to attack. *In a campaign:* Your supply line is cut, and nothing gets through until it's open again. If you survive, the enemy has no artillery left for the rest of the act.
 - **Evacuation.** Hold a landing pad while ships load up. You decide when each one leaves, and everyone who isn't on board has to wait for the next. *In a campaign:* The enemy is about to take this site, and there are still people in it. Everyone you get out comes with you. Everyone who stays behind is killed, taken prisoner or eaten, depending on which enemy gets there first.
 - **Night Watch.** Survive from dusk until dawn around a few lights. The enemy is trying to put them out. *In a campaign:* Creatures attack this site every night, and you can't leave because there are people or supplies here to guard. If you hold out until morning, you can find their nest by daylight and burn it, and the attacks stop.
@@ -121,7 +121,7 @@ In a campaign they don't come up at random. Each entry says what you do, then wh
 - **Lost Patrols.** Six of your groups are scattered across a map full of enemies. Bring them together before they're hunted down. *In a campaign:* A battle or a storm has scattered your people. Everyone you find comes back with some experience, and the others are missing.
 - **Ambush.** You choose the ground and the enemy walks into your trap. Destroy them before they can fight their way out. *In a campaign:* You know which way the enemy is going to come, because you've read its orders or hold a site it has to pass. If you win, its next attack doesn't happen.
 - **Walked Into It.** The enemy has ambushed you, and you have to get out. *In a campaign:* You attacked a site without scouting it, or trusted the wrong person. If you get out, you find out how the enemy knew that you were coming.
-- **Crossing.** Get two thirds of your force across something dangerous, such as a river, an open deck or a burning street. The enemy is watching the easiest way over. *In a campaign:* The only way to the next site is in the open. Whoever gets across can hold the far side, and your heavy equipment follows a turn later.
+- **Crossing.** Get two thirds of your force across something dangerous, such as a river or an open deck, and hold the far side for a while. The enemy is watching the easiest way over. *In a campaign:* The only way to the next site is in the open. Whoever gets across can hold the far side, and your heavy equipment follows a turn later.
 
 ## Raids
 
@@ -146,7 +146,7 @@ In a campaign they don't come up at random. Each entry says what you do, then wh
 ## Only for the Astra Militarum
 
 - **The Big Push.** An artillery barrage moves forward on a timetable, and you have to stay close behind it. If you fall too far back, the enemy has time to come out of its bunkers. *In a campaign:* Command wants a breakthrough and is using every gun it has. If it works, you take two sites at once. If it doesn't, you can't call in artillery for a while.
-- **Hold the Order.** You've been ordered to hold a position until a set time, even though it isn't worth much. The enemy will let you leave, but leaving has consequences later in the campaign. *In a campaign:* Command wants the enemy kept busy here while it does something else. If you stay, command trusts you more and its plan works. If you leave, you save your soldiers, but the force that was counting on you takes heavy losses.
+- **Hold the Order.** You've been ordered to hold a position until a set time, even though it isn't worth much. The enemy will let you leave, but leaving has consequences later in the campaign. *In a campaign:* Command wants the enemy kept busy here while it does something else. If you stay, Command trusts you more and its plan works. If you leave, you save your soldiers, but the force that was counting on you takes heavy losses.
 - **Count the Living.** Find the survivors in a ruined district and get them out before it's shelled. *In a campaign:* There are people in a district that's about to be destroyed. The ones you find come with you, and some of them want to fight.
 - **Tank Column.** Your tanks can't stop, so your infantry has to go ahead of them, clear the mines and wire off the road, and kill any enemy who's waiting with a rocket launcher. *In a campaign:* The tanks are needed at another battle, and they'll be too late if they stop. Each one that arrives is yours to use in the next battle there.
 - **Burn the Fields.** Destroy the supplies you can't carry before the enemy gets them. *In a campaign:* You're losing a farm world to the Tyranids, and they grow by eating what's there. The more you burn, the fewer new creatures they get.
@@ -161,10 +161,10 @@ In a campaign they don't come up at random. Each entry says what you do, then wh
 
 ## Only for the Tyranids
 
-- **Consume.** Eat 80 bodies from either side. The enemy burns them or carries them off to stop you. *In a campaign:* There's been a big battle, and the dead haven't been collected. This is the quickest way for the swarm to grow.
+- **Consume.** Eat enough bodies from either side: 115 in a battle of 200 points, and 150 in one of 600. The enemy burns them or carries them off to stop you. *In a campaign:* There's been a big battle, and the dead haven't been collected. This is the quickest way for the swarm to grow.
 - **Root the Towers.** Grow three living towers and protect them until two are fully grown. The enemy brings flamers. *In a campaign:* The swarm wants to stay on a world. Every tower that survives feeds it each turn until somebody cuts it down.
-- **Vanguard.** You have three hunters, and the enemy has a whole garrison that doesn't know they're there. Kill the officers without being found. *In a campaign:* A garrison is about to call for help. If its officers die first, the call never goes out, and no reinforcements arrive when you attack the site a turn later.
-- **Drown Them.** You have three times as many creatures as usual and a third of the time to overrun a very well-armed enemy. *In a campaign:* The enemy has more guns than you can fight in the normal way, and you've got plenty of creatures and little time. If you win, you can eat the creatures you lost.
+- **Vanguard.** You have three hunters, and the enemy has a whole garrison that doesn't know they're there. Kill the officers without being found. A few blows are enough for each. *In a campaign:* A garrison is about to call for help. If its officers die first, the call never goes out, and no reinforcements arrive when you attack the site a turn later.
+- **Drown Them.** You have three times as many creatures as usual and nine minutes to overrun a very well-armed enemy. In a smaller battle it's less. *In a campaign:* The enemy has more guns than you can fight in the normal way, and you've got plenty of creatures and little time. If you win, you can eat the creatures you lost.
 - **Birth.** Protect a huge creature until it hatches. When it does, you get to control it. *In a campaign:* The swarm has put a lot of Biomatter, the food it grows from, into one creature. If it hatches, you can use it for the rest of the act. If the enemy kills it first, all of that is gone.
 
 # Who turns up
@@ -200,7 +200,7 @@ The Tyranids bring one of these:
 
 # Maps
 
-There are 36 kinds of map, each with several layouts. A map can also be shelled, burning, overgrown or half eaten by the swarm, so you can see when there's been fighting in a place before.
+There are 37 kinds of map, each with several layouts. A map can also be shelled, burning, overgrown or half eaten by the swarm, so you can see when there's been fighting in a place before.
 
 Every map has something worth taking in the middle, at least two ways around it, and one strong position that's dangerous to stay in for long. You can tell at a glance which objects stop bullets.
 
@@ -240,6 +240,7 @@ Every map has something worth taking in the middle, at least two ways around it,
 - **Scrap Canyons.** Narrow canyons between cliffs of wrecked ships. Parts of the cliffs can collapse.
 - **Feeding Ground.** Ruins overgrown by the swarm, with acid pools and spore chimneys that help the Tyranids.
 - **Bare Rock.** A world that has been eaten down to the rock. There's no cover unless you bring your own.
+- **River Line.** A river from one side of the map to the other, with a road bridge in the middle and a smaller bridge on each side of it. Wading through the water is slow.
 
 # Places
 

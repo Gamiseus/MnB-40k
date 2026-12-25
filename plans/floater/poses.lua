@@ -14,6 +14,9 @@ return {
     { chest = { y = 1, turn = -3 }, head = 3, lash1 = { turn = 18, bend = 0 }, lash2 = { turn = 24, bend = 18 } },
     { chest = { y = 0.4, wide = 1.04 }, lash1 = { turn = 12, bend = 12 }, lash2 = { turn = 18, bend = 4 } },
   },
+  -- They always hang a little above the ground, so these two are what is seen of them.
+  hover = { like = "idle" },
+  fly = { like = "walk" },
 
   bite = { hit = 2, times = { 0.22, 0.1, 0.22 }, with = "head",
     { chest = { y = -3 }, head = { y = -1.5 }, mandible = 28, lash1 = -10, lash2 = -10 },
@@ -45,5 +48,14 @@ return {
     { chest = { turn = 14, y = -2, wide = 0.95 }, head = -22, mandible = 24, lash1 = { turn = 20, bend = 40 }, lash2 = { turn = 18, bend = 50 } },
     { chest = { turn = 30, wide = 1.06, long = 0.94, h = 6 }, head = { turn = 16, h = 5 }, mandible = { turn = 16, h = 5 }, lash1 = { turn = 34, bend = 90, h = 3 }, lash2 = { turn = 40, bend = 100, h = 3 } },
     { chest = { turn = 40, wide = 1.12, long = 0.9, h = 2 }, head = { turn = 34, y = 1, h = 2 }, mandible = { turn = 22, h = 2 }, lash1 = { turn = 44, bend = 150, h = 1 }, lash2 = { turn = 10, bend = 130, h = 1 }, wound = { hide = false } },
+  },
+  -- Dazed: it sags and tilts, the tendrils hanging straight down.
+  stun = { every = 0.6,
+    { chest = { turn = 14, x = 1.5, wide = 0.95, h = 9 }, head = { turn = 24, h = 8 }, mandible = 18, lash1 = { turn = -30, bend = 120, h = 3 }, lash2 = { turn = -30, bend = 120, h = 3 } },
+    { chest = { turn = -14, x = -1.5, wide = 0.95, h = 9 }, head = { turn = -24, h = 8 }, mandible = 18, lash1 = { turn = -22, bend = 140, h = 3 }, lash2 = { turn = -22, bend = 140, h = 3 } },
+  },
+  held = { every = 0.14,
+    { chest = { turn = 14, long = 1.05, wide = 0.94 }, head = -24, mandible = 28, lash1L = { turn = 40, bend = 120 }, lash1R = { turn = -20, bend = -30 }, lash2L = { turn = 20, bend = 90 }, lash2R = { turn = -14, bend = -20 } },
+    { chest = { turn = -14, long = 0.94, wide = 1.05 }, head = 24, mandible = 6, lash1R = { turn = 40, bend = 120 }, lash1L = { turn = -20, bend = -30 }, lash2R = { turn = 20, bend = 90 }, lash2L = { turn = -14, bend = -20 } },
   },
 }

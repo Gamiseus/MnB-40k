@@ -7,7 +7,7 @@ return {
   },
   meeting_engagement = {
     id = "meeting_engagement", nr = 2, name = "Meeting Engagement", side = "attack", built_from = { "zones" },
-    text = "Both sides arrive at the same time and fight over the middle of the map. The first to hold it for three minutes wins.",
+    text = "Both sides arrive at the same time and fight over the middle of the map. The first to hold it for ten minutes in all wins, and less in a smaller battle.",
     cause = "Two armies are after the same empty site. The winner gets it with everything that's in it.",
   },
   assault_the_line = {
@@ -23,7 +23,7 @@ return {
   },
   bridgehead = {
     id = "bridgehead", nr = 5, name = "Bridgehead", side = "attack", built_from = { "zones", "map" },
-    text = "Get across a river at one of three crossings and dig in with half your force on the other side. The enemy can only cover two of the crossings.",
+    text = "Get across a river at one of three crossings and dig in with two fifths of your force on the other side. The enemy can only cover two of the crossings.",
     cause = "There's a river or a dyke between you and the sites you want. If you hold the crossing, you can attack all the sites behind it. If you don't, the enemy blows it up.",
   },
   street_by_street = {
@@ -68,7 +68,7 @@ return {
   },
   relief = {
     id = "relief", nr = 14, name = "Relief", side = "defence", built_from = { "escort", "zones" },
-    text = "One of your forces is surrounded, and a second one is on its way to get it out. You control both and win when they meet.",
+    text = "One of your forces is surrounded, and a second one is coming to get it out. You control both, and win when two fifths of the second have held out there for a few minutes.",
     cause = "One of your garrisons has been cut off and is still holding out. If you reach it, those soldiers join you as veterans. If you don't, you lose them and the site.",
   },
   siege = {
@@ -129,7 +129,7 @@ return {
   },
   crossing = {
     id = "crossing", nr = 26, name = "Crossing", side = "movement", built_from = { "zones", "buffs" },
-    text = "Get two thirds of your force across something dangerous, such as a river, an open deck or a burning street. The enemy is watching the easiest way over.",
+    text = "Get two thirds of your force across something dangerous, such as a river or an open deck, and hold the far side for a while. The enemy is watching the easiest way over.",
     cause = "The only way to the next site is in the open. Whoever gets across can hold the far side, and your heavy equipment follows a turn later.",
   },
   retrieve = {
@@ -210,7 +210,7 @@ return {
   hold_the_order = {
     id = "hold_the_order", nr = 42, name = "Hold the Order", armies = { "guard" }, built_from = { "hold" },
     text = "You've been ordered to hold a position until a set time, even though it isn't worth much. The enemy will let you leave, but leaving has consequences later in the campaign.",
-    cause = "Command wants the enemy kept busy here while it does something else. If you stay, command trusts you more and its plan works. If you leave, you save your soldiers, but the force that was counting on you takes heavy losses.",
+    cause = "Command wants the enemy kept busy here while it does something else. If you stay, Command trusts you more and its plan works. If you leave, you save your soldiers, but the force that was counting on you takes heavy losses.",
   },
   count_the_living = {
     id = "count_the_living", nr = 43, name = "Count the Living", armies = { "guard" }, built_from = { "rescue" },
@@ -254,7 +254,7 @@ return {
   },
   consume = {
     id = "consume", nr = 51, name = "Consume", armies = { "tyranids" }, built_from = { "bodies" },
-    text = "Eat 80 bodies from either side. The enemy burns them or carries them off to stop you.",
+    text = "Eat enough bodies from either side: 115 in a battle of 200 points, and 150 in one of 600. The enemy burns them or carries them off to stop you.",
     cause = "There's been a big battle, and the dead haven't been collected. This is the quickest way for the swarm to grow.",
   },
   root_the_towers = {
@@ -265,12 +265,12 @@ return {
   },
   vanguard = {
     id = "vanguard", nr = 53, name = "Vanguard", armies = { "tyranids" }, built_from = { "plans", "hunt" },
-    text = "You have three hunters, and the enemy has a whole garrison that doesn't know they're there. Kill the officers without being found.",
+    text = "You have three hunters, and the enemy has a whole garrison that doesn't know they're there. Kill the officers without being found. A few blows are enough for each.",
     cause = "A garrison is about to call for help. If its officers die first, the call never goes out, and no reinforcements arrive when you attack the site a turn later.",
   },
   drown_them = {
     id = "drown_them", nr = 54, name = "Drown Them", armies = { "tyranids" }, built_from = { "spawns" },
-    text = "You have three times as many creatures as usual and a third of the time to overrun a very well-armed enemy.",
+    text = "You have three times as many creatures as usual and nine minutes to overrun a very well-armed enemy. In a smaller battle it's less.",
     cause = "The enemy has more guns than you can fight in the normal way, and you've got plenty of creatures and little time. If you win, you can eat the creatures you lost.",
   },
   birth = {

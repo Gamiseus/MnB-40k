@@ -38,4 +38,12 @@ return {
     { chest = { turn = 60, wide = 0.94, h = 2 }, jaw = { long = 1.2, h = 1 }, tail = { bend = -50, h = 1 } },
     { chest = { turn = 84, long = 0.92, h = 1 }, hump = { x = 1.5, h = 1 }, jaw = { turn = 16, long = 1.2, h = 1 }, upper = { y = -0.8, h = 1 }, lower = { y = 0.8, h = 1 }, tail = { turn = 30, bend = 10, h = 1 }, wound = { hide = false } },
   },
+  stun = { every = 0.35,
+    { chest = 22, jaw = { long = 1.2 }, upper = { y = -0.8 }, lower = { y = 0.8 }, tail = { bend = -60 } },
+    { chest = -22, jaw = { long = 1.2 }, upper = { y = -0.8 }, lower = { y = 0.8 }, tail = { bend = 60 } },
+  },
+  held = { every = 0.1,
+    { chest = { turn = 30, long = 1.1 }, jaw = { long = 1.35 }, upper = { y = -1.4 }, lower = { y = 1.4 }, tail = { turn = 30, bend = -110 } },
+    { chest = { turn = -30, long = 0.94 }, jaw = { long = 0.9 }, tail = { turn = -30, bend = 110 } },
+  },
 }

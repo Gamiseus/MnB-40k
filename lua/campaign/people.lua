@@ -1,7 +1,7 @@
 -- The people: who there is, who is wounded, missing or dead, what happened to them and what that made of them.
 --
 -- A person is { id, unit, name, rank = 1 to 4, xp, battles, kills, downs, state, back = turn, traits = {}, from = place,
--- friend = id, group, at = site, vehicle, character, n }. state is "fit", "wounded" or "away" (both until the turn in
+-- friend = id, group, led = the unit whose place he took in a battle, at = site, vehicle, character, n, mourns = { name, turn } }. state is "fit", "wounded" or "away" (both until the turn in
 -- `back`), "hiding" (at `site`, until `gone`) or "prisoner" (at `held`, until `gone`). The dead stand in c.dead.
 -- A brood of an army that counts in broods is one person with n bodies.
 local W = MnB40k
@@ -18,13 +18,15 @@ local FRIENDS = 8                          -- battles together that make two peo
 -- What of a person goes into a battle: hates = an army's id; friend, pair = ids; gift: C.gift(id); burns = "afraid" or "angry" near
 -- fire; brave: never runs; deaf; faith = how much stronger a Priest is; fault = "slow", "loud", "thin" or "jams" (a vehicle's);
 -- reach = times his synapse; wild: doesn't always obey; better, worse = what a brood is more and less of
-local SHEET = { "name", "rank", "battles", "traits", "kit", "from", "hates", "friend", "pair", "gift", "burns", "brave", "deaf", "faith", "fault", "reach", "wild", "better", "worse", "character" }
+local SHEET = { "name", "rank", "battles", "traits", "kit", "from", "hates", "friend", "pair", "gift", "burns", "brave", "deaf", "faith", "fault", "reach", "wild", "better", "worse", "character", "plays", "kustom" }
+local GROUPS = 12                          -- that a force can have
+local NODES = 4                            -- of them go before all others when somebody else picks the force
 local WALL = 1500                          -- names on the wall: the newest, and every story character
 local GRUDGE = 3                           -- battles together before a death makes somebody hate the army that did it
 local STEADY, LUCKY, NIGHTS, CRATES, UNSEEN = 10, 3, 3, 8, 3     -- what the traits of these names need
 local BASIC = 100                          -- with fewer points of fit people than this you get the free force
-local SPECIAL = 3                          -- so many of the line for each specialist when a force is picked for you
 local SECTION = 8                          -- how many go into a group with a leader when his unit doesn't say
+local LIGHT = 300                          -- the health of the heaviest light walker
 local GRIEF = 6                            -- turns an old friend's death weighs on somebody
 local PACE = { pushed = 0, ["very slow"] = 1, slow = 2, steady = 3, fast = 4, ["very fast"] = 5, flies = 6 }
 local HATES = "hates_orks"                 -- the trait of the design. Whom he hates stands in person.hates
@@ -33,6 +35,8 @@ return function(C)
   local UNITS, VEHICLES, CHARACTERS = W.data("units"), W.data("vehicles"), W.data("characters")
   local GRADES = W.data("grades")
 
+  --- Units that shoot over everything: whoever has no artillery has none of them either.
+  C.ARTILLERY = { basilisk = true, mortar_crew = true, master_of_ordnance = true, biovore = true }
   --- The numbers of a unit, a vehicle or a story character.
   function C.unit(id) return UNITS[id] or VEHICLES[id] or CHARACTERS[id] end
   local function broods(c, unit) return C.own(c).broods and UNITS[unit] and UNITS[unit].follows end
@@ -72,6 +76,13 @@ return function(C)
     unit = units and units[unit] or unit
     return W.armies[army].roles[unit] or unit
   end
+
+  -- Whether a unit is one of those that a force of this army shouldn't be without: officers, a Nob, a node.
+  local function leads(c, unit)
+    for _, want in ipairs(W.armies[c.sides.you.army].muster.wants or {}) do if C.has(want.units, unit) then return true end end
+    return C.unit(unit).node == true
+  end
+  local function rating(c, p) return (leads(c, p.unit) and 1000 or 0) + p.rank * 100 + (C.unit(p.unit).cost or 60) + p.battles end
 
   -- Joining. ------------------------------------------------------------------------------------------------------------
   local function name(c, unit)
@@ -138,7 +149,7 @@ return function(C)
     if c.mode == "custom" then
       local best
       for _, p in ipairs(c.people) do
-        if not p.vehicle and not p.n and (not best or (C.unit(p.unit).cost or 99) > (C.unit(best.unit).cost or 99)) then best = p end
+        if not p.vehicle and not p.n and (not best or rating(c, p) > rating(c, best)) then best = p end
       end
       c.leader = best and best.id
     end
@@ -148,7 +159,7 @@ return function(C)
     local best, high
     for _, q in ipairs(c.people) do
       if not q.vehicle and not q.n and not q.character and not q.plays then
-        local n = q.rank * 100 + (C.unit(q.unit).cost or 60) + q.battles
+        local n = rating(c, q)
         if not high or n > high then best, high = q, n end
       end
     end
@@ -178,40 +189,6 @@ return function(C)
     for _, p in ipairs(list) do n = n + C.points(c, p, t) end
     return n
   end
-  --- The list as entries of a spec: groups with a leader where there is one. roster has his id first. A brood's one id
-  --- stands for all its n bodies.
-  function C.entries(c, list)
-    local out, by, order, leaders = {}, {}, {}, {}
-    local lead = W.armies[c.sides.you.army].roles.leader
-    for _, p in ipairs(list) do
-      if p.n or p.character or p.vehicle then
-        out[#out + 1] = { unit = p.unit, n = p.n or 1, roster = { p.id }, character = p.character }
-      elseif p.unit == lead then leaders[#leaders + 1] = p
-      else
-        if not by[p.unit] then by[p.unit], order[#order + 1] = {}, p.unit end
-        table.insert(by[p.unit], p)
-      end
-    end
-    for _, unit in ipairs(order) do
-      local u, group = C.unit(unit), nil
-      for _, p in ipairs(by[unit]) do
-        local size = u.mob and 20 or SECTION
-        if not group or group.n >= size then
-          group = { unit = unit, n = 0, roster = {} }
-          local line = u.mob or unit == W.armies[c.sides.you.army].roles.line or unit == c.sides.you.origin
-          if line and leaders[1] then
-            group.leader = lead
-            group.roster[1] = table.remove(leaders, 1).id
-          end
-          out[#out + 1] = group
-        end
-        group.n = group.n + 1
-        group.roster[#group.roster + 1] = p.id
-      end
-    end
-    for _, p in ipairs(leaders) do out[#out + 1] = { unit = p.unit, n = 1, roster = { p.id } } end
-    return out
-  end
   --- What a battle has to know about the people in it, by their ids: { name, rank, traits, kit, low, ... }, plain data.
   function C.sheets(c, entries)
     local out = {}
@@ -219,7 +196,7 @@ return function(C)
       for _, id in ipairs(e.roster or {}) do
         local p = C.person(c, id)
         if p then
-          local sheet = { low = ((p.low or 0) > c.turn or (p.grief or 0) > c.turn) or nil, wounded = C.risks(p) or nil }
+          local sheet = { low = ((p.low or 0) > c.turn or (p.grief or 0) > c.turn) or nil, wounded = C.risks(p) or nil, boss = p.id == c.leader or nil }
           for _, key in ipairs(SHEET) do sheet[key] = C.copy(p[key]) end
           out[id] = sheet
         end
@@ -227,52 +204,177 @@ return function(C)
     end
     return out
   end
-  --- Troops that cost nothing, for somebody who has nobody left: they fight once and aren't in the roster.
-  function C.basic(c, points)
-    local out = {}
-    local own = C.own(c).basic or { { "line", 10 } }
+  -- Troops that cost nothing, for somebody who has hardly anybody left: they fight once and aren't in the roster.
+  local function basic(c, points, people)
+    local own, army, nr = C.own(c).basic or { { "line", 10 } }, W.armies[c.sides.you.army], 0
     while points > 0 do
       for _, b in ipairs(own) do
-        local unit = W.armies[c.sides.you.army].roles[b[1]] or b[1]
-        out[#out + 1] = { unit = unit, n = b[2], free = true, roster = {} }
+        local unit = army.roles[b[1]] or b[1]
+        local whole = C.own(c).broods and C.unit(unit).follows
+        for _ = 1, whole and 1 or b[2] do
+          nr = nr + 1
+          people[#people + 1] = { id = "free" .. nr, unit = unit, name = C.unit(unit).name, state = "fit", n = whole and b[2] or nil, note = "Sent to help you out this once" }
+        end
         points = points - (C.unit(unit).cost or 10) * b[2]
       end
     end
-    return out
   end
-  --- A force somebody else would pick for you, for so many points. Gives its entries, and the people in it.
-  function C.force(c, points)
-    local tally, buckets = C.tally(c), { first = {}, line = {}, special = {} }
-    local army = W.armies[c.sides.you.army]
+  --- How somebody is, in a few words.
+  function C.state_text(c, p)
+    if p.at then return "Holds " .. C.site_name(p.at) end
+    if p.state == "fit" then return "Fit" end
+    if p.state == "prisoner" then return "Prisoner at " .. C.site_name(p.held) end
+    if p.state == "hiding" then return "Missing near " .. C.site_name(p.site) end
+    local left = p.back - c.turn
+    local word = p.state == "away" and "Away" or p.growing and "Growing again" or p.vehicle and "In repair" or "Wounded"
+    return left == 1 and word .. " for one more turn" or ("%s for %d more turns"):format(word, left)
+  end
+  --- The points you can bring to an offer, before its conditions change them.
+  function C.muster_points(c, offer)
+    local points, share = offer.points, 1
+    for _, m in ipairs(offer.mods or {}) do
+      if m.side == "allied" and m.id == "points" then points = points + m.n
+      elseif m.side == "allied" and m.id == "army_share" then share = share * m.n end
+    end
+    return C.round(points * share)
+  end
+  --- What a force for an offer can be made of: points (of the battle, with what has been added), size (the same after its
+  --- conditions), and limits for W.muster and the muster page, with everybody you have by name.
+  function C.muster(c, offer)
+    local tally, vehicles = C.tally(c), {}
+    local points, price = C.muster_points(c, offer), tally.vehicles
+    -- Only this dock can take tanks, and only to other worlds.
+    if offer.place ~= "vesper_ix" and C.holds(c, "berth_nineteen") and C.gives(c, "berth_nineteen") then price = price * (C.site("berth_nineteen").gives.vehicles_away) end
+    local limits = { people = {}, prices = {}, without = {}, vehicles = 0 }
+    for id, v in pairs(VEHICLES) do if v.army == c.sides.you.army then vehicles[id] = v end end
+    for _, m in ipairs(offer.mods or {}) do
+      if m.side == "allied" then
+        if m.id == "vehicle" then limits.vehicles = limits.vehicles + m.n
+        elseif m.id == "vehicle_price" then price = price * m.n
+        elseif m.id == "no_artillery" then for id in pairs(C.ARTILLERY) do limits.without[id] = true end
+        elseif m.id == "no_vehicles" or m.id == "no_tanks" then
+          for id, v in pairs(vehicles) do if m.id == "no_vehicles" or v.hp > LIGHT then limits.without[id] = true end end
+        end
+      end
+    end
+    for id, v in pairs(vehicles) do if v.cost then limits.prices[id] = C.round(v.cost * price) end end
+    local there = {}
     for _, p in ipairs(c.people) do
-      if C.is_fit(c, p) then
-        local u = C.unit(p.unit)
-        local bucket = (p.character or p.id == c.leader) and "first" or (u.mob or u.follows or p.unit == army.roles.line or p.unit == c.sides.you.origin) and "line" or "special"
-        table.insert(buckets[bucket], p)
+      local comes = C.can_come(c, p)
+      if comes then there[p.unit] = (there[p.unit] or 0) + (p.n or 1) end
+      limits.people[#limits.people + 1] = {
+        id = p.id, unit = p.unit, name = p.name, rank = C.rank_name(c, p), n = p.n, state = comes and "fit" or p.state == "fit" and "away" or p.state,
+        note = C.risks(p) and "Still wounded. If he goes down, he dies." or not comes and C.state_text(c, p) or nil,
+      }
+    end
+    -- There is room for twelve groups, so the largest broods come first.
+    if C.own(c).broods then
+      local nr = {}
+      for i, p in ipairs(limits.people) do nr[p] = i end
+      table.sort(limits.people, function(p, q) if (p.n or 1) ~= (q.n or 1) then return (p.n or 1) > (q.n or 1) end return nr[p] < nr[q] end)
+    end
+    -- What there are too few of for a group doesn't count, nor a section that nobody can lead.
+    local worth = 0
+    for unit, n in pairs(there) do
+      local rule = W.muster.rule(unit)
+      local led = rule.leader ~= "must"
+      for _, id in ipairs(rule.leaders or {}) do led = led or there[id] ~= nil end
+      if led and not limits.without[unit] and W.muster.stands(unit, c.sides.you.origin, points) and (C.own(c).broods or n >= W.muster.size(unit, c.sides.you.origin)) then
+        worth = worth + (limits.prices[unit] or C.unit(unit).cost or 45) * n
       end
     end
-    local list, left, at = {}, points, { line = 1, special = 1 }
-    local function use(p)
-      local cost = p and C.points(c, p, tally)
-      if p and cost <= left then
-        list[#list + 1], left = p, left - cost
+    if worth < math.min(BASIC, points / 2) then basic(c, math.min(BASIC * 2, points), limits.people) end
+    local ids, size = {}, points
+    for i, e in ipairs(offer.conditions) do ids[i] = e.id end
+    if W.conditions then for id, n in pairs(W.conditions.prices(ids)) do limits.prices[id] = n end end
+    if W.conditions then size = W.conditions.points({ size = points, conditions = ids, sides = { allied = { points = points } } }, "allied") end
+    return { points = points, size = size, limits = limits }
+  end
+  --- A force somebody else would pick for you for an offer: its entries, with who is in them.
+  function C.force(c, offer)
+    local m, army, origin = C.muster(c, offer), c.sides.you.army, c.sides.you.origin
+    local M, limits = W.muster, m.limits
+    limits.available = {}
+    for _, p in ipairs(limits.people) do if p.state == "fit" then limits.available[p.unit] = (limits.available[p.unit] or 0) + (p.n or 1) end end
+    local entries, taken, nr, list = {}, {}, {}, {}
+    local boss = c.leader and C.person(c, c.leader)
+    if boss and C.is_fit(c, boss) then
+      entries[1] = { unit = boss.unit, n = 1, roster = { boss.id } }
+      if M.check(entries, army, origin, m.size, nil, limits)[1] then entries[1] = nil else
+        limits.available[boss.unit], taken[boss.id] = limits.available[boss.unit] - 1, true
       end
-      return p ~= nil
     end
-    for _, p in ipairs(buckets.first) do use(p) end
-    repeat
-      local any = false
-      for i = 1, SPECIAL + 1 do
-        local key = i <= SPECIAL and "line" or "special"
-        any = use(buckets[key][at[key]]) or any
-        at[key] = at[key] + 1
+    if not C.own(c).broods then
+      local free = {}
+      for _, p in ipairs(limits.people) do if not taken[p.id] then free[#free + 1] = p end end
+      local rest = M.suggest(army, origin, m.size - M.points(entries, origin, limits.prices), limits)
+      M.assign(rest, free)
+      for _, e in ipairs(rest) do entries[#entries + 1] = #entries < GROUPS and e or nil end
+      for _, e in ipairs(entries) do for _, id in pairs(e.roster) do taken[id] = true end end
+    end
+    if boss and taken[boss.id] then limits.available[boss.unit] = limits.available[boss.unit] + 1 end
+    -- Then whoever can go as he is, a whole brood or somebody by himself: a few that lead first, then one of each kind in turn.
+    local nodes = 0
+    for i, p in ipairs(limits.people) do
+      if p.state == "fit" and not taken[p.id] and (p.n or M.size(p.unit, origin) == 1) then
+        nr[p.unit] = (nr[p.unit] or 0) + 1
+        local first = C.unit(p.unit).node and nodes < NODES
+        if first then nodes = nodes + 1 end
+        list[#list + 1] = { p = p, at = first and 0 or nr[p.unit], i = i }
       end
-    until not any
-    local entries = C.entries(c, list)
-    if points - left < math.min(BASIC, points / 2) then
-      for _, e in ipairs(C.basic(c, math.min(BASIC * 2, left))) do entries[#entries + 1] = e end
     end
-    return entries, list
+    table.sort(list, function(a, b)
+      if a.at ~= b.at then return a.at < b.at end
+      return a.i < b.i
+    end)
+    local left = m.size - M.points(entries, origin, limits.prices)
+    for _, one in ipairs(list) do
+      local e = { unit = one.p.unit, n = one.p.n or 1, roster = { one.p.id } }
+      local guns, cost = M.weapons(e), M.price(e, origin, nil, limits.prices)
+      if cost <= left then
+        e.weapon = guns and guns[1]
+        entries[#entries + 1] = e
+        if M.check(entries, army, origin, m.size, nil, limits)[1] then entries[#entries] = nil else left = left - cost end
+      end
+    end
+    -- With all the groups he can have and points left over, the dearest of the others take the place of the cheapest.
+    local function price(e) return M.price(e, origin, nil, limits.prices) end
+    local others = {}
+    for _, one in ipairs(list) do
+      local e = { unit = one.p.unit, n = one.p.n or 1, roster = { one.p.id } }
+      local there = false
+      for _, o in ipairs(entries) do there = there or o.roster and o.roster[1] == one.p.id end
+      if not there then others[#others + 1] = { e = e, cost = price(e), i = one.i } end
+    end
+    table.sort(others, function(a, b) if a.cost ~= b.cost then return a.cost > b.cost end return a.i < b.i end)
+    for _, o in ipairs(#entries == GROUPS and others or {}) do
+      local at, least, leads = nil, nil, 0
+      for _, e in ipairs(entries) do if C.unit(e.unit).node then leads = leads + 1 end end
+      for i, e in ipairs(entries) do
+        local cost = price(e)
+        if (leads > NODES or not C.unit(e.unit).node) and #(e.roster or {}) == 1 and e.roster[1] ~= c.leader and (not least or cost < least) then at, least = i, cost end
+      end
+      if at and o.cost > least and o.cost - least <= left then
+        local was, guns = entries[at], M.weapons(o.e)
+        o.e.weapon, entries[at] = guns and guns[1], o.e
+        if M.check(entries, army, origin, m.size, nil, limits)[1] then entries[at] = was else left = left - o.cost + least end
+      end
+    end
+    if entries[1] and C.own(c).broods then return entries end
+    -- What points are left go to whoever can still make a group, the kinds there are most of first.
+    local units = C.sorted(limits.available)
+    table.sort(units, function(a, b) if limits.available[a] ~= limits.available[b] then return limits.available[a] > limits.available[b] end return a < b end)
+    for _, unit in ipairs(units) do
+      local rule, boss = M.rule(unit), nil
+      for _, id in ipairs(rule.leader == "must" and rule.leaders or {}) do if (limits.available[id] or 0) > 0 then boss = id end end
+      local n = math.min(limits.available[unit], (select(2, M.size(unit, origin))))
+      while n > 0 do
+        entries[#entries + 1] = { unit = unit, n = n, leader = boss }
+        if M.check(entries, army, origin, m.size, nil, limits)[1] then entries[#entries], n = nil, n - 1 end
+      end
+    end
+    M.assign(entries, limits.people)
+    return entries
   end
   --- What you could bring at most, in points.
   function C.fit_points(c) return sum(c, C.those(c, function(p) return C.is_fit(c, p) end)) end
@@ -308,6 +410,7 @@ return function(C)
   --- Somebody is dead for good. by: what killed him, in words, or an army.
   function C.kill(c, p, how, site, army)
     drop(c, p)
+    C.ring_of_teeth(c, p)
     c.count.lost = c.count.lost + (p.n or 1)
     if p.vehicle then c.count.vehicles_lost = c.count.vehicles_lost + 1 end
     c.dead[#c.dead + 1] = {
@@ -327,6 +430,7 @@ return function(C)
     end
     local friend = p.friend and C.person(c, p.friend)
     if friend then
+      friend.mourns = { name = p.name, turn = c.turn }
       if (friend.together or 0) >= FRIENDS then friend.grief = c.turn + GRIEF end
       if army and not friend.hates and (friend.together or 0) >= GRUDGE and C.own(c).traits ~= false then
         friend.hates = army
@@ -359,9 +463,10 @@ return function(C)
   end
   --- He misses so many battles from now on, or stays away for as long.
   function C.wound(c, p, n, state)
+    if not p then return end
     p.state, p.back = state or "wounded", c.turn + 1 + math.max(1, n)
   end
-  local function healthy(p) p.state, p.back, p.growing, p.low = "fit", nil, nil, nil end
+  local function healthy(p) p.state, p.back, p.growing, p.low = "fit", nil, nil, p.low_act and p.low or nil end
   --- Everybody's wounds are n turns nearer to healed.
   function C.heal(c, n)
     for _, p in ipairs(c.people) do
@@ -515,6 +620,7 @@ return function(C)
   local function promote(c, p)
     while p.rank < 4 and p.xp >= PROMOTED[p.rank + 1] do
       p.rank = p.rank + 1
+      C.family_sword(c, p)
       if not p.n and not p.vehicle then
         c.promoted = c.promoted or {}
         c.promoted[#c.promoted + 1] = p.id
@@ -606,7 +712,7 @@ return function(C)
         c.owes = (c.owes or 0) + C.own(c).regrows.cost
         C.say(c, "{name} is dead, and the swarm has begun to grow it again.", { name = p.name })
       else C.kill(c, p, "went into battle with an open wound and died", site, body.by) end
-    elseif won or body.outcome == "withdraw" then C.wound(c, p, CHARACTER_WOUND)
+    elseif won or body.outcome == "withdraw" or body.walks then C.wound(c, p, CHARACTER_WOUND)
     elseif C.own(c).regrows then
       p.rank, p.xp, p.growing = 1, 0, true
       C.wound(c, p, C.own(c).regrows.battles)
@@ -633,11 +739,22 @@ return function(C)
     if marks.burnt and C.trait(c, p, "burnt") then p.burns = C.chance(c, "people", 0.5) and "afraid" or "angry" end
   end
 
+  --- Makes somebody who took over from a dead leader one himself, for good.
+  function C.raise(c, id)
+    local p = C.person(c, id)
+    if not p or not p.led or p.state ~= "fit" then return false end
+    p.unit, p.was, p.led = p.led, p.unit, nil
+    C.say(c, "{name} leads a section now, as a {unit}.", { name = p.name, unit = C.unit(p.unit).name })
+    return true
+  end
   --- What the battle did to everybody who was in it.
   function C.people_after(c, offer, result, won)
     local side, site, tally = offer.against, offer.site, C.tally(c)
     if c.beer then tally.heal = tally.heal + 1 end
     if c.sick_act == c.act then tally.heal = tally.heal - 1 end
+    local ids = {}
+    for i, e in ipairs(offer.conditions or {}) do ids[i] = e.id end
+    local lessons = W.conditions and W.conditions.lessons(ids) or 1
     local fought, bodies, order = {}, {}, {}
     for _, body in ipairs(result.people or {}) do
       if body.roster then
@@ -648,7 +765,7 @@ return function(C)
         end
         seen.kills = seen.kills + (body.kills or 0)
         if body.state == "dead" then seen.dead, seen.by = seen.dead + 1, body.by
-        elseif body.state == "missing" or (body.state == "wounded" and result.outcome == "loss") then seen.left = (seen.left or 0) + 1
+        elseif body.state == "missing" or (body.state == "wounded" and result.outcome == "loss" and not (body.marks and body.marks.up_again)) then seen.left = (seen.left or 0) + 1
         elseif body.state == "wounded" then seen.down = seen.down + 1 end
         for k, v in pairs(body.marks or {}) do seen.marks[k] = v end
       end
@@ -661,12 +778,13 @@ return function(C)
         p.risked = C.risks(p)
         p.battles, p.kills, c.count.kills = p.battles + 1, p.kills + b.kills, (c.count.kills or 0) + b.kills
         if not best or b.kills > best.kills then best = { name = p.name, kills = b.kills } end
+        C.learn(c, p, 1 + math.floor(b.kills * lessons / KILLS))
         if (p.sulks or 0) > 0 then p.sulks = p.sulks - 1 end
-        C.learn(c, p, 1 + math.floor(b.kills / KILLS))
+        C.kit_after(c, p, b.marks)
         fought[id] = true
         if p.character then
           if b.dead + b.down + (b.left or 0) > 0 then
-            character_down(c, p, { by = army, outcome = result.outcome }, won, side, site)
+            character_down(c, p, { by = army, outcome = result.outcome, walks = b.marks.up_again and not b.left }, won, side, site)
             wounded = wounded + 1
           end
         elseif p.n then
@@ -694,12 +812,19 @@ return function(C)
           for _, item in ipairs(C.sorted(C.own(c).kit)) do
             if C.own(c).kit[item].downs == p.downs and not p.kit and not p.vehicle then p.kit = item end
           end
+          if not p.vehicle and not p.kit then C.eye_lost(c, p) end
           if not p.vehicle then C.wound(c, p, C.roll(c, "people", WOUND[2]) - tally.heal)
           elseif not C.has_built(c, "bigger_workshop") then C.wound(c, p, 2 - tally.repair) end
           wounded = wounded + 1
         end
         p.risked = nil
-        if C.person(c, id) and (p.state == "fit" or p.state == "wounded") then traits_after(c, p, b.marks, offer) end
+        if C.person(c, id) and (p.state == "fit" or p.state == "wounded") then
+          traits_after(c, p, b.marks, offer)
+          if b.marks.led and not p.character and not p.vehicle and p.unit ~= b.marks.led then
+            p.led = b.marks.led
+            C.say(c, "{name} took over a section when its {unit} fell. You can give him that rank for good, on his own page.", { name = p.name, unit = C.unit(p.led).name }, true)
+          end
+        end
       end
     end
     -- Friends are made by fighting side by side.
@@ -731,13 +856,14 @@ return function(C)
     if lost + wounded + missing + taken == 0 then return "Everybody came back unhurt." end
     local text = ("%d dead, %d wounded"):format(lost, wounded)
     if missing > 0 then text = text .. (", %d missing"):format(missing) end
-    return text .. (taken > 0 and (", and %d taken to where you can't follow."):format(taken) or ".")
+    return text .. (taken > 0 and (", and %d taken prisoner for good."):format(taken) or ".")
   end
 
   --- A turn without a fight: the wounded recover sooner, and the tired are rested.
   function C.rested(c)
     C.heal(c, 1)
-    for _, p in ipairs(c.people) do p.low, p.grief = nil, nil end
+    -- What somebody has on his mind until the act ends doesn't go away in a day.
+    for _, p in ipairs(c.people) do p.low, p.grief = p.low_act and p.low or nil, nil end
   end
 
   -- An Ork, say, who has got big enough fights the boss for his job. Most losers survive it.
@@ -747,8 +873,10 @@ return function(C)
     local rivals = C.those(c, function(p) return p.id ~= boss.id and p.rank >= 3 and C.is_fit(c, p) and not p.character and not p.vehicle end)
     local other = C.pick(c, "people", rivals)
     if not other then return end
+    -- Whoever visits the camp this turn sees it: lua/hub.lua.
+    c.duel = { turn = c.turn, boss = boss.id, other = other.id }
     if C.chance(c, "people", 0.35) then
-      c.leader, c.old_boss = other.id, boss.id
+      c.leader, c.old_boss, c.duel.won = other.id, boss.id, true
       C.wound(c, boss, 2)
       C.say(c, "{name} fought {boss} for his job in front of the whole camp and won. {boss} will be back, and you can decide then who leads.", { name = other.name, boss = boss.name })
     else
@@ -793,6 +921,23 @@ return function(C)
         if p.unit == unit and p.battles >= to[2] and not p.character then
           p.unit, p.was = to[1], unit
           C.say(c, "{name} has changed: it is a {unit} now.", { name = p.name, unit = C.unit(to[1]).name })
+        end
+      end
+    end
+    -- Small broods join others of their kind, since a force has room for twelve groups. In larger battles a brood is larger too.
+    local small, whole = {}, C.own(c).broods and math.floor(C.own(c).broods * C.grown(c))
+    for _, p in ipairs(C.own(c).broods and c.people or {}) do
+      if p.n and C.is_fit(c, p) and p.n < whole and not (p.better or p.worse or p.gift or p.wild) then small[#small + 1] = p end
+    end
+    table.sort(small, function(a, b) if a.n ~= b.n then return a.n > b.n end return a.id < b.id end)
+    for i = #small, 2, -1 do
+      local p = small[i]
+      for k = 1, i - 1 do
+        local q = small[k]
+        if q.unit == p.unit and q.n + p.n <= whole then
+          q.n, q.kills = q.n + p.n, q.kills + p.kills
+          for at, one in ipairs(c.people) do if one == p then table.remove(c.people, at) break end end
+          break
         end
       end
     end

@@ -1,0 +1,81 @@
+-- The swarm's nest: a piece of a hive ship that was shot down. The map is map_types.hub_tyranids in qm/55_hubs.toml.
+-- Spots are { x, y, the way it faces: 0 down, 90 left, 180 up, 270 right }. lua/hub.lua says what each list is for.
+-- Nobody talks here. What stands below under `own` and `all` is what can be seen of a brood.
+local C = MnB40k.campaign
+
+return {
+  title = "The nest",
+  home = { 1170, 0, 3774, 1080 }, you = { 2300, 560 },
+  walls = {
+    { 1170, 0, 3774, 70 }, { 1170, 1010, 3774, 1080 }, { 1170, 0, 1240, 1080 }, { 3704, 0, 3774, 1080 },
+    { 2360, 100, 2590, 330 }, { 2745, 170, 2840, 270 }, { 2010, 790, 2200, 980 }, { 2215, 865, 2350, 1000 }, { 1500, 920, 1570, 1010 }, { 3400, 850, 3490, 940 },
+  },
+  stations = {
+    { id = "map", name = "Synaptic nexus", short = "Nexus", text = "The part that controlled the swarm. It's dead, but the paths it knew are still in it.", at = { 2472, 215 }, r = 120, stand = { 2472, 370 } },
+    { id = "people", name = "Brood chambers", short = "Broods", text = "Every brood you have, and room to grow more.", box = { 1320, 90, 1780, 330 }, stand = { 1560, 380 } },
+    { id = "kit", name = "Adaptation pool", short = "Adaptations", text = "What the swarm can learn, and what it can grow here.", at = { 3420, 240 }, r = 180, stand = { 3420, 450 } },
+    { id = "heal", name = "Reclamation sac", short = "Reclamation", text = "Whatever is wounded grows whole again here.", at = { 1530, 940 }, r = 80, stand = { 1600, 860 } },
+    { id = "cards", name = "Spore vents", short = "Spore vents", text = "What the swarm can send into a battle from here.", at = { 2160, 880 }, r = 120, stand = { 2150, 740 } },
+    { id = "wall", name = "Genetic memory", short = "Memory", text = "Everything the swarm has lost, and how. It doesn't forget any of it.", box = { 2740, 870, 3120, 1000 }, above = true, stand = { 2930, 840 } },
+    { id = "so_far", name = "The eye", short = "War so far", text = "What the swarm has seen of the war.", at = { 2790, 220 }, r = 65, stand = { 2790, 320 } },
+    { id = "lander", name = "Launch cyst", short = "To battle", text = "Takes you to the battle you have picked.", at = { 3440, 890 }, r = 130, stand = { 3440, 750 } },
+    { id = "everybody", short = "What is here" },
+  },
+  leader = { 2640, 400, 60 },
+  best = { { 2300, 420, 300 }, { 2900, 420, 60 }, { 2640, 760, 0 }, { 3160, 700, 60 } },
+  beds = { { 1400, 830, 40 }, { 1700, 830, 300 }, { 1330, 900, 0 }, { 1770, 930, 60 }, { 1450, 720, 0 }, { 1640, 720, 0 }, { 1320, 700, 0 }, { 1840, 780, 90 } },
+  healers = { { 1550, 790, 0 }, { 1880, 900, 90 } },
+  mourners = {}, pairs = {},
+  posts = {
+    { 1420, 280, 30 }, { 1580, 260, 330 }, { 1720, 290, 60 }, { 3240, 380, 220 }, { 3560, 420, 150 }, { 1300, 540, 270 }, { 3640, 540, 90 },
+    { route = { { 1400, 540 }, { 3550, 540 } } }, { route = { { 3200, 520 }, { 3100, 250 }, { 2920, 520 } } }, { route = { { 1950, 640 }, { 2500, 660 }, { 2560, 900 } } },
+  },
+  crowd = {
+    { 1900, 200, 60 }, { 2050, 260, 0 }, { 2230, 200, 270 }, { 1950, 400, 20 }, { 2150, 440, 340 }, { 3000, 200, 90 }, { 3140, 340, 270 }, { 2700, 620, 200 }, { 2900, 660, 160 },
+    { 2480, 780, 45 }, { 2660, 900, 90 }, { 3240, 800, 270 }, { 3620, 760, 90 }, { 3240, 950, 0 }, { 1340, 420, 0 }, { 1700, 440, 90 }, { 2360, 660, 0 }, { 3300, 600, 0 },
+  },
+  garage = {},
+  names = { x = 2740, y = 990, w = 400, rows = 1, cols = 2 },
+  builds = {
+    more_beds = { at = { 1720, 720 }, { 1700, 740, 40, 1.3, image = "mudSpot3", flat = true }, { 1790, 690, 0, 4, image = "gib_liver" }, { 1620, 700, 60, 3.6, image = "gib_gut" } },
+    better_training = { at = { 1860, 280 }, { 1850, 290, 90, 1.2, image = "mudSpot3", flat = true }, { 1830, 190, 20, 3.4, image = "gib_heart" }, { 1900, 220, 340, 3, image = "gib_heart" }, { 1880, 320, 0, 2.6, image = "gib_heart" } },
+    bigger_workshop = { at = { 3230, 260 }, { 3220, 280, 0, .3, image = "bigWater", flat = true }, { 3150, 220, 0, 3.6, image = "gib_gut" }, { 3280, 370, 90, 3.6, image = "gib_gut" } },
+    listening_post = { at = { 2640, 150 }, { 2650, 140, 0, 4, image = "gib_gut" }, { 2690, 190, 50, 3, image = "gib_gut" } },
+    more_storage = { at = { 1980, 130 }, { 1940, 120, 0, 3.6, image = "gib_liver" }, { 2000, 110, 50, 3.6, image = "gib_liver" }, { 2060, 125, 110, 3.4, image = "gib_liver" } },
+    second_landing_craft_or_ramp = { at = { 3630, 700 }, { 3630, 680, 0, .22, image = "bigWater", flat = true }, { 3630, 670, 0, 5, image = "gib_gut" }, { 3580, 620, 40, 3, image = "gib_gut" } },
+  },
+
+  own = {
+    { when = function(c, p, x) return x.attack and p.id == c.leader end,
+      "Its head is turned to the outside, and every creature near it has done the same. {enemy} are on their way here." },
+    { when = function(c, p) return p.state == "wounded" and p.n ~= nil end,
+      "The brood lies pressed together with its wounds against the wall of the sac. New skin is growing over them.",
+      "Some of them have lost limbs. The stumps are soft, and something is moving under the skin." },
+    { when = function(c, p) return p.state == "wounded" end,
+      "Its armour is cracked, and fluid from the sac fills the cracks. By the time it leaves, they will have closed.",
+      "It lies still and breathes slowly. It is growing back what it has lost." },
+    { when = function(c, p) return p.id == c.leader end,
+      "Everything in the nest moves a little when it moves. The nexus is dead, and this one holds the swarm together now.",
+      "It stands where the voice of the ship used to come from. The others keep close to it." },
+    { when = function(c, p) return p.battles == 0 and p.n ~= nil and p.joined >= c.turn - 2 end,
+      "They came out of the pools a short while ago. Their skin is still wet, and they've eaten the shells they grew in." },
+    { when = function(c, p) return p.battles == 0 and p.joined >= c.turn - 2 end,
+      "It's newly grown. Its claws have no scratches on them, and it hasn't eaten anything that was alive yet." },
+    { when = function(c, p) return p.better ~= nil end, "This brood has changed. It is {better} than others of its kind, and it holds itself differently." },
+    { when = function(c, p) return p.n ~= nil and p.n <= 4 end, "There are only {n} of them left. They move as if the others were still there, with gaps between them." },
+  },
+  all = {
+    { "They sleep in turns. One of them always has its eyes open.", "They scrape their claws on the wall of the ship, and the wall grows back." },
+    { when = function(c, p, x) return x.fought and (c.count.last_eaten or 0) >= 10 end,
+      "They have eaten well. There are buttons and buckles on the ground, and nothing else is left.",
+      "Their bellies are round, and they hardly look up. What they found at {site} will last for days." },
+    { when = function(c, p, x) return x.fought and (c.count.last_eaten or 0) < 10 end, "They haven't had much to eat since the last battle. They lick the ground where the others have eaten." },
+    { when = function(c, p, x) return x.won end, "There is dried blood on their claws. It comes from {site}, and none of it is theirs." },
+    { when = function(c, p, x) return x.lost end, "They came back from {site} with burns. The swarm has taken note of what caused them." },
+    { when = function(c) return C.is_hungry(c) end, "They're hungry. Two of them are watching a third one that limps." },
+    { when = function(c, p, x) return x.attack ~= nil end, "They have stopped moving, and they are all facing the same way. Something is coming." },
+    { when = function(c, p, x) return x.broken ~= nil end, "They carry torn flesh to where something of the nest was destroyed: {broken}. The nest eats it and begins to close." },
+    { when = function(c, p) return p.kills >= 20 end, "It has killed {kills} so far. It carries pieces of them between its plates." },
+    { when = function(c, p) return p.battles >= 5 end, "It has been in {battles} battles. The scars have become part of its armour." },
+  },
+}

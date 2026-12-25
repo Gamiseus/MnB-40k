@@ -25,6 +25,12 @@ return function(C)
     for i, o in ipairs(out) do out[i] = o.id end
     return out
   end
+  -- The armies whose packs can be played: one without its creature mod can't.
+  local function playable()
+    local out = {}
+    for _, id in ipairs(C.sorted(W.armies)) do if #(W.armies[id].problems or {}) == 0 then out[#out + 1] = id end end
+    return out
+  end
   local function goals()
     local out = C.sorted(GOALS)
     table.sort(out, function(a, b) return GOALS[a].nr < GOALS[b].nr end)
@@ -33,7 +39,7 @@ return function(C)
   --- Everything the set-up page can offer.
   function C.options()
     return {
-      armies = C.sorted(W.armies), origins = origins_of, goals = goals(), lengths = C.copy(LENGTHS), systems = C.copy(SYSTEMS), starts = C.copy(STARTS),
+      armies = playable(), origins = origins_of, goals = goals(), lengths = C.copy(LENGTHS), systems = C.copy(SYSTEMS), starts = C.copy(STARTS),
       sizes = C.copy(SIZES), rivals = MOST_RIVALS, rules = C.copy(RULES),
     }
   end
@@ -52,7 +58,7 @@ return function(C)
     if o.origin and not C.has(origins_of(o.army), o.origin) then return nil, "This army has no " .. tostring(o.origin) .. "." end
     if not o.enemies then
       o.enemies = {}
-      for _, id in ipairs(C.sorted(W.armies)) do if id ~= o.army and #o.enemies < 2 then o.enemies[#o.enemies + 1] = { army = id } end end
+      for _, id in ipairs(playable()) do if id ~= o.army and #o.enemies < 2 then o.enemies[#o.enemies + 1] = { army = id } end end
     end
     if #o.enemies < 1 or #o.enemies > 2 then return nil, "There have to be one or two enemies." end
     o.seed = (math.floor(tonumber(o.seed) or 1) - 1) % 2147483646 + 1
@@ -64,6 +70,7 @@ return function(C)
       o.enemies[i] = e
     end
     o.rules = o.rules or {}
+    o.difficulty = C.clamp(o.difficulty or 2, 1, 3)
     if o.mode == "story" then
       o.goal, o.systems, o.start, o.size, o.rivals, o.rules = nil, nil, nil, "grow", nil, {}
       return o
@@ -91,8 +98,8 @@ return function(C)
   function C.surprise(seed)
     local r = { seed = seed % 2147483646 + 1, rng = {} }
     local function pick(list) return C.pick(r, "surprise", list) end
-    local armies = C.sorted(W.armies)
-    local o = { mode = "custom", army = pick(armies), goal = pick(goals()), length = pick({ 8, 20, 40, 80 }), start = pick(STARTS), size = pick(SIZES), rivals = C.roll(r, "surprise", MOST_RIVALS), rules = {}, seed = r.seed }
+    local armies = playable()
+    local o = { mode = "custom", army = pick(armies), goal = pick(goals()), length = pick({ 8, 20, 40, 80 }), difficulty = C.roll(r, "surprise", 3), start = pick(STARTS), size = pick(SIZES), rivals = C.roll(r, "surprise", MOST_RIVALS), rules = {}, seed = r.seed }
     o.origin = pick(origins_of(o.army))
     o.enemies = {}
     for i = 1, C.roll(r, "surprise", 2) do
@@ -150,7 +157,7 @@ return function(C)
     local all = {}
     for _, id in ipairs(SYSTEMS) do all[id] = true end
     local text = digits(CODE, 1) .. digits(number_of(o.army), 2) .. digits(number_of(o.origin), 2) .. digits(C.has(goals(), o.goal), 1)
-      .. digits(C.has(LENGTHS, o.length), 1) .. digits(mask(SYSTEMS, o.systems or all), 1) .. digits(C.has(STARTS, o.start), 1) .. digits(C.has(SIZES, o.size), 1)
+      .. digits(C.has(LENGTHS, o.length), 1) .. digits(mask(SYSTEMS, o.systems or all), 1) .. digits(C.has(STARTS, o.start) + 8 * (o.difficulty - 1), 1) .. digits(C.has(SIZES, o.size), 1)
       .. digits(o.rivals, 1) .. digits(mask(RULES, o.rules), 1)
     for i = 1, 2 do
       local e = o.enemies[i] or {}
@@ -175,11 +182,13 @@ return function(C)
       for _, id in ipairs(list) do if number_of(id) == n then return id end end
     end
     if take(1) ~= CODE then return nil, "This code is from another version of the mod." end
-    local armies, o = C.sorted(W.armies), { mode = "custom", rules = {} }
+    local armies, o = playable(), { mode = "custom", rules = {} }
     o.army = named(armies, take(2))
     local origin = take(2)
     o.goal, o.length, o.systems = goals()[take(1)], LENGTHS[take(1)], unmask(SYSTEMS, take(1))
-    o.start, o.size, o.rivals, o.rules, o.enemies = STARTS[take(1)], SIZES[take(1)], take(1), unmask(RULES, take(1)), {}
+    local start = take(1)
+    o.start, o.difficulty = STARTS[start % 8], math.floor(start / 8) + 1
+    o.size, o.rivals, o.rules, o.enemies = SIZES[take(1)], take(1), unmask(RULES, take(1)), {}
     for i = 1, 2 do
       local army, from = take(2), take(2)
       if army > 0 then
@@ -333,7 +342,7 @@ return function(C)
     side = side or (C.owner(c, site) ~= "you" and C.owner(c, site)) or C.strongest(c)
     local o = { kind = "last", type = type, site = site, against = side, must = true, commander = commander or C.about(c, side), other = #C.enemies(c) > 1 and (side == "one" and "two" or "one") or nil }
     if not C.map_for(c, site, type) then o.type = C.owner(c, site) == "you" and "hold_the_line" or "assault_the_line" end
-    o.why, o.gain, o.leave = C.fill(why, C.offer_names(c, o)), GOALS[c.options.goal].text, "It can't wait."
+    o.why, o.gain, o.leave = C.fill(why, C.offer_names(c, o)), GOALS[c.options.goal].text, "This battle decides the war, so you can't stay away from it."
     C.add_offer(c, o)
     return true
   end
@@ -345,12 +354,12 @@ return function(C)
       if t.last and n > 0 then line(t.side or "allied", (t.last:gsub("{n}", tostring(C.round(n)))), t.name, n) end
     end
     local goal = c.options.goal
-    if goal == "escape" then line("allied", ("%d ships are waiting, and %d of your people are at the docks."):format(c.totals.ships, c.totals.aboard), "Every dock you have won.", c.totals.ships)
+    if goal == "escape" then line("allied", ("Ships waiting: %d. Your people at the docks: %d."):format(c.totals.ships, c.totals.aboard), "Every dock you have won.", c.totals.ships)
     elseif goal == "conquest" then
       local n, all = my_places(c)
       line("allied", ("You hold %d of %d places, and each of them sends you somebody."):format(n, all), "The front.", n)
-    elseif goal == "survival" then line("axis", ("They have had %d turns to gather."):format(c.turn), "The longer you last, the stronger they get.", c.turn)
-    elseif goal == "rivalry" then line("axis", ("%d of your rivals are left."):format(C.rivals_left(c)), "You have beaten " .. (c.rivals_beaten or 0) .. " of them.", C.rivals_left(c))
+    elseif goal == "survival" then line("axis", ("Turns they have had to gather: %d."):format(c.turn), "The longer you last, the stronger they get.", c.turn)
+    elseif goal == "rivalry" then line("axis", ("Rivals who are left: %d."):format(C.rivals_left(c)), "You have beaten " .. (c.rivals_beaten or 0) .. " of them.", C.rivals_left(c))
     elseif goal == "prize" and c.prize then
       local p = PRIZES[c.prize.what]
       if c.prize.by == "you" then line("allied", "You have " .. p.name .. ". " .. p.text, "You found it.", 1)
@@ -367,9 +376,9 @@ return function(C)
     local texts = {
       escape = { "Away", "The ships are gone, and most of your people are on them.", "Left Behind", "The ships leave without you, or don't leave at all." },
       conquest = { "All of It", "There's nobody left to fight in the three systems.", "One Too Many", "The last place holds out, and your army is used up." },
-      rivalry = { "Nobody Left", "All of your rivals are beaten.", "Outlived", "At least one of them will tell this story differently." },
-      survival = { "Still Here", "They've given up, for now.", "How Long It Lasted", "You held on for " .. c.turn .. " turns." },
-      prize = { "Found", "It's yours, and nobody else will use it.", "Somebody Else's", "It's gone, and you know who has it." },
+      rivalry = { "Nobody Left", "All of your rivals are beaten.", "Outlived", "At least one of your rivals has beaten you." },
+      survival = { "Still Here", "Your last place has held, and they've stopped attacking it.", "How Long It Lasted", "You held on for " .. c.turn .. " turns." },
+      prize = { "Found", "It's yours, and nobody else will use it.", "Somebody Else's", "An enemy has taken it, and you can't get it back." },
     }
     local t = texts[goal]
     return goal .. (won and "_won" or "_lost"), won and t[1] or t[3], won and t[2] or t[4]

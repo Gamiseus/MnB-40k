@@ -1,0 +1,934 @@
+#:schema https://gamiseus.github.io/schemas/qm.schema.json
+# The map types: open country and farmland. The places every map names are listed in 50_maps_a.toml.
+
+[manifest]
+version = "0.1.0"
+
+# Flare Field ------------------------------------------------------------------------------------
+# An open plain where the refineries burn off their gas. It is dark out there, but round each chimney
+# everybody can be seen. The pipes that feed them are the longest cover there is.
+[map_types.flare_field]
+name = "Flare Field"
+length = 12000
+height = 1440
+background = "bgMagdeburg"
+ground = { spots = 60, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 400, to = 1100, top = 259, bottom = 1181 },
+  { kind = "place", name = "defender_start", from = 11000, to = 11850, top = 259, bottom = 1181 },
+  { kind = "place", name = "objective_a", x = 3200, y = 720, radius = 260 },
+  { kind = "place", name = "objective_b", x = 6000, y = 720, radius = 320 },
+  { kind = "place", name = "objective_c", x = 8800, y = 720, radius = 260 },
+  { kind = "place", name = "flank_north", from = 1100, to = 11000, top = 90, bottom = 360 },
+  { kind = "place", name = "flank_south", from = 1100, to = 11000, top = 1080, bottom = 1350 },
+  { kind = "place", name = "landing", x = 7300, y = 1120, radius = 200 },
+  { kind = "place", name = "road", from = 0, to = 12000, top = 660, bottom = 780 },
+  { kind = "dark", effects = ["mud_and_blood_40000:map_dark"] },
+]
+fixed = [
+  { image = "burnedSpot", as = "decal", x = 7300, y = 1120, scale = 1.7 },
+  { group = "valves", x = 3200, y = 720 },
+  { group = "stacks", x = 6000, y = 720 },
+  { group = "valves", x = 8800, y = 720 },
+]
+
+[map_types.flare_field.groups.service_road]
+span = "along"
+road = "dirt"
+area = { top = 720, bottom = 720 }
+
+# The gas mains.
+[map_types.flare_field.groups.pipe_north]
+members = [{ image = "railBottom", layer = "ground" }]
+span = "along"
+scale = 0.35
+curve = 2
+area = { top = 455, bottom = 485 }
+
+[map_types.flare_field.groups.pipe_south]
+members = [{ image = "railBottom", layer = "ground" }]
+span = "along"
+scale = 0.35
+curve = 2
+area = { top = 960, bottom = 990 }
+
+[map_types.flare_field.groups.feeders]
+members = [{ image = "railBottom", layer = "ground" }]
+span = "across"
+scale = 0.25
+count = 5
+spacing = 1600
+area = { from = 1500, to = 10500 }
+
+# Objective B, the middle: the three great chimneys, the control house, or a well that blew out.
+[map_types.flare_field.groups.stacks]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "great_chimneys", prefab = [
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dx = -260, dy = -280, size = 12, cover = { shape = "round", value = 70, radius = 150 } },
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dx = 260, dy = -280, size = 12, cover = { shape = "round", value = 70, radius = 150 } },
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dy = 300, size = 12, cover = { shape = "round", value = 70, radius = 150 } },
+    { image = "burningFlame4", dx = -260, dy = -280, rotation = 0, cover = false },
+    { image = "burningFlame4", dx = 260, dy = -280, rotation = 120, cover = false },
+    { image = "burningFlame4", dy = 300, rotation = 240, cover = false },
+    { object = "sandBags", dx = -420, dy = -160, rotation = 90 },
+    { object = "sandBags", dy = -170, rotation = 90 },
+    { object = "sandBags", dx = 420, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = -260, dy = 180, rotation = 90 },
+    { object = "sandBags", dx = 260, dy = 180, rotation = 90 },
+  ] },
+  { id = "control_house", prefab = [
+    { object = "workshop", dx = -160, dy = -280 },
+    { object = "workshop", dx = 160, dy = -280 },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = -170, dy = 290, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 170, dy = 290, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { object = "barrelWall", dy = 180, rotation = 0 },
+    { object = "sandBags", dx = -360, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = 360, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = -370, dy = 190, rotation = 90 },
+    { object = "sandBags", dx = 370, dy = 190, rotation = 90 },
+  ] },
+  { id = "blowout", prefab = [
+    { image = "deepCrater", as = "decal", dx = -60, dy = -270 },
+    { image = "deepCrater", as = "decal", dx = 130, dy = 290, rotation = 80 },
+    { image = "burningFlame2", dx = -60, dy = -270, rotation = 0, cover = false },
+    { image = "tankerDestroyed", dx = 280, dy = -290, size = 8, cover = { shape = "round", value = 50, radius = 110 } },
+    { image = "boxCar_destroyed", dx = -230, dy = 250, rotation = 80, cover = { shape = "box", value = 50, width = 330, length = 150 } },
+    { object = "rubble", dx = -300, dy = -190 },
+    { object = "rubble", dx = 330, dy = 190 },
+    { object = "sandBags", dy = 170, rotation = 90 },
+    { object = "sandBags", dx = 120, dy = -170, rotation = 90 },
+  ] },
+]
+
+# Objectives A and C: a valve house, or the tanks beside the main.
+[map_types.flare_field.groups.valves]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "valve_house", prefab = [
+    { object = "workshop", dy = -230 },
+    { image = "coil1", dx = -160, dy = 190, cover = { shape = "round", value = 50, radius = 85 } },
+    { image = "coil1", dx = 40, dy = 190, cover = { shape = "round", value = 50, radius = 85 } },
+    { object = "sandBags", dx = -240, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = 240, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = 230, dy = 170, rotation = 90 },
+  ] },
+  { id = "tanks", prefab = [
+    { image = "tanker", destroyed = "tankerDestroyed", dx = -130, dy = -220, cover = { shape = "box", value = 50, width = 170, length = 190 } },
+    { image = "tanker", destroyed = "tankerDestroyed", dx = 60, dy = -220, cover = { shape = "box", value = 50, width = 170, length = 190 } },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dy = 250, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { object = "sandBags", dx = -260, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = 220, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = -230, dy = 170, rotation = 90 },
+    { object = "sandBags", dx = 230, dy = 170, rotation = 90 },
+  ] },
+  { id = "post", prefab = [
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = -130, dy = -240, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { object = "dragonTooth", dx = 120, dy = -170 },
+    { object = "dragonTooth", dx = -160, dy = 170 },
+    { object = "dragonTooth", dy = 170 },
+    { object = "sandBags", dx = 250, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = 170, dy = 170, rotation = 90 },
+  ] },
+]
+
+[map_types.flare_field.groups.landing_yard]
+members = [{ id = "yard", image = "crater", as = "decal" }]
+count = 1
+area = { from = 7300, to = 7301, top = 1120, bottom = 1121 }
+priority = 80
+
+[map_types.flare_field.groups.landing_yard.children.rim]
+members = [{ object = "sandBags", rotation = 90 }]
+by_parent = { yard = { pattern = "ring", pattern_count = 9, pattern_radius = 245 } }
+rotation = 0
+
+# The chimneys. Their light shows up everybody near them.
+[map_types.flare_field.groups.chimneys]
+members = [{ image = "pillBox_destroyed", size = 6.5, cover = { shape = "round", value = 65, radius = 95 }, light = { size = 9 }, id = "chimney" }]
+pattern = { kind = "grid", spacing = [920, 470], jitter = 60 }
+area = { from = 598, to = 10882, top = 237, bottom = 1193 }
+vacant = 8
+rotation = 0
+priority = 70
+near = [{ group = "service_road", weight = -10, range = 170 }, { group = "landing_yard", weight = -10, range = 330 }, { group = "objects", weight = -10, range = 260 }]
+mark = { kind = "flare", radius = 310, effects = ["mud_and_blood_40000:map_lit"] }
+
+[map_types.flare_field.groups.chimneys.children.flames]
+members = [{ image = "burningFlame4", layer = "over", weight = 2 }, { image = "burningFlame2", layer = "over" }]
+on_parent = true
+
+[map_types.flare_field.groups.chimneys.children.soot]
+members = [{ image = "burnedSpot", as = "decal" }]
+per_parent = 2
+parent_distance = { min = 60, max = 170 }
+scale = 1.2
+
+# Pumps, reels and tanks out on the plain.
+[map_types.flare_field.groups.pumps]
+members = [
+  { image = "coil1", cover = { shape = "round", value = 50, radius = 85 }, weight = 2 },
+  { image = "tanker", destroyed = "tankerDestroyed", cover = { shape = "box", value = 50, width = 170, length = 190 }, weight = 2 },
+  { image = "trapDoor_closed", cover = { shape = "box", value = 55, width = 170, length = 160 } },
+  { image = "workshop_floor", size = 8, cover = { shape = "box", value = 50, width = 290, length = 200 } },
+]
+count = 22
+area = { from = 1400, to = 10600, top = 120, bottom = 1330 }
+spacing = { min = 520 }
+rotation = 0
+near = [{ group = "service_road", weight = -10, range = 120 }, { group = "chimneys", weight = -10, range = 100 }, { group = "landing_yard", weight = -10, range = 215 }]
+priority = 55
+
+[map_types.flare_field.groups.kerb_north]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "car", image = "car_destroyed", rotation = 0 }]
+count = 36
+area = { from = 800, to = 11200, top = 542, bottom = 564 }
+spacing = { min = 230 }
+rotation = 0
+priority = 47
+
+[map_types.flare_field.groups.kerb_south]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "car", image = "car_destroyed", rotation = 0 }]
+count = 36
+area = { from = 800, to = 11200, top = 876, bottom = 898 }
+spacing = { min = 230 }
+rotation = 0
+near = [{ group = "landing_yard", weight = -10, range = 215 }]
+priority = 47
+
+[map_types.flare_field.groups.plain_north]
+members = [
+  { object = "sandBags", rotation = 90, weight = 3 },
+  { image = "shellScrape", cover = { shape = "round", value = 50, radius = 60 }, weight = 2 },
+  { object = "barrelWall", weight = 2 },
+  { object = "obstacle" },
+  { object = "achWall", image = "brestWall", size = 7, cover = { value = 55, length = 130, gap = 20 } },
+]
+count = 44
+area = { from = 800, to = 11200, top = 110, bottom = 350 }
+spacing = { min = 250 }
+rotation = 0
+near = [{ group = "chimneys", weight = -10, range = 60 }]
+priority = 45
+
+[map_types.flare_field.groups.plain_south]
+members = [
+  { object = "sandBags", rotation = 90, weight = 3 },
+  { image = "shellScrape", cover = { shape = "round", value = 50, radius = 60 }, weight = 2 },
+  { object = "barrelWall", weight = 2 },
+  { object = "obstacle" },
+  { object = "achWall", image = "brestWall", size = 7, cover = { value = 55, length = 130, gap = 20 } },
+]
+count = 44
+area = { from = 800, to = 11200, top = 1090, bottom = 1330 }
+spacing = { min = 250 }
+rotation = 0
+near = [{ group = "chimneys", weight = -10, range = 60 }, { group = "landing_yard", weight = -10, range = 215 }]
+priority = 45
+
+[map_types.flare_field.groups.along_the_mains]
+members = [
+  { object = "barrelWall", rotation = 0, cover = { shape = "box", value = 45, width = 140, length = 70 }, weight = 3 },
+  { image = "hbeam", rotation = 90, size = 11, cover = { shape = "box", value = 45, width = 170, length = 70 }, weight = 2 },
+]
+count = 34
+area = { from = 1100, to = 10900, top = 455, bottom = 990 }
+spacing = { min = 300 }
+rotation = 0
+near = [{ group = "service_road", weight = -10, range = 150 }, { group = "landing_yard", weight = -10, range = 215 }]
+priority = 44
+
+[map_types.flare_field.groups.slicks]
+members = [
+  { image = "oilLeak1", as = "decal", weight = 3 },
+  { image = "oilLeak2", as = "decal" },
+  { image = "corrugated", as = "decal" },
+  { image = "hbeamBroken", as = "decal" },
+]
+count = 90
+scale = { average = 1.6, min = 1, max = 2.4 }
+spacing = 130
+near = [{ group = "roads", weight = -10, range = 20 }]
+priority = 30
+
+[map_types.flare_field.groups.shells]
+count = 10
+spacing = 600
+overlap = true
+near = [{ group = "roads", weight = -10, range = 60 }]
+shelling = { radius = 110, destroyed = 20, scorch = 50 }
+
+# Grain Sea --------------------------------------------------------------------------------------
+# Grain as tall as a man, field after field, with a farm in the middle. Whoever is in it can't be seen
+# for as long as it stands. Shells and fire flatten it, and each battle finds other fields already cut.
+[map_types.grain_sea]
+name = "Grain Sea"
+length = 9000
+height = 2160
+background = "mudBg"
+ground = { spots = 40, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 400, to = 1100, top = 389, bottom = 1771 },
+  { kind = "place", name = "defender_start", from = 8000, to = 8850, top = 389, bottom = 1771 },
+  { kind = "place", name = "objective_a", x = 2500, y = 700, radius = 260 },
+  { kind = "place", name = "objective_b", x = 4500, y = 1080, radius = 380 },
+  { kind = "place", name = "objective_c", x = 6500, y = 1460, radius = 260 },
+  { kind = "place", name = "flank_north", from = 1100, to = 8000, top = 100, bottom = 460 },
+  { kind = "place", name = "flank_south", from = 1100, to = 8000, top = 1700, bottom = 2060 },
+  { kind = "place", name = "landing", x = 6500, y = 680, radius = 230 },
+  { kind = "place", name = "road", from = 0, to = 9000, top = 1020, bottom = 1140 },
+]
+fixed = [
+  { image = "burnedSpot", as = "decal", x = 6500, y = 680, scale = 1.9 },
+  { group = "barns", x = 2500, y = 700 },
+  { group = "farms", x = 4500, y = 1080 },
+  { group = "barns", x = 6500, y = 1460 },
+]
+
+[map_types.grain_sea.groups.farm_road]
+span = "along"
+road = "dirt"
+area = { top = 1080, bottom = 1080 }
+
+# Tracks between the fields.
+[map_types.grain_sea.groups.field_track_1]
+span = "across"
+road = "dirt"
+area = { from = 3420, to = 3420 }
+
+[map_types.grain_sea.groups.field_track_2]
+span = "across"
+road = "dirt"
+area = { from = 5580, to = 5580 }
+
+# Ploughed earth under the fields.
+[map_types.grain_sea.groups.furrows_north]
+members = [{ image = "farmLand", layer = "ground" }]
+pattern = { kind = "grid", spacing = [373, 12] }
+area = { from = 977, to = 7693, top = 320, bottom = 330 }
+scale = 0.68
+rotation = 0
+keep_start_clear = 0
+priority = 96
+
+[map_types.grain_sea.groups.furrows_south]
+members = [{ image = "farmLand", layer = "ground" }]
+pattern = { kind = "grid", spacing = [373, 12] }
+area = { from = 977, to = 7693, top = 1830, bottom = 1840 }
+scale = 0.68
+rotation = 0
+keep_start_clear = 0
+priority = 96
+
+[map_types.grain_sea.groups.furrows_west]
+members = [{ image = "farmLand", layer = "ground" }]
+pattern = { kind = "grid", spacing = [320, 348.4] }
+area = { from = 1093, to = 2260, top = 902, bottom = 1547 }
+scale = 0.68
+rotation = 0
+keep_start_clear = 0
+priority = 96
+
+[map_types.grain_sea.groups.furrows_east]
+members = [{ image = "farmLand", layer = "ground" }]
+pattern = { kind = "grid", spacing = [270, 348.4] }
+area = { from = 6922, to = 7732, top = 791, bottom = 1258 }
+scale = 0.68
+rotation = 0
+keep_start_clear = 0
+priority = 96
+
+# The fields. noise leaves out what has been cut.
+[map_types.grain_sea.groups.grain_north_west]
+members = [{ image = "hogBale1", layer = "over" }]
+chance = 88
+area = { from = 1150, to = 3300, top = 90, bottom = 560 }
+spacing = { min = 58, max = 78 }
+scale = { average = 2.1, min = 1.8, max = 2.5 }
+noise = { size = 620, threshold = 0.36, weight = 0 }
+near = [{ group = "roads", weight = -10, range = 25 }, { group = "objects", weight = -10, range = 30 }, { group = "landing_yard", weight = -10, range = 250 }]
+buffs = ["mud_and_blood_40000:map_grain"]
+priority = 20
+
+[map_types.grain_sea.groups.grain_north_middle]
+members = [{ image = "hogBale1", layer = "over" }]
+chance = 88
+area = { from = 3560, to = 5440, top = 80, bottom = 520 }
+spacing = { min = 58, max = 78 }
+scale = { average = 2.1, min = 1.8, max = 2.5 }
+noise = { size = 620, threshold = 0.36, weight = 0 }
+near = [{ group = "roads", weight = -10, range = 25 }, { group = "objects", weight = -10, range = 30 }, { group = "landing_yard", weight = -10, range = 250 }]
+buffs = ["mud_and_blood_40000:map_grain"]
+priority = 20
+
+[map_types.grain_sea.groups.grain_north_east]
+members = [{ image = "hogBale1", layer = "over" }]
+chance = 88
+area = { from = 5700, to = 7850, top = 90, bottom = 560 }
+spacing = { min = 58, max = 78 }
+scale = { average = 2.1, min = 1.8, max = 2.5 }
+noise = { size = 620, threshold = 0.36, weight = 0 }
+near = [{ group = "roads", weight = -10, range = 25 }, { group = "objects", weight = -10, range = 30 }, { group = "landing_yard", weight = -10, range = 250 }]
+buffs = ["mud_and_blood_40000:map_grain"]
+priority = 20
+
+[map_types.grain_sea.groups.grain_west]
+members = [{ image = "hogBale1", layer = "over" }]
+chance = 88
+area = { from = 1150, to = 2150, top = 640, bottom = 980 }
+spacing = { min = 58, max = 78 }
+scale = { average = 2.1, min = 1.8, max = 2.5 }
+noise = { size = 620, threshold = 0.36, weight = 0 }
+near = [{ group = "roads", weight = -10, range = 25 }, { group = "objects", weight = -10, range = 30 }, { group = "landing_yard", weight = -10, range = 250 }]
+buffs = ["mud_and_blood_40000:map_grain"]
+priority = 20
+
+[map_types.grain_sea.groups.grain_east]
+members = [{ image = "hogBale1", layer = "over" }]
+chance = 88
+area = { from = 6950, to = 7850, top = 640, bottom = 980 }
+spacing = { min = 58, max = 78 }
+scale = { average = 2.1, min = 1.8, max = 2.5 }
+noise = { size = 620, threshold = 0.36, weight = 0 }
+near = [{ group = "roads", weight = -10, range = 25 }, { group = "objects", weight = -10, range = 30 }, { group = "landing_yard", weight = -10, range = 250 }]
+buffs = ["mud_and_blood_40000:map_grain"]
+priority = 20
+
+[map_types.grain_sea.groups.grain_west_low]
+members = [{ image = "hogBale1", layer = "over" }]
+chance = 88
+area = { from = 1150, to = 2150, top = 1180, bottom = 1520 }
+spacing = { min = 58, max = 78 }
+scale = { average = 2.1, min = 1.8, max = 2.5 }
+noise = { size = 620, threshold = 0.36, weight = 0 }
+near = [{ group = "roads", weight = -10, range = 25 }, { group = "objects", weight = -10, range = 30 }, { group = "landing_yard", weight = -10, range = 250 }]
+buffs = ["mud_and_blood_40000:map_grain"]
+priority = 20
+
+[map_types.grain_sea.groups.grain_east_low]
+members = [{ image = "hogBale1", layer = "over" }]
+chance = 88
+area = { from = 6950, to = 7850, top = 1180, bottom = 1520 }
+spacing = { min = 58, max = 78 }
+scale = { average = 2.1, min = 1.8, max = 2.5 }
+noise = { size = 620, threshold = 0.36, weight = 0 }
+near = [{ group = "roads", weight = -10, range = 25 }, { group = "objects", weight = -10, range = 30 }, { group = "landing_yard", weight = -10, range = 250 }]
+buffs = ["mud_and_blood_40000:map_grain"]
+priority = 20
+
+[map_types.grain_sea.groups.grain_south_west]
+members = [{ image = "hogBale1", layer = "over" }]
+chance = 88
+area = { from = 1150, to = 3300, top = 1600, bottom = 2070 }
+spacing = { min = 58, max = 78 }
+scale = { average = 2.1, min = 1.8, max = 2.5 }
+noise = { size = 620, threshold = 0.36, weight = 0 }
+near = [{ group = "roads", weight = -10, range = 25 }, { group = "objects", weight = -10, range = 30 }, { group = "landing_yard", weight = -10, range = 250 }]
+buffs = ["mud_and_blood_40000:map_grain"]
+priority = 20
+
+[map_types.grain_sea.groups.grain_south_middle]
+members = [{ image = "hogBale1", layer = "over" }]
+chance = 88
+area = { from = 3560, to = 5440, top = 1640, bottom = 2080 }
+spacing = { min = 58, max = 78 }
+scale = { average = 2.1, min = 1.8, max = 2.5 }
+noise = { size = 620, threshold = 0.36, weight = 0 }
+near = [{ group = "roads", weight = -10, range = 25 }, { group = "objects", weight = -10, range = 30 }, { group = "landing_yard", weight = -10, range = 250 }]
+buffs = ["mud_and_blood_40000:map_grain"]
+priority = 20
+
+[map_types.grain_sea.groups.grain_south_east]
+members = [{ image = "hogBale1", layer = "over" }]
+chance = 88
+area = { from = 5700, to = 7850, top = 1600, bottom = 2070 }
+spacing = { min = 58, max = 78 }
+scale = { average = 2.1, min = 1.8, max = 2.5 }
+noise = { size = 620, threshold = 0.36, weight = 0 }
+near = [{ group = "roads", weight = -10, range = 25 }, { group = "objects", weight = -10, range = 30 }, { group = "landing_yard", weight = -10, range = 250 }]
+buffs = ["mud_and_blood_40000:map_grain"]
+priority = 20
+
+# Objective B, the farm: with its silo, burnt out, or the collecting station with three silos.
+[map_types.grain_sea.groups.farms]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "farm", prefab = [
+    { image = "farmHouse_roof", destroyed = "farmHouse_destroyed", dx = -230, dy = -290, cover = { shape = "box", value = 55, width = 420, length = 200 } },
+    { image = "barn_roof", destroyed = "barn_destroyed", dx = 260, dy = -300, cover = { shape = "box", value = 50, width = 360, length = 190 } },
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dx = 300, dy = 300, size = 14, cover = { shape = "round", value = 70, radius = 170 } },
+    { image = "tractor", dx = -240, dy = 230, cover = { shape = "round", value = 45, radius = 75 } },
+    { object = "hayStack", dx = -60, dy = 260, rotation = 0 },
+    { object = "hayStack", dx = 60, dy = 300, rotation = 0 },
+    { object = "sandBags", dx = -420, dy = -160, rotation = 90 },
+    { object = "sandBags", dy = -180, rotation = 90 },
+    { object = "sandBags", dx = 430, dy = -170, rotation = 90 },
+    { object = "sandBags", dx = -400, dy = 190, rotation = 90 },
+    { object = "sandBags", dx = 90, dy = 170, rotation = 90 },
+  ] },
+  { id = "burnt_farm", prefab = [
+    { image = "farmHouse_destroyed", dx = -230, dy = -290, cover = { shape = "box", value = 50, width = 400, length = 200 } },
+    { image = "barn_destroyed", dx = 260, dy = 290, cover = { shape = "box", value = 50, width = 400, length = 250 } },
+    { image = "pillBox_destroyed", dx = 280, dy = -280, size = 14, cover = { shape = "round", value = 60, radius = 170 } },
+    { image = "burnedSpot", as = "decal", dx = -60, dy = 240 },
+    { image = "tractor", dx = -220, dy = 260, rotation = 40, cover = { shape = "round", value = 45, radius = 75 } },
+    { object = "rubble", dx = 40, dy = -240 },
+    { object = "sandBags", dx = -420, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = 100, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = -380, dy = 180, rotation = 90 },
+    { object = "sandBags", dx = 60, dy = 180, rotation = 90 },
+  ] },
+  { id = "collecting_station", prefab = [
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dx = -330, dy = -300, size = 13, cover = { shape = "round", value = 70, radius = 160 } },
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dy = -320, size = 13, cover = { shape = "round", value = 70, radius = 160 } },
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dx = 330, dy = -300, size = 13, cover = { shape = "round", value = 70, radius = 160 } },
+    { image = "civilianTruck1", dx = -200, dy = 240, rotation = 90, size = 5, cover = { shape = "box", value = 50, width = 280, length = 120 } },
+    { object = "bigCart", dx = 120, dy = 230 },
+    { object = "hayStack", dx = 330, dy = 260, rotation = 0 },
+    { object = "sandBags", dx = -430, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = -160, dy = -140, rotation = 90 },
+    { object = "sandBags", dx = 160, dy = -140, rotation = 90 },
+    { object = "sandBags", dx = 430, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = -30, dy = 190, rotation = 90 },
+  ] },
+]
+
+# Objectives A and C: a barn, or a harvester left in the grain.
+[map_types.grain_sea.groups.barns]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "barn", prefab = [
+    { image = "barn_roof", destroyed = "barn_destroyed", dy = -150, cover = { shape = "box", value = 50, width = 360, length = 190 } },
+    { object = "hayStack", dx = -170, dy = 60, rotation = 0 },
+    { object = "hayStack", dx = 20, dy = 90, rotation = 0 },
+    { object = "woodPile", dx = 190, dy = 60, rotation = 0 },
+    { object = "sandBags", dx = -260, dy = -130, rotation = 90 },
+    { object = "sandBags", dx = 270, dy = -130, rotation = 90 },
+    { object = "sandBags", dx = -100, dy = 190, rotation = 90 },
+    { object = "sandBags", dx = 110, dy = 190, rotation = 90 },
+  ] },
+  { id = "harvester", prefab = [
+    { image = "tractor", dx = -90, dy = -40, size = 13, cover = { shape = "box", value = 50, width = 190, length = 150 } },
+    { image = "coil2", dx = 120, dy = -40, rotation = 90, cover = { shape = "box", value = 50, width = 140, length = 170 } },
+    { object = "bigCart", dx = -60, dy = 150 },
+    { object = "hayBale", dx = 160, dy = 150, rotation = 0 },
+    { object = "hayBale", dx = 210, dy = 150, rotation = 0 },
+    { object = "sandBags", dx = -250, dy = -120, rotation = 90 },
+    { object = "sandBags", dx = -250, dy = 110, rotation = 90 },
+    { object = "sandBags", dx = 260, dy = -60, rotation = 90 },
+  ] },
+  { id = "well_yard", prefab = [
+    { object = "workshop", dy = -150 },
+    { image = "well", dx = 130, dy = 130, cover = { shape = "round", value = 50, radius = 60 } },
+    { object = "fence3", dx = -210, dy = 120, rotation = 0 },
+    { object = "fence3", dx = -210, dy = 20, rotation = 0 },
+    { object = "sandBags", dx = -230, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = 230, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = -50, dy = 150, rotation = 90 },
+  ] },
+]
+
+[map_types.grain_sea.groups.landing_yard]
+members = [{ id = "yard", image = "crater", as = "decal" }]
+count = 1
+area = { from = 6500, to = 6501, top = 680, bottom = 681 }
+priority = 80
+
+[map_types.grain_sea.groups.landing_yard.children.rim]
+members = [{ object = "hayStack", rotation = 0 }]
+by_parent = { yard = { pattern = "ring", pattern_count = 9, pattern_radius = 275 } }
+rotation = 0
+
+# Between the fields: walls, fences, stacks and what the farmers left.
+[map_types.grain_sea.groups.hedges]
+members = [
+  { object = "fence3", rotation = 0, weight = 2 },
+  { object = "fence1", rotation = 0, weight = 2 },
+  { object = "hayStack", rotation = 0 },
+  { object = "woodPile" },
+]
+count = 110
+area = { from = 800, to = 8200, top = 85, bottom = 2075 }
+spacing = { min = 255 }
+rotation = 0
+near = [{ group = "farm_road", weight = -10, range = 40 }, { group = "landing_yard", weight = -10, range = 245 }]
+priority = 45
+
+[map_types.grain_sea.groups.carts]
+members = [
+  { image = "tractor", cover = { shape = "round", value = 45, radius = 75 }, weight = 2 },
+  { object = "bigCart" },
+  { object = "cart" },
+  { image = "shellScrape", cover = { shape = "round", value = 50, radius = 60 }, weight = 2 },
+]
+count = 24
+area = { from = 1200, to = 7800, top = 150, bottom = 2010 }
+spacing = { min = 600 }
+rotation = "random"
+near = [{ group = "landing_yard", weight = -10, range = 245 }]
+priority = 46
+
+[map_types.grain_sea.groups.kerb_north]
+members = [
+  { object = "sandBags", rotation = 90, weight = 2 },
+  { object = "fence3", rotation = 0, weight = 2 },
+  { object = "hayStack", rotation = 0, weight = 2 },
+  { object = "car", image = "car_destroyed", rotation = 0 },
+]
+count = 26
+area = { from = 800, to = 8200, top = 902, bottom = 924 }
+spacing = { min = 235 }
+rotation = 0
+near = [{ group = "landing_yard", weight = -10, range = 245 }]
+priority = 47
+
+[map_types.grain_sea.groups.kerb_south]
+members = [
+  { object = "sandBags", rotation = 90, weight = 2 },
+  { object = "fence3", rotation = 0, weight = 2 },
+  { object = "hayStack", rotation = 0, weight = 2 },
+  { object = "car", image = "car_destroyed", rotation = 0 },
+]
+count = 26
+area = { from = 800, to = 8200, top = 1236, bottom = 1258 }
+spacing = { min = 235 }
+rotation = 0
+priority = 47
+
+# On what has been cut: bales.
+[map_types.grain_sea.groups.bales]
+members = [{ object = "hayBale", weight = 3 }, { image = "farmTool1", as = "decal" }, { image = "farmTool3", as = "decal" }, { image = "hogBale2", as = "decal" }]
+count = 90
+spacing = 120
+near = [{ group = "roads", weight = -10, range = 20 }, { group = "landing_yard", weight = -10, range = 180 }]
+priority = 25
+
+[map_types.grain_sea.groups.orchard]
+members = [{ tree = 2 }, { tree = 5 }, { tree = 9 }]
+count = 18
+spacing = 170
+area = { from = 1200, to = 7800 }
+near = [{ group = "roads", weight = -10, range = 60 }, { group = "landing_yard", weight = -10, range = 260 }, { group = "buildings", weight = -10, range = 60 }]
+clumps = { count = 5, radius = 220 }
+priority = 40
+
+[map_types.grain_sea.groups.shells]
+count = 8
+spacing = 600
+overlap = true
+near = [{ group = "roads", weight = -10, range = 60 }]
+shelling = { radius = 110, destroyed = 20, scorch = 50 }
+
+# Drowned Fields ---------------------------------------------------------------------------------
+# Fields under water, with dykes between them. The dykes are quick and there is nowhere to go on them
+# but on. Through the water it is slow, past roofs and treetops that still stand out of it.
+[map_types.drowned_fields]
+name = "Drowned Fields"
+length = 9000
+height = 2160
+background = "mudBg"
+ground = { spots = 20, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 400, to = 1100, top = 389, bottom = 1771 },
+  { kind = "place", name = "defender_start", from = 8000, to = 8850, top = 389, bottom = 1771 },
+  { kind = "place", name = "objective_a", x = 2700, y = 1080, radius = 240 },
+  { kind = "place", name = "objective_b", x = 4500, y = 1080, radius = 400 },
+  { kind = "place", name = "objective_c", x = 6300, y = 1080, radius = 240 },
+  { kind = "place", name = "flank_north", from = 1100, to = 8000, top = 150, bottom = 340 },
+  { kind = "place", name = "flank_south", from = 1100, to = 8000, top = 1820, bottom = 2010 },
+  { kind = "place", name = "landing", x = 6980, y = 1500, radius = 200 },
+  { kind = "place", name = "road", from = 0, to = 9000, top = 1020, bottom = 1140 },
+  { kind = "water", from = 1435, to = 2615, top = 0, bottom = 160, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 1435, to = 2615, top = 330, bottom = 985, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 1435, to = 2615, top = 1175, bottom = 1830, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 1435, to = 2615, top = 2000, bottom = 2160, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 2785, to = 4015, top = 0, bottom = 160, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 2785, to = 4015, top = 330, bottom = 985, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 2785, to = 4015, top = 1175, bottom = 1830, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 2785, to = 4015, top = 2000, bottom = 2160, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 4185, to = 4815, top = 0, bottom = 160, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 4185, to = 4815, top = 2000, bottom = 2160, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 4985, to = 6215, top = 0, bottom = 160, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 4985, to = 6215, top = 330, bottom = 985, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 4985, to = 6215, top = 1175, bottom = 1830, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 4985, to = 6215, top = 2000, bottom = 2160, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 6385, to = 7565, top = 0, bottom = 160, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 6385, to = 7565, top = 330, bottom = 985, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 6385, to = 7565, top = 1175, bottom = 1830, effects = ["mud_and_blood_40000:map_mire"] },
+  { kind = "water", from = 6385, to = 7565, top = 2000, bottom = 2160, effects = ["mud_and_blood_40000:map_mire"] },
+]
+fixed = [
+  { image = "burnedSpot", as = "decal", x = 6980, y = 1500, scale = 1.7 },
+  { group = "sluices", x = 2700, y = 1080 },
+  { group = "mills", x = 4500, y = 1080 },
+  { group = "sluices", x = 6300, y = 1080 },
+]
+
+[map_types.drowned_fields.groups.great_dyke]
+span = "along"
+road = "dirt"
+area = { top = 1080, bottom = 1080 }
+
+[map_types.drowned_fields.groups.north_dyke]
+span = "along"
+road = "dirt"
+area = { top = 245, bottom = 245 }
+
+[map_types.drowned_fields.groups.south_dyke]
+span = "along"
+road = "dirt"
+area = { top = 1915, bottom = 1915 }
+
+[map_types.drowned_fields.groups.cross_dyke_1]
+span = "across"
+road = "dirt"
+area = { from = 1350, to = 1350 }
+
+[map_types.drowned_fields.groups.cross_dyke_2]
+span = "across"
+road = "dirt"
+area = { from = 2700, to = 2700 }
+
+[map_types.drowned_fields.groups.cross_dyke_3]
+span = "across"
+road = "dirt"
+area = { from = 4100, to = 4100 }
+
+[map_types.drowned_fields.groups.cross_dyke_4]
+span = "across"
+road = "dirt"
+area = { from = 4900, to = 4900 }
+
+[map_types.drowned_fields.groups.cross_dyke_5]
+span = "across"
+road = "dirt"
+area = { from = 6300, to = 6300 }
+
+[map_types.drowned_fields.groups.cross_dyke_6]
+span = "across"
+road = "dirt"
+area = { from = 7650, to = 7650 }
+
+# The water over the fields.
+[map_types.drowned_fields.groups.water]
+members = [{ image = "rhineRiver", layer = "ground" }]
+pattern = { kind = "grid", spacing = [1206, 150.5] }
+area = { from = 1030, to = 7490, top = 83, bottom = 2061 }
+rotation = 0
+keep_start_clear = 0
+priority = 95
+
+# The one piece of dry land, in the middle.
+[map_types.drowned_fields.groups.mound]
+members = [{ image = "dirtRoad", layer = "ground" }]
+pattern = { kind = "grid", spacing = [27, 107] }
+area = { from = 4481, to = 4533, top = 279, bottom = 1779 }
+scale = 0.8
+rotation = 90
+keep_start_clear = 0
+priority = 94
+
+# Objective B, the dry land in the middle: the pumping mill, a farm full of refugees' carts, or a burst dyke.
+[map_types.drowned_fields.groups.mills]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "pumping_mill", prefab = [
+    { image = "pillBox_roof", destroyed = "pillBox_destroyed", dy = -300, size = 14, cover = { shape = "round", value = 70, radius = 170 } },
+    { image = "hbeam", dy = -300, rotation = 35, size = 26, cover = false },
+    { image = "hbeam", dy = -300, rotation = 125, size = 26, cover = false },
+    { object = "workshop", dx = -150, dy = 300 },
+    { image = "coil1", dx = 140, dy = 270, cover = { shape = "round", value = 50, radius = 85 } },
+    { object = "sandBags", dx = -300, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = -130, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = 130, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = 300, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = -320, dy = 200, rotation = 90 },
+    { object = "sandBags", dx = 300, dy = 200, rotation = 90 },
+  ] },
+  { id = "carts", prefab = [
+    { image = "farmHouse_roof", destroyed = "farmHouse_destroyed", dx = -60, dy = -300, cover = { shape = "box", value = 55, width = 420, length = 200 } },
+    { object = "bigCart", dx = -250, dy = 190 },
+    { object = "bigCart", dx = -60, dy = 230 },
+    { object = "cart", dx = 130, dy = 200 },
+    { image = "civilianTruck1", dx = 250, dy = 300, rotation = 0, size = 5, cover = { shape = "box", value = 50, width = 120, length = 280 } },
+    { object = "hayStack", dx = 260, dy = -190, rotation = 0 },
+    { object = "sandBags", dx = -330, dy = -170, rotation = 90 },
+    { object = "sandBags", dx = 330, dy = -280, rotation = 90 },
+    { object = "sandBags", dx = -320, dy = 300, rotation = 90 },
+    { object = "sandBags", dx = 80, dy = 320, rotation = 90 },
+  ] },
+  { id = "burst", prefab = [
+    { image = "deepCrater", as = "decal", dx = -80, dy = -260 },
+    { image = "bigWater", as = "decal", dx = 120, dy = 320 },
+    { object = "rubble", dx = -260, dy = -190 },
+    { image = "boxCar_destroyed", dx = 220, dy = -290, rotation = 10, cover = { shape = "box", value = 50, width = 150, length = 330 } },
+    { object = "woodPile", dx = -200, dy = 210, rotation = 0 },
+    { object = "woodPile", dx = -60, dy = 170, rotation = 0 },
+    { object = "obstacle", dx = 290, dy = 190 },
+    { object = "sandBags", dx = 40, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = -330, dy = 170, rotation = 90 },
+    { object = "sandBags", dx = 200, dy = 170, rotation = 90 },
+  ] },
+]
+
+# Objectives A and C: a sluice, or a guard post on the crossing.
+[map_types.drowned_fields.groups.sluices]
+count = 0
+area = { from = 700, to = 720, bottom = 20 }
+members = [
+  { id = "sluice", prefab = [
+    { image = "hbeam", dy = -190, size = 13, cover = { shape = "box", value = 60, width = 90, length = 190 } },
+    { image = "hbeam", dy = 190, size = 13, cover = { shape = "box", value = 60, width = 90, length = 190 } },
+    { image = "coil1", dx = -150, dy = -170, size = 8, cover = { shape = "round", value = 50, radius = 75 } },
+    { image = "coil1", dx = 150, dy = 180, size = 8, cover = { shape = "round", value = 50, radius = 75 } },
+    { object = "sandBags", dx = -220, dy = 150, rotation = 90 },
+    { object = "sandBags", dx = 220, dy = -150, rotation = 90 },
+  ] },
+  { id = "post", prefab = [
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dy = -250, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dy = 250, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
+    { object = "sandBags", dx = -180, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = 180, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = -180, dy = 160, rotation = 90 },
+    { object = "sandBags", dx = 180, dy = 160, rotation = 90 },
+  ] },
+  { id = "wagons", prefab = [
+    { image = "civilianTruckDestroyed", dx = -20, dy = -190, rotation = 84, size = 5, cover = { shape = "box", value = 50, width = 300, length = 120 } },
+    { object = "bigCart", dx = -120, dy = 180 },
+    { object = "barrelWall", dx = 60, dy = 180 },
+    { object = "sandBags", dx = -230, dy = -160, rotation = 90 },
+    { object = "sandBags", dx = 230, dy = 170, rotation = 90 },
+  ] },
+]
+
+[map_types.drowned_fields.groups.landing_yard]
+members = [{ id = "yard", image = "crater", as = "decal" }]
+count = 1
+area = { from = 6980, to = 6981, top = 1500, bottom = 1501 }
+priority = 80
+
+[map_types.drowned_fields.groups.landing_yard.children.rim]
+members = [{ object = "plankPile" }]
+by_parent = { yard = { pattern = "ring", pattern_count = 9, pattern_radius = 245 } }
+rotation = 0
+
+# What still stands out of the water.
+[map_types.drowned_fields.groups.drowned]
+members = [
+  { id = "house_roof", weight = 2, image = "smallHouse_roof", destroyed = "smallHouse_destroyed", cover = { shape = "box", value = 55, width = 300, length = 200 } },
+  { id = "barn_roof", image = "barn_roof", destroyed = "barn_destroyed", cover = { shape = "box", value = 50, width = 360, length = 190 } },
+  { id = "stacks", weight = 2, prefab = [
+    { object = "hayStack", dy = -25, rotation = 0 },
+    { object = "hayStack", dx = 40, dy = 35, rotation = 0 },
+  ] },
+  { id = "tractor", image = "tractor", cover = { shape = "round", value = 45, radius = 75 } },
+  { id = "truck", weight = 1.5, image = "civilianTruckDestroyed", size = 5, cover = { shape = "box", value = 45, width = 130, length = 300 } },
+]
+count = 40
+area = { from = 1500, to = 7500, top = 70, bottom = 2090 }
+spacing = { min = 470 }
+rotation = 0
+near = [{ group = "landing_yard", weight = -10, range = 215 }]
+priority = 56
+
+[map_types.drowned_fields.groups.posts]
+members = [
+  { object = "fence1", rotation = 0, weight = 3 },
+  { object = "woodPile", weight = 2 },
+  { object = "barrelWall", weight = 2 },
+  { object = "hayStack", rotation = 0 },
+  { object = "obstacle", size = 7 },
+]
+count = 120
+area = { from = 900, to = 8100, top = 40, bottom = 2120 }
+spacing = { min = 235 }
+rotation = 0
+near = [{ group = "landing_yard", weight = -10, range = 215 }]
+priority = 44
+
+# On the outer dykes.
+[map_types.drowned_fields.groups.dyke_north]
+members = [
+  { object = "sandBags", rotation = 90, weight = 3 },
+  { object = "barrelWall", size = 8, weight = 2 },
+  { object = "dragonTooth" },
+  { object = "fence1", rotation = 0 },
+]
+count = 30
+area = { from = 900, to = 8100, top = 220, bottom = 270 }
+spacing = { min = 235 }
+rotation = 0
+priority = 50
+overlap = ["road"]
+
+[map_types.drowned_fields.groups.dyke_south]
+members = [
+  { object = "sandBags", rotation = 90, weight = 3 },
+  { object = "barrelWall", size = 8, weight = 2 },
+  { object = "dragonTooth" },
+  { object = "fence1", rotation = 0 },
+]
+count = 30
+area = { from = 900, to = 8100, top = 1890, bottom = 1940 }
+spacing = { min = 235 }
+rotation = 0
+priority = 50
+overlap = ["road"]
+
+[map_types.drowned_fields.groups.kerb_north]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "barrelWall", size = 8, weight = 2 }, { object = "fence1", rotation = 0 }]
+count = 34
+area = { from = 800, to = 8200, top = 902, bottom = 924 }
+spacing = { min = 220 }
+rotation = 0
+priority = 47
+
+[map_types.drowned_fields.groups.kerb_south]
+members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "barrelWall", size = 8, weight = 2 }, { object = "fence1", rotation = 0 }]
+count = 34
+area = { from = 800, to = 8200, top = 1236, bottom = 1258 }
+spacing = { min = 220 }
+rotation = 0
+near = [{ group = "landing_yard", weight = -10, range = 215 }]
+priority = 47
+
+# Trees along the dykes and in the fields.
+[map_types.drowned_fields.groups.willows]
+members = [{ tree = 1 }, { tree = 3 }, { tree = 8 }]
+count = 60
+scale = { average = 1.2, min = 0.9, max = 1.6 }
+spacing = 170
+area = { from = 1000, to = 8000 }
+near = [{ group = "roads", weight = -10, range = 15 }, { group = "landing_yard", weight = -10, range = 250 }, { group = "mound", weight = -10, range = 30 }]
+priority = 40
+
+[map_types.drowned_fields.groups.lilies]
+members = [{ image = "plant", as = "decal", weight = 3 }, { image = "farmTool4", as = "decal" }, { object = "crate" }]
+count = 70
+spacing = 110
+area = { from = 1300, to = 7700 }
+near = [{ group = "roads", weight = -10, range = 10 }]
+priority = 30
+
+# What the ground does to whoever stands on it, besides what 50_maps_a.toml has.
+[buffs.map_dark]
+name = "In the dark"
+time = "lasting"
+stealth = 20
+
+[buffs.map_lit]
+name = "In the light"
+time = "lasting"
+stealth = -35
+
+# Held by the grain itself, so where it is flattened nobody is hidden any more.
+[buffs.map_grain]
+name = "In the grain"
+time = "lasting"
+stealth = 45
+aura = { radius = 75, targets = "all" }

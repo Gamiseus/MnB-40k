@@ -92,7 +92,7 @@ There's no set ending. You decide what you're aiming for, and you can retire whe
 
 Every background gives you a ship and something to aim for. Most of them also give you some people, and somebody who's after you.
 
-- **Guard deserter.** You ran from a battle with four other soldiers, and your old regiment is looking for all of you. You ran because your own artillery was shelling you by mistake, and command is covering that up. You can use what you know to clear your name, or sell it.
+- **Guard deserter.** You ran from a battle with four other soldiers, and your old regiment is looking for all of you. You ran because your own artillery was shelling you by mistake, and Command is covering that up. You can use what you know to clear your name, or sell it.
 - **A rogue trader's unwanted heir.** Your grandmother was a rogue trader, with a licence from the Imperium to trade wherever she liked. You have her ship, which is a good one but has no fuel, and three cousins who want it. A letter from her in the ship's safe says that you get the licence too, if you can prove that you're better at trading than your cousins.
 - **Bounty hunter.** You have a gun and a list of people to catch. Each of them is worth a lot of money, and they all know that you're looking for them. Later you find out that there's a price on the head of the man who hired you as well. You can go on working for him or hand him in.
 - **Hive ganger.** You left your gang with six friends and the gang's cash box, and now the others are looking for you. If you give the money back, they'll help you, and they have relatives on every station.

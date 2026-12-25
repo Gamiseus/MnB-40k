@@ -21,7 +21,7 @@ return {
   lady_commissar_ione_brack = {
     id = "lady_commissar_ione_brack", nr = 5, army = "guard", name = "Lady-Commissar Ione Brack",
     of = "penal companies",
-    text = "She shoots any of her soldiers who fall back. She always fights at the very front, so it's easy to lure her into a trap. Her regiment is made up of convicts, and command doesn't care how many of them die, so she goes for the sites that are hardest to take. If you capture her alive, half of the convicts join you.",
+    text = "She shoots any of her soldiers who fall back. She always fights at the very front, so it's easy to lure her into a trap. Her regiment is made up of convicts, and Command doesn't care how many of them die, so she goes for the sites that are hardest to take. If you capture her alive, half of the convicts join you.",
   },
   brigadier_tolly_marsh = {
     id = "brigadier_tolly_marsh", nr = 6, army = "guard", name = "Brigadier Tolly Marsh", of = "Steel Legion",

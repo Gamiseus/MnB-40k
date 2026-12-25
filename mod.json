@@ -9,7 +9,7 @@
   "authors": [
     "Gamiseus"
   ],
-  "description": "An unofficial Warhammer 40,000 total conversion: the Astra Militarum, the Orks and the Tyranids, each commanded in its own way. In development, with nothing to play yet.",
+  "description": "An unofficial Warhammer 40,000 total conversion: the Astra Militarum, the Orks and the Tyranids, each commanded in its own way. Lead one through a campaign, fly your own ship in Free Play, or fight single battles, waves and challenges. The Tyranids need Modular Creatures.",
   "category": "Content",
   "tags": [
     "Total conversion",
@@ -30,11 +30,14 @@
     "weapon_prone",
     "era_weapons",
     "ordnance",
+    "ordnance_effects",
+    "buff_auras",
     "ordnance_speed",
     "ordnance_walls",
     "ordnance_vehicle_damage",
     "guided_ordnance",
     "vehicle_damage",
+    "vehicle_hits",
     "combat_events",
     "damage_hook",
     "crews",
@@ -54,6 +57,9 @@
     "zones",
     "vehicle_variants",
     "vehicle_turrets",
+    "vehicle_overlays",
+    "sprite_sizes",
+    "draw_layers",
     "vehicles",
     "ui",
     "bodies",
@@ -64,11 +70,28 @@
     "tall_maps",
     "campaign_maps",
     "ai_orders",
-    "obstacles"
+    "obstacles",
+    "ai_hook",
+    "draw_layers",
+    "game_modes",
+    "hud",
+    "scenes",
+    "weapon_looks",
+    "weapon_tables",
+    "formations",
+    "hold_fire",
+    "obstruction",
+    "civilians",
+    "ability_kinds",
+    "vehicle_shots",
+    "steady_morale"
   ],
   "relationships": {
     "requires": {
       "modular-soldiers": ">=0.9.0"
+    },
+    "recommends": {
+      "modular-creatures": ">=0.1.0"
     }
   }
 }

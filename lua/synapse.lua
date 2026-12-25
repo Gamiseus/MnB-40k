@@ -19,13 +19,23 @@ local REACH = {
 -- Who is lost without one. Genestealers aren't, but they follow a Broodlord, and only they do.
 local BROOD = { termagant = true, hormagaunt = true, gargoyle = true, neurogaunt = true, barbgaunt = true, ripper_swarm = true, mucolid_spore = true }
 
-local function name(s) return s.creature and (Creatures.of(s) or ""):match("^" .. PACK .. "(.+)$") end
+--- What makes a node heard further, in pixels, for other files to put their own function here.
+function M.further() return 0 end
+
+-- A form ("hormagaunt/winged") that has no entry of its own is what its creature is.
+local function name(s)
+  local id = s.creature and (Creatures.of(s) or ""):match("^" .. PACK .. "(.+)$")
+  return id and not (REACH[id] or BROOD[id]) and id:match("^[^/]+") or id
+end
 local function distance(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2) end
 local function hears(s, node)
   if Creatures.hostile(s, node) then return false end
   if name(s) == "genestealer" then return name(node) == "broodlord" end
   return name(node) ~= "broodlord"
 end
+
+--- How far a node is heard.
+function M.reach(node) return (REACH[name(node)] or 0) + M.further(node) end
 
 local living, nodes, broods = {}, {}, {}      -- by id; lists of soldiers. As of the last look
 local function look()
@@ -48,11 +58,11 @@ local function nearest(s)
   local best, least
   for _, node in ipairs(nodes) do
     local d = distance(s, node)
-    if d <= REACH[name(node)] and (not best or d < least) and hears(s, node) then best, least = node, d end
+    if d <= M.reach(node) and (not best or d < least) and hears(s, node) then best, least = node, d end
   end
   return best
 end
-local function in_reach(s, node) return distance(s, node) <= REACH[name(node)] end
+local function in_reach(s, node) return distance(s, node) <= M.reach(node) end
 
 local function join(s, node)
   local c = s.creature
@@ -211,7 +221,7 @@ end
 
 -- What its broods want. ----------------------------------------------------------------------------------------------
 local ids = {}
-for kind in pairs(BROOD) do ids[#ids + 1] = PACK .. kind end
+for kind in pairs(BROOD) do ids[#ids + 1] = PACK .. kind ids[#ids + 1] = PACK .. kind .. "/*" end
 ids[#ids + 1] = PACK .. "genestealer"
 Creatures.rule(ids, {
   target = function(s, foe, score)
@@ -227,7 +237,7 @@ QM.Camera.on_map(function()
   for _, node in ipairs(nodes) do
     if node.selected and node.dead == 0 and name(node) then
       love.graphics.setColor(0.8, 0.6, 1, 0.22 + 0.08 * math.sin(player.missionTime * 3))
-      love.graphics.circle("line", node.x, node.y, REACH[name(node)])
+      love.graphics.circle("line", node.x, node.y, M.reach(node))
       for _, s in ipairs(broods) do
         if s.dead == 0 and s.creature.node == node.id then love.graphics.line(node.x, node.y, s.x, s.y) end
       end

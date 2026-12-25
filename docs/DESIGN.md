@@ -2,7 +2,7 @@
 
 Mud and Blood 40000 is a mod that turns the top-down squad game Mud and Blood into a Warhammer 40,000 game. This document explains what we want to make, how it should play, how it's built and in what order we're building it.
 
-There's nothing to play yet, although we've tried some of the ideas in the game. All the numbers are guesses until we've tested them, and if an idea turns out to be boring we'll change it or drop it.
+Most of it can be played by now, and the [changelog](../CHANGELOG.md) says what is in the current version. The numbers still change as we test them, and if an idea turns out to be boring we'll change it or drop it.
 
 The details are in separate documents:
 
@@ -168,7 +168,7 @@ On top of that there are the three hubs, the war map, the main menu, the portrai
 
 We're starting with the weapons, because they do the most to make it sound like Warhammer. A lasgun makes a sharp crack. A bolter makes a thump when it fires, and the round explodes when it hits.
 
-The Guard can use the English voice lines from the base game, except for the ones that mention America. None of the lines fit the Orks or the Tyranids. Orks need about 60 new ones in at least two voices, and Tyranids need about 30 noises. If we can't get good recordings, they'll only grunt and growl.
+The spoken lines of the base game are off, because they're American and German. The Guard only shout without words, Orks grunt and bellow, and Tyranids hiss and screech. We'd like about 60 recorded lines for the Orks in at least two voices, and about 30 noises for the Tyranids.
 
 You can hear some dangers before they reach you. Orks get louder before a Waaagh!, which makes them faster and tougher for a few seconds. The ground cracks before something climbs out of it, and shells whistle as they do in the game. There's an option to show these sounds as text.
 
@@ -182,7 +182,7 @@ You can change the difficulty, how often Orks fight each other, screen shake, fl
 
 The mod runs on [QuarterMaster](https://github.com/Gamiseus/QuarterMaster), the mod loader for Mud and Blood. Weapons, support cards, maps, conditions and vehicles are mostly data files that QuarterMaster reads. We only write our own code for things it can't do.
 
-Each army is a set of files, and the main one is in `factions/`. It lists the army's units, colours, support cards, ranks, names and texts, and how it behaves as the enemy. The modes and missions ask for something like "two basic groups and a leader", never for a particular unit, and the army's file says which units those are. If something is missing from an army, the main menu tells you what it is, and you can't pick that army until it's fixed. Once the format stops changing, [MODDING.md](../MODDING.md) will explain how to add an army.
+Each army is a set of files, and the main one is in `factions/`. It lists the army's units, colours, support cards, ranks, names and texts, and how it behaves as the enemy. The modes and missions ask for something like "two basic groups and a leader", never for a particular unit, and the army's file says which units those are. If something is missing from an army, the main menu tells you what it is, and you can't pick that army until it's fixed. An army can also come from another mod. [MODDING.md](../MODDING.md) explains how to add one.
 
 ```
 mod.json          who the mod is and what it needs
@@ -199,21 +199,6 @@ assets/           icons, effects, buildings and menus
 docs/             these documents
 ```
 
-## What already works
-
-We've tried these in the game:
-
-- a battle on a map of our own that doesn't change your career in the base game
-- units with their own class, skill, weapon and look, on both sides
-- an Ork killing his boss and taking over the mob
-- groups that follow a leader, and leaders who give a bonus to everyone near them
-- support cards paid for with an army's own resource
-- a vehicle with its own health and an extra gun
-- positions that can be captured
-- choosing exactly which three conditions a battle has
-- a section of nine that lines up where you want it, holds its fire until you say so and throws two grenades at a time from one button
-- 200 soldiers fighting on a map three screens high at about 8 milliseconds per frame
-
 ## What needs code of our own
 
 - Ork mobs that get restless (the itch), and Orks who kill their boss and lead the mob themselves (takeovers)
@@ -222,21 +207,6 @@ We've tried these in the game:
 - the war map, the hub, the missions and the enemy commander
 - the totals that carry on through a campaign, such as how many people the Guard have found
 - everything in free play
-
-## What waits for QuarterMaster
-
-QuarterMaster can't do everything we want yet. Until it can, we use a simpler version.
-
-| What we want | Until then |
-| --- | --- |
-| A hub you can walk around in, with people to talk to | One large picture with places to click on |
-| Three armies in the same battle | The second enemy replaces the first halfway through |
-| Soldiers on horses, squigs and bikes | They're built as small vehicles |
-| Clicking on a radio, a trader or a crate during a battle | Walking a soldier up to it |
-| Our own cards on the main menu | We draw the whole page ourselves |
-| Fights between two other armies that you can watch or join | The game works out who won without showing the fight |
-
-QuarterMaster can already change how long a campaign is, up to ten times the length of the base game's.
 
 # Course of action
 
@@ -253,7 +223,7 @@ This is how much there is in total after each phase. The mod can be played at ev
 | 3 | 50 | 18 | 12 | 150 | 0 |
 | 4 | 50 | 40 | 18 | 200 | 8 |
 | 5 | 63 | 45 | 28 | 270 | 36 |
-| 6 | 86 | 55 | 36 | 353 | 108 |
+| 6 | 86 | 55 | 37 | 353 | 108 |
 
 ## Phase 0: groundwork
 
@@ -355,9 +325,6 @@ After this phase we could release the mod with everything except free play.
 
 - How many sections one player can command before it stops being fun.
 - How to keep track of 150 soldiers when you're zoomed out.
-- How soldiers get out of a transport. We build ours from vehicles in the base game, and some of those never stop to let anyone out.
-- How big a Carnifex can be before shooting it, clicking on it and hiding from it stop working properly.
-- Which Tyranids can use the normal soldier poses and which need their own.
 - Whether Raveners should be able to control broods, as they can in the current Warhammer rules.
 - How three armies fight in the same battle. The game only knows two sides, and HappiCroco is working on changing that.
 - How many soldiers a normal computer can handle once all our own code is running.

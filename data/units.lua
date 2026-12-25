@@ -1,7 +1,7 @@
 -- The units of all three armies, by id. nr is the design's order, here and in every other file. Generated: don't edit it by hand.
 return {
   cadian = {
-    id = "cadian", nr = 1, army = "guard", name = "Cadian Shock Trooper", cost = 10, hp = 100, cbt = 31, speed = 85,
+    id = "cadian", nr = 1, army = "guard", name = "Cadian Shock Trooper", cost = 9, hp = 100, cbt = 31, speed = 85,
     morale = 40, armour = 0, weapon = "lasgun",
     text = "Positions he helped to capture take twice as long for the enemy to retake. Skills: Frag Grenade for infantry, Krak Grenade for vehicles and walls, and Hold Fast, which means he can't be pinned for 15 seconds.",
     trait = {
@@ -18,7 +18,7 @@ return {
     },
   },
   krieg = {
-    id = "krieg", nr = 2, army = "guard", name = "Krieg Guardsman", cost = 11, hp = 100, cbt = 30, speed = 82,
+    id = "krieg", nr = 2, army = "guard", name = "Krieg Guardsman", cost = 10, hp = 100, cbt = 30, speed = 82,
     morale = 60, armour = 0, weapon = "lasgun", also = { "bayonet" },
     text = "Gets 5 skill for each soldier his section loses, up to 15. Skills: Smoke Grenade, Dig, which makes a small trench where he's standing, and Not One Step, which lasts ten seconds. If he takes a fatal hit in that time, he keeps fighting until the ten seconds are over.",
     trait = {
@@ -55,7 +55,7 @@ return {
     },
   },
   sergeant = {
-    id = "sergeant", nr = 4, army = "guard", name = "Sergeant", cost = 15, hp = 110, cbt = 36, speed = 87, morale = 60,
+    id = "sergeant", nr = 4, army = "guard", name = "Sergeant", cost = 12, hp = 110, cbt = 36, speed = 87, morale = 60,
     armour = 0, weapon = "laspistol", also = { "chainsword" },
     text = "Soldiers within 180 pixels of him are 20% more likely to resist being pinned. Skills: Rally, which gets pinned soldiers moving again, the Order Take Aim!, and Follow Me, where he charges and takes everyone near him along.",
     trait = {
@@ -72,7 +72,7 @@ return {
     },
   },
   platoon_commander = {
-    id = "platoon_commander", nr = 5, army = "guard", name = "Platoon Commander", cost = 23, hp = 110, cbt = 36,
+    id = "platoon_commander", nr = 5, army = "guard", name = "Platoon Commander", cost = 19, hp = 110, cbt = 36,
     speed = 85, morale = 70, armour = 0, weapon = "bolt_pistol", also = { "power_sword" },
     text = "Pinned soldiers within reach of his Orders get moving again a little sooner. Skills: the Orders Move! Move! Move!, Take Cover! and First Rank, Fire!",
     trait = {
@@ -89,7 +89,7 @@ return {
     },
   },
   commissar = {
-    id = "commissar", nr = 6, army = "guard", name = "Commissar", cost = 22, hp = 115, cbt = 40, speed = 88,
+    id = "commissar", nr = 6, army = "guard", name = "Commissar", cost = 18, hp = 115, cbt = 40, speed = 88,
     morale = 90, armour = 0, weapon = "bolt_pistol",
     text = "When a soldier near him tries to run away, he shoots that soldier dead and everyone else stays. He does this once a minute at most. Skills: the Orders Fix Bayonets! and Duty and Honour!",
     trait = {
@@ -122,7 +122,7 @@ return {
     },
   },
   field_medic = {
-    id = "field_medic", nr = 8, army = "guard", name = "Field Medic", cost = 14, hp = 100, cbt = 21, speed = 88,
+    id = "field_medic", nr = 8, army = "guard", name = "Field Medic", cost = 12, hp = 100, cbt = 21, speed = 88,
     morale = 40, armour = 0, weapon = "laspistol",
     text = "Gets a downed soldier back up in four seconds. Skills: Patch Up, which heals someone, and Stimms, which lets someone ignore his wounds for 12 seconds.",
     trait = { id = "stretcher_drill", name = "Stretcher drill", text = "Gets a downed soldier back up in four seconds." },
@@ -199,7 +199,7 @@ return {
     },
   },
   kasrkin = {
-    id = "kasrkin", nr = 14, army = "guard", name = "Kasrkin", cost = 19, hp = 115, cbt = 44, speed = 88, morale = 60,
+    id = "kasrkin", nr = 14, army = "guard", name = "Kasrkin", cost = 15, hp = 115, cbt = 44, speed = 88, morale = 60,
     armour = 1, weapon = "hot_shot_lasgun",
     text = "Orders last ten seconds longer on him. Skills: Krak Grenade, Breach, which lets him shoot while running, and Melta Mine, which he puts on the ground.",
     trait = { id = "warrior_elite", name = "Warrior Elite", text = "Orders last ten seconds longer on him." },
@@ -276,14 +276,14 @@ return {
     trait = { id = "gretchin", text = "Hides behind bigger Orks." }, skills = {},
   },
   beast_snagga = {
-    id = "beast_snagga", nr = 22, army = "orks", name = "Beast Snagga Boy", cost = 13, hp = 150, cbt = 18, speed = 92,
+    id = "beast_snagga", nr = 22, army = "orks", name = "Beast Snagga Boy", cost = 11, hp = 150, cbt = 18, speed = 92,
     morale = 45, armour = 0, weapon = "slugga", also = { "choppa" }, mob = true, leads = 8,
     text = "Goes for vehicles and monsters first and does extra damage to them.",
     trait = { id = "beast_snagga", text = "Goes for vehicles and monsters first and does extra damage to them." },
     skills = {},
   },
   nob = {
-    id = "nob", nr = 23, army = "orks", name = "Nob", cost = 19, hp = 200, cbt = 24, speed = 86, morale = 65,
+    id = "nob", nr = 23, army = "orks", name = "Nob", cost = 17, hp = 200, cbt = 24, speed = 86, morale = 65,
     armour = 1, weapon = "big_choppa", leads = 15,
     text = "Can lead 15 Orks, and is the most likely one to go after the boss's job. Skills: Get Stuck In, which sends his mob somewhere at a run, Oi! Get Back 'Ere, which calls them back to him, and Krump, where he hits one of his own mob. Krump resets the itch and stops any takeover that's about to happen.",
     trait = { id = "nob", text = "Can lead 15 Orks, and is the most likely one to go after the boss's job." },
@@ -334,7 +334,7 @@ return {
     },
   },
   stormboy = {
-    id = "stormboy", nr = 27, army = "orks", name = "Stormboy", cost = 14, hp = 125, cbt = 16, speed = 95, morale = 45,
+    id = "stormboy", nr = 27, army = "orks", name = "Stormboy", cost = 12, hp = 125, cbt = 16, speed = 95, morale = 45,
     armour = 0, weapon = "slugga", also = { "choppa" },
     text = "They come in groups of five. Skills: Rokkit Pack, which lets him jump 350 pixels, and a stikkbomb that he can throw while he's in the air. A ring on the ground shows where he'll land, one second before he does. One jump in ten ends up somewhere else.",
     trait = { id = "stormboy", text = "They come in groups of five." },
@@ -363,7 +363,7 @@ return {
     },
   },
   tankbusta = {
-    id = "tankbusta", nr = 29, army = "orks", name = "Tankbusta", cost = 17, hp = 125, cbt = 24, speed = 83,
+    id = "tankbusta", nr = 29, army = "orks", name = "Tankbusta", cost = 13, hp = 125, cbt = 24, speed = 83,
     morale = 38, armour = 0, weapon = "rokkit_launcha",
     text = "Shoots at vehicles whenever he can, including yours if there aren't any others. Skills: Tankbusta Bomb, which he has to put on the target by hand, and Bomb Squig, an animal carrying a bomb. It runs at a tank and can be shot on the way.",
     trait = { id = "tankbusta", text = "Shoots at vehicles whenever he can, including yours if there aren't any others." },
@@ -483,7 +483,7 @@ return {
     trait = { id = "ripper_swarm", text = "Eats bodies to collect Biomass." }, skills = {},
   },
   warrior_ranged = {
-    id = "warrior_ranged", nr = 41, army = "tyranids", name = "Warrior, ranged", cost = 20, hp = 190, cbt = 35,
+    id = "warrior_ranged", nr = 41, army = "tyranids", name = "Warrior, ranged", cost = 22, hp = 190, cbt = 35,
     speed = 88, morale = 80, armour = 1, weapon = "deathspitter", node = true,
     text = "A node. Skills: Mark, which makes all its creatures shoot at one target, and Adrenal Surge, which makes them faster.",
     trait = { id = "node", name = "Node", text = "A node." },
@@ -516,7 +516,7 @@ return {
     },
   },
   hive_tyrant = {
-    id = "hive_tyrant", nr = 44, army = "tyranids", name = "Hive Tyrant", cost = 60, hp = 420, cbt = 43, speed = 80,
+    id = "hive_tyrant", nr = 44, army = "tyranids", name = "Hive Tyrant", cost = 68, hp = 420, cbt = 43, speed = 80,
     morale = 100, armour = 2, weapon = "heavy_venom_cannon", also = { "boneswords" }, node = true,
     text = "A node with a reach of 500 pixels. Skills: Psychic Scream, which hurts every enemy nearby, Will of the Hive, which brings every feral brood on the map back under control, and Onslaught, which lets broods run and shoot for ten seconds.",
     trait = { id = "node", name = "Node", text = "A node with a reach of 500 pixels." },
@@ -530,7 +530,7 @@ return {
     },
   },
   zoanthrope = {
-    id = "zoanthrope", nr = 45, army = "tyranids", name = "Zoanthrope", cost = 23, hp = 130, cbt = 42, speed = 74,
+    id = "zoanthrope", nr = 45, army = "tyranids", name = "Zoanthrope", cost = 26, hp = 130, cbt = 42, speed = 74,
     morale = 70, armour = 0, weapon = "warp_blast", node = true,
     text = "A node with a shield that absorbs 40 damage and grows back. Skills: Warp Lance, an attack on one armoured target, and a barrier that protects its brood.",
     trait = { id = "node", name = "Node", text = "A node with a shield that absorbs 40 damage and grows back." },
@@ -554,7 +554,7 @@ return {
     skills = { { id = "rush", name = "Rush", text = "A charge that can't be stopped." } },
   },
   lictor = {
-    id = "lictor", nr = 48, army = "tyranids", name = "Lictor", cost = 26, hp = 190, cbt = 0, speed = 108, morale = 80,
+    id = "lictor", nr = 48, army = "tyranids", name = "Lictor", cost = 22, hp = 190, cbt = 0, speed = 108, morale = 80,
     armour = 1, weapon = "rending_claws",
     text = "Invisible while it stands still. When it kills a soldier, his friends lose morale. Skills: Ambush, which drags one soldier away, and Pheromone Trail, which lets a brood follow its path without being seen.",
     trait = { id = "lictor", text = "Invisible while it stands still. When it kills a soldier, his friends lose morale." },
@@ -564,7 +564,7 @@ return {
     },
   },
   ravener = {
-    id = "ravener", nr = 49, army = "tyranids", name = "Ravener", cost = 18, hp = 165, cbt = 0, speed = 110,
+    id = "ravener", nr = 49, army = "tyranids", name = "Ravener", cost = 16, hp = 165, cbt = 0, speed = 110,
     morale = 50, armour = 1, weapon = "talons",
     text = "Skills: Tunnel, which lets it dig and come up anywhere within 500 pixels, and Drag Down, which pulls an enemy to the ground. The ground cracks four seconds before a Ravener comes up.",
     skills = {
@@ -797,7 +797,7 @@ return {
     reinforcement = true,
   },
   snipa_boy = {
-    id = "snipa_boy", nr = 71, army = "orks", name = "Snipa Boy", cost = 16, hp = 120, cbt = 38, speed = 88,
+    id = "snipa_boy", nr = 71, army = "orks", name = "Snipa Boy", cost = 20, hp = 120, cbt = 38, speed = 88,
     morale = 40, armour = 0, weapon = "scoped_big_shoota",
     text = "A good shot, for an Ork. The others make fun of him for it, so the itch builds faster around him. Skill: Dat One, a whole burst at one target.",
     trait = {
@@ -887,7 +887,7 @@ return {
     skills = { { id = "drool", name = "Drool", text = "Leaves burning ground behind it." } }, reinforcement = true,
   },
   hive_guard = {
-    id = "hive_guard", nr = 80, army = "tyranids", name = "Hive Guard", cost = 28, hp = 240, cbt = 30, speed = 64,
+    id = "hive_guard", nr = 80, army = "tyranids", name = "Hive Guard", cost = 32, hp = 240, cbt = 30, speed = 64,
     morale = 60, armour = 2, weapon = "impaler_cannon",
     text = "Can shoot around corners at anything a synapse creature can see. Skill: Dig In, which doubles its rate of fire for as long as it stays where it is.",
     trait = { id = "hive_guard", text = "Can shoot around corners at anything a synapse creature can see." },
@@ -895,7 +895,7 @@ return {
     reinforcement = true,
   },
   tyrant_guard = {
-    id = "tyrant_guard", nr = 81, army = "tyranids", name = "Tyrant Guard", cost = 28, hp = 300, cbt = 0, speed = 82,
+    id = "tyrant_guard", nr = 81, army = "tyranids", name = "Tyrant Guard", cost = 24, hp = 300, cbt = 0, speed = 82,
     morale = 90, armour = 2, weapon = "crushing_claws",
     text = "Stands in front of your leader and takes the hits. If the leader dies anyway, it goes berserk. Skill: Shieldwall, which blocks everything from one side for five seconds.",
     trait = {
@@ -906,7 +906,7 @@ return {
     reinforcement = true,
   },
   hyperadapted_ravener = {
-    id = "hyperadapted_ravener", nr = 82, army = "tyranids", name = "Hyperadapted Ravener", cost = 28, hp = 210,
+    id = "hyperadapted_ravener", nr = 82, army = "tyranids", name = "Hyperadapted Ravener", cost = 32, hp = 210,
     cbt = 0, speed = 112, morale = 60, armour = 1, weapon = "scything_talons",
     text = "Digs twice as far as a normal Ravener and leaves its tunnel open for other creatures. Skill: Collapse, which brings the tunnel down on anyone who followed it in.",
     trait = {

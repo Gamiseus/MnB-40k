@@ -901,6 +901,7 @@ weight = 0
 title = "Everything Is Loaded"
 text = "Any wreck on the map might blow up when it's hit, or start up and drive off."
 weight = 0
+place = [{ object = "tanker", image = "vehicles/orks/looted_wagon/husk.png", destroyed = "vehicles/orks/looted_wagon/husk.png", size = 14, count = 2, spread = 320, at = "anywhere" }, { object = "tanker", image = "vehicles/orks/looted_wagon/husk.png", destroyed = "vehicles/orks/looted_wagon/husk.png", size = 14, count = 2, spread = 320, at = "anywhere" }, { object = "tanker", image = "vehicles/orks/looted_wagon/husk.png", destroyed = "vehicles/orks/looted_wagon/husk.png", size = 14, count = 2, spread = 320, at = "anywhere" }, { object = "tanker", image = "vehicles/orks/trukk/husk.png", destroyed = "vehicles/orks/trukk/husk.png", size = 12, count = 2, spread = 320, at = "anywhere" }, { object = "tanker", image = "vehicles/orks/trukk/husk.png", destroyed = "vehicles/orks/trukk/husk.png", size = 12, count = 2, spread = 320, at = "anywhere" }, { object = "tanker", image = "vehicles/orks/trukk/husk.png", destroyed = "vehicles/orks/trukk/husk.png", size = 12, count = 2, spread = 320, at = "anywhere" }]
 
 [conditions.ring_in_the_way]
 title = "Ring in the Way"
@@ -1566,6 +1567,7 @@ weight = 0
 title = "Shooting Gallery"
 text = "The Guard are behind walls, and the Boyz hate being shot at when they can't hit anyone. The itch builds twice as fast while they're under fire."
 weight = 0
+place = [{ object = "sandBags", count = 4, line = true, gap = 130, at = "enemy", side = "axis" }, { object = "sandBags", count = 4, line = true, gap = 130, at = "enemy", side = "axis" }, { object = "sandBags", count = 4, line = true, gap = 130, at = "enemy", side = "axis" }]
 
 [conditions.officers_hat]
 title = "Officer's Hat"
@@ -1809,6 +1811,7 @@ weight = 0
 title = "They've Learned"
 text = "You keep using the same support card, so the enemy has brought something to stop it."
 weight = 0
+place = [{ object = "radar", spread = 200, at = "enemy", side = "axis" }]
 
 [conditions.debt_called_in]
 title = "Debt Called In"
