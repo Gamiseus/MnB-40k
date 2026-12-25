@@ -1,0 +1,66 @@
+-- What the written stories add to the talks in the hub: rows as in lua/hub/<army>.lua, by army. The first that fits is said.
+-- {name} and the other words that lua/hub.lua fills in can stand here too.
+local function is(id) return function(c, p) return p.character == id or p.plays == id end end
+local function both(id, test) return function(c, p, x) return p.character == id and p.state == "fit" and test(c, p, x) end end
+local function hurt(id) return function(c, p) return p.character == id and p.state == "wounded" end end
+local function act(n) return function(c) return c.act == n end end
+
+return {
+  guard = {
+    { when = hurt("marrec"), "It's my leg, and I don't need it to read a map. Holt has the watch. If he starts making speeches, wake me." },
+    { when = hurt("holt"), "They tell me I'll walk again within the week. Until then I'll be stern at people from here." },
+    { when = hurt("pell"), "I asked them to put the set next to the bed. The call is quieter at night, and the number still goes up." },
+    { when = hurt("quill"), "I fell. Off something that wasn't ours, Captain, if you must know." },
+    { when = hurt("toll"), "I've told a great many people to lie still. I had no idea how hard that is." },
+    { when = hurt("okoro"), "Don't tell Ysolde that it's worse than it looks. She'll only come and sit here." },
+    { when = both("marrec", function(c, _, x) return x.attack end), "{enemy} have found the ship, and there are people in the corridors who can't run. We meet them at the hatches. Give the word." },
+    { when = both("marrec", function(c, _, x) return #x.dead >= 4 end), "{n} names this time. I read them out this morning. I'd like to be able to say that it was for something, so let's make sure that it was." },
+    { when = both("marrec", act(1)), "I've made a list of everybody who has to leave this port. Every time I think it's finished, somebody finds another cellar with a family in it." },
+    { when = both("marrec", act(2)), "Command isn't sending us any ships. I've read the message three times, and it's very polite. So we'll have to find them ourselves." },
+    { when = both("marrec", act(3)), "I've had orders before that I didn't like. I've never had any that I had to read sitting down." },
+    { when = both("marrec", act(4)), "It all ends at the docks. Everybody we've found is on the way there, and so is everybody else." },
+    { when = both("holt", function(c) return c.totals.standing and c.totals.standing <= 1 end), "Command thinks badly of us at the moment. I've been a commissar for a long time, and I've stopped being sure that they're the ones to ask." },
+    { when = both("holt", act(1)), "A commissar is there to make people stand. These people stand by themselves. I mostly carry crates." },
+    { when = both("holt", act(3)), "I know what I'm supposed to do with an officer who hesitates over orders like these. I've decided to be busy elsewhere." },
+    { when = is("holt"), "I went through the bunks this morning. Two were untidy. I didn't write it down, because I think they were tired." },
+    { when = both("pell", function(c) return (c.totals.proof or 0) >= 3 end), "I've put the recordings one after another, all of them. It's the same breath in each. A person doesn't breathe in the same place every time." },
+    { when = is("pell"), "The call came again last night. It asks for help in a very nice voice, and the number of survivors has gone up. Nobody down there should be having children.",
+      "I keep the set on, but turned down. If you listen to it for too long, you start wanting to answer." },
+    { when = both("quill", function(c) return (c.totals.ships or 0) >= 4 end), "We have several ships now. I only borrowed one of them. The others were given to us, and that worries me more." },
+    { when = is("quill"), "If anybody asks about a crate of lamp oil, it was here when we moved in.",
+      "I used to work in this port. I know which doors stick, and who used to pay me to say that they do." },
+    { when = is("toll"), "I walked here with two thousand people behind me. When I turned round to count them, there were more. I don't know when the others joined.",
+      "The children have started a school in the corridor. I looked in, and Commissar Holt was sitting in the back row." },
+    { when = is("okoro"), "I had thirty soldiers and a prison full of Orks, and I slept better there than I do here. It's the humming.",
+      "Ysolde and I went to school together. She was always going to be an officer. I was always going to hold the door for her." },
+    { when = function(c) return c.act == 3 end, "People say that there are orders to burn everything here. Then somebody looks at the families in the corridor, and nobody says anything." },
+    { when = function(c, p) return c.act == 1 and p.id % 4 == c.turn % 4 end, "Have you heard the call? Everybody on the ship knows it by heart now. Vox-Corporal Pell doesn't want us to hum it." },
+  },
+  orks = {
+    { when = hurt("gutzag"), "I'm not hurt. I'm letting the others have a turn. Tell Snikk that he's put the arm on the wrong way round." },
+    { when = hurt("skabnik"), "It worked! Did you see it? It only did the other thing as well." },
+    { when = hurt("snikk"), "I've sewn myself up. It isn't my best work. I couldn't see what I was doing, and the patient kept complaining." },
+    { when = hurt("fingers"), "I didn't run away. I ran round, and there was something in the way." },
+    { when = both("gutzag", function(c, _, x) return x.attack end), "They've come here! I didn't even have to shout. Open the gate, and then get out of my way." },
+    { when = both("gutzag", act(1)), "There's a bigger war out there, and we're sitting next to a ship that doesn't fly. Get me one that does, and something to put in it." },
+    { when = both("gutzag", act(2)), "Tyranids! I've not been this happy since Octarius. But there are more of them than I have Boyz, so I want every mob on that moon." },
+    { when = both("gutzag", act(3)), "Two bosses, two plans, and each of them says that the other one's is stupid. They're both right. I'm still going to pick one." },
+    { when = both("gutzag", act(4)), "Everybody's coming to this one. If you listen, you can hear them. That's what a proper fight sounds like before it starts." },
+    { when = both("skabnik", function(c) return (c.totals.bitz or 0) >= 3 end), "I've got most of the parts now. When it's finished, they'll hear it on Octarius. Don't stand in front of it. Or behind it." },
+    { when = is("skabnik"), "I've made a new one. I don't know what it does yet, and that's the best part. Hold this end.",
+      "People keep asking me if it's safe. Nobody ever asks if it's loud." },
+    { when = is("snikk"), "I've got a shelf full of good spare arms and nobody to put them on. Try to come back with a few gaps next time.",
+      "He came in with one bad leg and went out with two good ones. They weren't both his, but he hasn't noticed." },
+    { when = is("fingers"), "I had an idea in the night. I told it to the boss, and now it's his idea. That's how you know it was good.",
+      "I listen at things. Doors, mostly. You'd be surprised what people say when there's only a Grot in the room." },
+  },
+  tyranids = {
+    { when = hurt("caller"), "It lies in the sac, and its throat is torn. It goes on practising. What comes out is a child asking for its mother, and then the same again, a little better." },
+    { when = hurt("shepherd"), "Smaller creatures lie on top of it to keep it warm. When one of them dies, another one takes its place." },
+    { when = both("caller", act(1)), "It repeats a voice that it has heard on the ship. It has understood that people come when they hear it." },
+    { when = is("caller"), "It speaks with a voice that belonged to somebody. It tries the same sentence again and again, until nothing is wrong with it.",
+      "It listens to something far away, and answers it quietly. The answer is in perfect Gothic." },
+    { when = is("shepherd"), "Broods that have lost their way gather round it and grow calm. It counts them by touching each of them once.",
+      "Wherever it goes, the small ones follow. It walks slowly enough for the ones that limp." },
+  },
+}

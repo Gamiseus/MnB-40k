@@ -31,7 +31,7 @@ The [design document](docs/DESIGN.md) explains the whole mod and links to everyt
 ## What you'll need
 
 - Mud and Blood 1.0
-- [QuarterMaster](https://github.com/Gamiseus/QuarterMaster) 3.3.0 or newer
+- [QuarterMaster](https://github.com/Gamiseus/QuarterMaster) 4.0.0 or newer
 - [Modular Soldiers](https://github.com/HappiCroco/modular-soldiers) 0.9.0 or newer
 - [Modular Creatures](https://github.com/Gamiseus/Modular-Creatures) 0.1.0 or newer, if you want the Tyranids. Without it you can play everything else with the other two armies
 

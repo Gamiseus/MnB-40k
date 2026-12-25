@@ -1,9 +1,6 @@
 *.zip
 
-# These give the campaigns away. They stay here until they can be played.
-docs/STORIES.md
-data/stories.lua
-lua/stories/
+lua/stories/HOW.md
 
 dist/
 *.bak

@@ -25,7 +25,7 @@ ExampleArmy/
   "name": "Example Army",
   "version": "0.1.0",
   "game_version": ">=1.0",
-  "min_qm": "3.3.0",
+  "min_qm": "4.0.0",
   "authors": ["Your Name"],
   "description": "An army for Mud and Blood 40000.",
   "category": "Content",
