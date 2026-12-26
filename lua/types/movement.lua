@@ -4,7 +4,7 @@ local W = MnB40k
 -- The numbers. strength: how many times its points the machine brings when the task is its own, and when it is the player's.
 -- Minutes are those of a battle of 600 points, and a smaller one has less time (m.minutes). Shares are of the force that is there.
 local T = {
-  convoy = { strength = { 1.1, 0.85 }, cars = 4, need = 2, gap = 230, ready = 1.2, waiting = 0.5, strike = { 0.2, 0.55 } },
+  convoy = { strength = { 1.1, 0.85 }, cars = 4, need = 2, gap = 250, ready = 1.2, waiting = 0.5, strike = { 0.2, 0.55 } },
   fighting_withdrawal = { strength = { 0.9, 1.2 }, home = 0.5, behind = { 0.4, 0.3, 0.3 }, chase = { 0.55, 0.25, 0.2 }, cut = { 0.6, 1.6 } },
   pursuit = { strength = { 1, 0.9 }, rear = 0.3, catch = 0.5, cars = 2, slow = -78, near = 700 },
   infiltration = { strength = { 0.5, 0.9 }, minutes = 14, through = 0.5, fought = 1 / 3, held = { 0.3, 0.25, 0.2, 0.25 } },
@@ -46,7 +46,7 @@ W.battle_type("convoy", {
     for i = 1, m.tune.cars do who[i] = m.park(m.side, m.carrier(W.side(m.side).army), m.along(m.side, 0) + d * i * m.tune.gap, y).id end
     m.own.from = m.tune.strike[1] + W.rng("missions")() * (m.tune.strike[2] - m.tune.strike[1])
     m.add("escort", {
-      id = "convoy", who = who, need = m.tune.need, place = "far", leaves = true, all = true, alone = true, wait = m.minutes(m.tune.ready), name = "The end of the road", them = "The convoy",
+      id = "convoy", who = who, need = m.tune.need, place = "far", leaves = true, all = true, alone = true, wait = m.minutes(m.tune.ready), soon = "They set off in %s", name = "The end of the road", them = "The convoy",
       text = { "Get at least two of the four vehicles to the end of the road. They drive by themselves, and wait when none of your people are near.",
         "Stop at least three of their four vehicles before they reach the end of the road. You choose where your second party attacks." },
       wins = { "The convoy has arrived.", "The enemy's convoy has arrived." },
@@ -135,7 +135,7 @@ W.battle_type("pursuit", {
 
 -- Infiltration. Until somebody has noticed something the guards walk their rounds and follow footprints.
 W.battle_type("infiltration", {
-  tune = T.infiltration, strength = T.infiltration.strength,
+  tune = T.infiltration, strength = T.infiltration.strength, night = true,
   deal = function(o, side, list)
     if side ~= o.foe then return end
     local s = o.tune.held

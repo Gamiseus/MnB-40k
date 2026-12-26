@@ -7,7 +7,7 @@ local W = MnB40k
 
 return function(F, C)
   local PLACES = W.data("places")
-  local DECKS = { "boarding_bays", "ships_spine", "anchorage_deck" }
+  local DECKS = { "warship", "boarding_bays", "ships_spine", "anchorage_deck" }
   -- Where nobody has built sites: what it looks like there.
   local GROUND = {
     tollivers_knot = DECKS, halfway = { "tank_farm" }, the_candle = { "catacombs", "cathedral_close" }, slip = { "assembly_hall", "boarding_bays" }, mercy_annexe = DECKS, grey_market = { "undercity" },

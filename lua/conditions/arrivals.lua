@@ -485,7 +485,7 @@ local REACH, HP = 560, 260
 local function place_guns(c, n, from, to)
   c.guns = {}
   for i = 1, n do
-    local x, y = K.spot(from + (to - from) * (i - 1) / n, from + (to - from) * i / n)
+    local x, y = K.spot(from + (to - from) * (i - 1) / n, from + (to - from) * i / n, 45)
     c.guns[i] = { x = x, y = y, hp = HP, a = pi, wait = 0 }
   end
 end
@@ -531,22 +531,11 @@ local function draw_guns(c, x0, _, x1)
   for _, t in ipairs(c.guns or {}) do
     if t.x > x0 - 60 and t.x < x1 + 60 then
       local col = SHELL[t.side] or { 0.4, 0.4, 0.36 }
-      g.setColor(0, 0, 0, 0.35)
-      g.circle("fill", t.x + 5, t.y + 6, 27)
-      g.setColor(0.14, 0.14, 0.15)
-      g.circle("fill", t.x, t.y, 27, 8)
+      W.missions.picture("turret_foot", t.x, t.y, 0, 0.8)
       g.setColor(col)
-      g.circle("fill", t.x, t.y, 22, 8)
-      g.setLineWidth(7)
-      g.setColor(0.1, 0.1, 0.11)
-      for _, off in ipairs({ -6, 6 }) do
-        local ox, oy = -sin(t.a) * off, cos(t.a) * off
-        g.line(t.x + ox, t.y + oy, t.x + ox + cos(t.a) * 40, t.y + oy + sin(t.a) * 40)
-      end
-      g.setColor(col[1] * 1.4, col[2] * 1.4, col[3] * 1.4)
-      g.circle("fill", t.x, t.y, 12)
-      g.setColor(1, 0.2, 0.1)
-      g.circle("fill", t.x + cos(t.a) * 8, t.y + sin(t.a) * 8, 3)
+      g.setLineWidth(5)
+      g.circle("line", t.x, t.y, 27)
+      W.missions.picture("turret_guns", t.x, t.y, t.a, 0.8)
     end
   end
 end
@@ -743,7 +732,7 @@ W.condition("endless", {
   start = function(c)
     c.pools = {}
     for i = 1, 4 do
-      local x, y = K.spot(0.5 + 0.09 * i, 0.55 + 0.09 * i)
+      local x, y = K.spot(0.5 + 0.09 * i, 0.55 + 0.09 * i, 80)
       c.pools[i] = { x = x, y = y, hp = POOL, wait = 6 * i }
     end
   end,
@@ -769,19 +758,18 @@ W.condition("endless", {
     for _, p in ipairs(c.pools or {}) do
       if p.x > x0 - 100 and p.x < x1 + 100 then
         local t = W.now()
-        g.setColor(0.2, 0.07, 0.11)
-        g.ellipse("fill", p.x, p.y, 74, 56)
-        g.setColor(0.42, 0.5, 0.12)
-        g.ellipse("fill", p.x, p.y, 58, 42)
+        W.missions.picture("spawning_pool", p.x, p.y)
         for i = 1, 7 do
           local k = (t * 0.6 + i * 0.37) % 1
           g.setColor(0.65, 0.75, 0.25, 1 - k)
           g.circle("line", p.x + 40 * cos(i * 2.4), p.y + 26 * sin(i * 2.4), 3 + 8 * k)
         end
-        g.setColor(0, 0, 0, 0.7)
-        g.rectangle("fill", p.x - 31, p.y - 72, 62, 7)
-        g.setColor(0.75, 0.2, 0.2)
-        g.rectangle("fill", p.x - 30, p.y - 71, 60 * max(0, p.hp / POOL), 5)
+        if p.hp < POOL then
+          g.setColor(0, 0, 0, 0.7)
+          g.rectangle("fill", p.x - 31, p.y - 90, 62, 7)
+          g.setColor(0.75, 0.2, 0.2)
+          g.rectangle("fill", p.x - 30, p.y - 89, 60 * max(0, p.hp / POOL), 5)
+        end
       end
     end
   end,
@@ -1065,7 +1053,7 @@ W.condition("fresh_off_da_rok", {
   end,
 })
 K.button("fresh_off_da_rok", {
-  label = "BRING DOWN DA ROK", text = "Your first mob comes down about where you click, and hurts whatever is there.", spot = 180, seconds = 45,
+  label = "Bring down da Rok", text = "Your first mob comes down about where you click, and hurts whatever is there.", spot = 180, seconds = 45,
   where = function() local x, y = K.middle("allied") return x and x + 500 or 1500, y or QM.Camera.height() / 2 end,
   run = function(c, x, y)
     c.x, c.y, c.lands = max(450, x + K.either(120)), K.on_map(y + K.either(120)), W.now() + LANDS + 0.4
@@ -1080,7 +1068,7 @@ W.condition("burrowers", {
   end,
 })
 K.button("burrowers", {
-  label = "COME UP HERE", text = "The third of your swarm that waits under the ground comes up around the spot you click.", spot = 160, seconds = 240,
+  label = "Come up here", text = "The third of your swarm that waits under the ground comes up around the spot you click.", spot = 160, seconds = 240,
   where = function() local x, y = K.middle("axis") return x and min(player.endLine - 200, x + 450) or player.endLine / 2, y or QM.Camera.height() / 2 end,
   run = function(c, x, y)
     c.x, c.y = x, y
@@ -1095,13 +1083,13 @@ W.condition("debt_called_in", {
   tick = function(c) if (c.told or 0) > W.now() then K.show_all("allied", A.all("axis"), 2) end end,
 })
 local function repay(label, text, run, seconds) K.button("debt_called_in", { label = label, text = text, run = run, seconds = seconds }) end
-repay("ASK FOR TROOPS", "Two groups who owe you something come over your edge of the map.", function(c)
+repay("Ask for troops", "Two groups who owe you something come over your edge of the map.", function(c)
   c.got = "troops"
   local line = W.armies[army_of("allied")].roles.line
   arrive("allied", { { unit = line, n = 8 }, { unit = line, n = 8 } }, nil, "debt_called_in")
 end, OWED)
-repay("ASK FOR SUPPLIES", "You get enough for one or two support cards at once.", function(c)
+repay("Ask for supplies", "You get enough for one or two support cards at once.", function(c)
   c.got = "supplies"
   W.cards.gain("allied", 6)
 end)
-repay("ASK WHERE THEY ARE", "You see every enemy on the map for one minute.", function(c) c.got, c.told = "information", W.now() + 60 end)
+repay("Ask where they are", "You see every enemy on the map for one minute.", function(c) c.got, c.told = "information", W.now() + 60 end)

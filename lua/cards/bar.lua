@@ -95,12 +95,12 @@ W.on("ready", function()
     local x, y = RIGHT - font:getWidth(text), TOP - 26
     g.setFont(font)
     g.setColor(0, 0, 0)
-    g.print(text, x + 1, y + 1)
+    for i = -1, 1, 2 do g.print(text, x + i, y) g.print(text, x, y + i) g.print(text, x + i, y + 1) end
     g.setColor(1, 0.85, 0.35)
     g.print(text, x, y)
     for i = 1, #hand do
       local key = W.hints.key(OWNER .. "_card_" .. i)
-      if key then W.ui.text(key, RIGHT - (#hand - i + 1) * (SIZE + GAP) + GAP, TOP + SIZE + 2, SIZE, 15, { 205, 205, 195 }, "center") end
+      if key then W.hands.words(key, RIGHT - (#hand - i + 1) * (SIZE + GAP) + GAP, TOP + SIZE + 2, SIZE, { 0.8, 0.8, 0.76 }) end
     end
   end, OWNER .. ":cards")
   QM.Camera.on_map(function()

@@ -1,0 +1,65 @@
+#:schema https://gamiseus.github.io/schemas/qm.schema.json
+# The ships: their size and their places. The rooms, the walls and what stands in them come from lua/decks/ships.lua, so a place that is
+# moved here has to lie in a room there.
+
+[manifest]
+version = "0.1.0"
+
+# Three decks, one above the other: the hangars at the bottom of the map, the guns over them and the bridge at the top.
+[map_types.warship]
+name = "Warship"
+length = 6400
+height = 3880
+sprites = { bg = "map/ship/hull.png" }
+ground = { spots = 0, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 420, to = 1090, top = 2890, bottom = 3650 },
+  { kind = "place", name = "defender_start", from = 5560, to = 6320, top = 230, bottom = 990 },
+  { kind = "place", name = "objective_a", x = 2250, y = 3270, radius = 290 },
+  { kind = "place", name = "objective_b", x = 2250, y = 1990, radius = 290 },
+  { kind = "place", name = "objective_c", x = 5000, y = 610, radius = 290 },
+  { kind = "place", name = "flank_north", from = 3340, to = 4880, top = 1540, bottom = 2340 },
+  { kind = "place", name = "flank_south", from = 3340, to = 4880, top = 2870, bottom = 3670 },
+  { kind = "place", name = "landing", x = 5850, y = 3500, radius = 120 },
+  { kind = "place", name = "road", from = 3322, to = 4900, top = 3170, bottom = 3370 },
+]
+
+# One very long corridor with rooms on both sides.
+[map_types.ships_spine]
+name = "Ship's Spine"
+length = 16000
+height = 1440
+sprites = { bg = "map/ship/hull.png" }
+ground = { spots = 0, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 400, to = 1100, top = 259, bottom = 1181 },
+  { kind = "place", name = "defender_start", from = 14850, to = 15850, top = 259, bottom = 1181 },
+  { kind = "place", name = "objective_a", x = 4000, y = 720, radius = 260 },
+  { kind = "place", name = "objective_b", x = 8000, y = 720, radius = 320 },
+  { kind = "place", name = "objective_c", x = 12000, y = 720, radius = 260 },
+  { kind = "place", name = "flank_north", from = 1300, to = 14700, top = 200, bottom = 560 },
+  { kind = "place", name = "flank_south", from = 1300, to = 14700, top = 880, bottom = 1240 },
+  { kind = "place", name = "landing", x = 8330, y = 1100, radius = 130 },
+  { kind = "place", name = "road", from = 0, to = 16000, top = 615, bottom = 825 },
+  { kind = "duct", from = 1200, to = 14800, top = 30, bottom = 150, effects = ["mud_and_blood_40000:map_hidden"] },
+  { kind = "duct", from = 1200, to = 14800, top = 1290, bottom = 1410, effects = ["mud_and_blood_40000:map_hidden"] },
+]
+
+# Hangars side by side, with blast doors between them.
+[map_types.boarding_bays]
+name = "Boarding Bays"
+length = 9000
+height = 2160
+sprites = { bg = "map/ship/hull.png" }
+ground = { spots = 0, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+areas = [
+  { kind = "place", name = "attacker_start", from = 400, to = 1100, top = 389, bottom = 1771 },
+  { kind = "place", name = "defender_start", from = 7900, to = 8850, top = 389, bottom = 1771 },
+  { kind = "place", name = "objective_a", x = 2250, y = 1080, radius = 280 },
+  { kind = "place", name = "objective_b", x = 4500, y = 1080, radius = 340 },
+  { kind = "place", name = "objective_c", x = 6750, y = 1080, radius = 280 },
+  { kind = "place", name = "flank_north", from = 1300, to = 7700, top = 70, bottom = 490 },
+  { kind = "place", name = "flank_south", from = 1300, to = 7700, top = 1670, bottom = 2090 },
+  { kind = "place", name = "landing", x = 4500, y = 1870, radius = 200 },
+  { kind = "place", name = "road", from = 0, to = 9000, top = 960, bottom = 1200 },
+]

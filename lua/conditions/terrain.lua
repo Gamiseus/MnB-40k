@@ -94,9 +94,9 @@ local function worked(p, dt, seconds, reach)
   return p.work >= seconds and by or nil
 end
 local function console(p, text)
-  K.fill({ box = { p.x - 34, p.y - 24, p.x + 34, p.y + 24 } }, { 0.2, 0.22, 0.24 })
-  g.setColor(0.85, 0.2, 0.12, 0.6 + 0.4 * sin(W.now() * 5))
-  g.circle("fill", p.x, p.y, 11)
+  W.missions.picture("control_desk", p.x, p.y)
+  g.setColor(0.95, 0.2, 0.12, 0.5 + 0.5 * sin(W.now() * 5))
+  g.circle("fill", p.x + 20, p.y - 13, 5)
   K.label(text, p.x, p.y - 50)
 end
 
@@ -415,11 +415,7 @@ W.condition("one_clear_road", {
   end,
   ground = function(c, x0, y0, x1, y1)
     K.draws("piles", function(p)
-      for i = 1, 15 do
-        local a, d = i * 2.4 + p.x, p.r * math.sqrt(i / 15)
-        g.setColor(0.4 + i % 3 * 0.05, 0.37 + i % 3 * 0.05, 0.33 + i % 3 * 0.05)
-        g.circle("fill", p.x + cos(a) * d, p.y + sin(a) * d, 9 + i % 4 * 4, 5)
-      end
+      W.missions.picture("rubble", p.x, p.y, p.x, p.r / 125)
     end)(c, x0, y0, x1, y1)
     if not c.road then return end
     g.setColor(0.95, 0.8, 0.3, 0.22)
@@ -743,7 +739,15 @@ W.condition("molten_pour", K.patches({
   ground = K.draws("beds", function(p, c)
     local k = poured(c, p.nr)
     K.fill(p, { 0.13, 0.1, 0.09, 0.95 })
-    if k == 1 then K.liquid(p, { 0.95, 0.38, 0.06 }, { 1, 0.85, 0.35, 0.9 })
+    if k == 1 then
+      K.liquid(p, { 0.86, 0.3, 0.05 }, { 1, 0.85, 0.35, 0.9 })
+      -- Hottest in the middle, with dark crust that floats along.
+      local b = p.box
+      for i = 1, 3 do K.fill({ box = { b[1] + i * 13, b[2], b[3] - i * 13, b[4] } }, { 1, 0.62, 0.14, 0.25 }) end
+      for i = 1, 40 do
+        local y = b[2] + ((i * 0.618 + W.now() * 0.02) % 1) * (b[4] - b[2])
+        K.fill({ x = b[1] + 12 + (i * 0.7548 % 1) * 72, y = y, r = 6 + i % 4 * 3 }, { 0.42, 0.13, 0.05, 0.75 })
+      end
     elseif k > 0 then K.fill(p, { 0.9, 0.3, 0.05, 0.25 + 0.4 * k * (0.5 + 0.5 * sin(W.now() * 8)) }) end
     g.setColor(0.35, 0.33, 0.3)
     g.rectangle("fill", p.box[1] - 9, p.box[2], 9, p.box[4] - p.box[2])
@@ -753,9 +757,19 @@ W.condition("molten_pour", K.patches({
 
 -- Ice. ----------------------------------------------------------------------------------------------------------------------------------
 local function heavy(s) return A.unit(s).monster or (A.unit(s).hp or 0) >= 400 end
+--- How far down the map the ice goes: a road near the lower edge is a quay.
+function K.ice_ends()
+  local road = K.place("road").box
+  return road[2] > high() * 0.7 and road[2] - 110 or high()
+end
 W.condition("marked_ice", {
   every = 0.3,
-  start = function(c) c.areas = K.areas(11, 150, 0.12, 0.88) end,
+  start = function(c)
+    -- Where the map has thin ice already it is that.
+    c.areas = {}
+    for i, p in ipairs(QM.Maps.areas("thin_ice")) do c.areas[i] = { x = p.x, y = p.y, r = p.r or p.radius or 85, drawn = true } end
+    if not c.areas[4] then c.areas = K.areas(11, 150, 0.12, 0.88, nil, 100, 100, K.ice_ends() - 150) end
+  end,
   on_explosion = function(c, x, y) for _, p in ipairs(c.areas or {}) do if not p.broken and K.inside(p, x, y) then p.breaks = true end end end,
   tick = function(c)
     K.cars(function(v) local p = K.area_at(c.areas, v.x, v.y) if p and not p.broken then p.breaks = true end end)
@@ -774,8 +788,9 @@ W.condition("marked_ice", {
     return p and p.broken and "wading" or nil
   end,
   ground = K.draws("areas", function(p)
-    K.fill(p, { 0.72, 0.84, 0.92, 0.75 })
-    if p.broken then return K.liquid({ x = p.x, y = p.y, r = p.r * 0.86 }, K.WATER, K.WAVE) end
+    -- A map's own is open water in its picture, so there it is the ice on it that is drawn.
+    if p.broken then return not p.drawn and W.missions.picture("black_pool", p.x, p.y, 0, p.r / 145) end
+    K.fill({ x = p.x, y = p.y, r = p.r * (p.drawn and 1.12 or 1) }, { 0.72, 0.84, 0.92, 0.75 })
     g.setColor(0.25, 0.42, 0.55, 0.85)
     g.setLineWidth(2)
     for i = 1, 7 do
@@ -818,18 +833,9 @@ W.condition("icebreaker", walled("icebreaker", {
   end),
   sky = function(c)
     if not c.y or c.y > high() + SHIP.h then return end
-    local x, y, w, h = c.x, c.y, SHIP.w / 2, SHIP.h / 2
-    g.setColor(0.35, 0.12, 0.09)
-    g.polygon("fill", x - w, y - h, x + w, y - h, x + w, y + h * 0.55, x, y + h, x - w, y + h * 0.55)
-    g.setColor(0.28, 0.3, 0.32)
-    g.polygon("fill", x - w + 14, y - h + 14, x + w - 14, y - h + 14, x + w - 14, y + h * 0.5, x, y + h - 36, x - w + 14, y + h * 0.5)
-    g.setColor(0.72, 0.7, 0.64)
-    g.rectangle("fill", x - 62, y - 170, 124, 190, 6)
-    g.setColor(0.5, 0.48, 0.44)
-    g.rectangle("fill", x - 46, y - 40, 92, 44)
-    g.setColor(0.12, 0.12, 0.12)
-    g.circle("fill", x, y - 120, 27)
-    for i = 1, 4 do K.glow(x + 12 * sin(W.now() + i), y - 120 - i * 34, 45 + i * 9, 0.25, 0.25, 0.25, 0.5 - i * 0.1) end
+    local x, y, w = c.x, c.y, SHIP.w / 2
+    W.missions.picture("icebreaker", x, y, 0, w / 113)
+    for i = 0, 7 do K.glow(x + (i % 2 == 0 and -28 or 28) + 12 * sin(W.now() + i), y - 177 - floor(i / 2) * 34, 38 + i * 5, 0.25, 0.25, 0.25, 0.5 - floor(i / 2) * 0.12) end
   end,
   screen = function(c, w) if W.now() < SAILS then K.clock("The icebreaker comes through in", SAILS - W.now(), w) end end,
 }))

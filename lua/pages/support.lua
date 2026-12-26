@@ -22,9 +22,9 @@ UI.page("support", {
     for i, id in ipairs(hand) do on[id] = i end
     UI.frame("SUPPORT CARDS", #hand .. " of " .. math.min(MOST, #deck) .. " picked")
     UI.paragraph(("These cards come along whenever you play the %s in Last Redoubt, a scenario, a Standing Order, The Long Vigil, a live event or Free Play. Each new grade in your service record brings another card to choose from."):format(W.armies[army].name), UI.L, 80, UI.R - UI.L, 16, c.label)
-    UI.grid(#deck, UI.L, 136, UI.R - UI.L, UI.BOTTOM - 136, 392, 58, function(i, x, y, w, h, hot)
+    UI.grid(#deck, UI.L, 124, UI.R - UI.L, UI.BOTTOM - 124, 392, 99, function(i, x, y, w, h, hot)
       UI.support_card(W.data("cards")[deck[i]], x, y, w, h, hot, { state = on[deck[i]] and "on" or #hand >= MOST and "off" or nil })
-    end, { name = "cards", gap = 10, run = function(i)
+    end, { name = "cards", gap = 5, run = function(i)
       local at = on[deck[i]]
       if at then table.remove(hand, at) elseif #hand < MOST then hand[#hand + 1] = deck[i] else return end
       R.hand(army, hand)

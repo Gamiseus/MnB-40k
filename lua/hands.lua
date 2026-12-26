@@ -247,7 +247,7 @@ end
 -- What is going on with a group, in a word or two, and whether he should look.
 local function state(g, men)
   if W.vehicles.riding(g) then return "Riding" end
-  if g.fallen then return "Leader down", true end
+  if g.fallen then return "Leader hit", true end
   if not g.leader then return "No leader", true end
   local pinned = 0
   for _, s in ipairs(men) do if s.pinned == 1 then pinned = pinned + 1 end end
@@ -277,7 +277,7 @@ local function item_of(g, i)
       if s and s.wh.ride then now, full = now + s.wh.ride.health, full + s.maxHealth end
     end
   end
-  local leader = g.leader and (A.by_id(g.leader) or men[1]) or men[1]
+  local leader = g.leader and A.by_id(g.leader) or men[1] or A.by_id(g.members[1])        -- the last: when all of them lie wounded
   local troop = men[2] and men[2].wh and W.units[men[2].wh.unit]
   if leader and leader.wh then item.image = picture(leader, troop and troop.id or leader.wh.unit, W.hints.key(OWNER .. "_group_" .. i) or "") end
   item.group, item.number, item.health = g, #g.members > 1 and #g.members or nil, full > 0 and now / full or 0
@@ -632,17 +632,19 @@ local function cut(text, font, w)
   return text
 end
 local function words(text, x, y, w, colour)
-  local font = QM.UI.font(15)
+  local size, font = 15, QM.UI.font(15)
+  while size > 12 and font:getWidth(text) > w - 6 do size = size - 1 font = QM.UI.font(size) end       -- two names side by side don't touch
   g_.setFont(font)
-  text = cut(text, font, w)
+  text = cut(text, font, w - 6)
   x = floor(x + (w - font:getWidth(text)) / 2)
   g_.setColor(0, 0, 0)
-  g_.print(text, x + 1, y + 1)
+  for i = -1, 1, 2 do g_.print(text, x + i, y) g_.print(text, x, y + i) g_.print(text, x + i, y + 1) end          -- or it can't be read on snow
   set(colour)
   g_.print(text, x, y)
 end
+H.words = words
 -- What stands under a portrait, in as many words as there is room for. Where the last word says the least, words go from the end.
-local LEAST = { Gunner = true, Trooper = true, Crew = true, Guardsman = true, Fighter = true, Boy = true, Sniper = true, Spotter = true, Leaper = true }
+local LEAST = { Gunner = true, Trooper = true, Crew = true, Guardsman = true, Fighter = true, Boy = true, Sniper = true, Spotter = true, Leaper = true, swarm = true }
 local short = {}
 local function shorter(name, w)
   if not short[name] then

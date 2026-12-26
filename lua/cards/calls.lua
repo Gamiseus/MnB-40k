@@ -361,7 +361,7 @@ W.card("hunter_killer_strike", {
     later(N.hunter_killer_strike.wait, "missile", { side = side, ordnance = "card_hunter", x = x, y = y, target = best[1].id, vehicle = best[3] })
   end,
 })
--- Sandbags along the line, and wire in front of them. They can't be turned, so a line that runs level is a row of them.
+-- Sandbags along the line, and wire in front of them. Wire can't be turned, so a line that runs level has it at the enemy's end only.
 W.card("field_works", {
   aim = "line",
   want = function(side)
@@ -378,15 +378,21 @@ W.card("field_works", {
     x2, y2 = x + (x2 - x) * k, y + (y2 - y) * k
     mark(side, "field_works", x, y, n.wait, { x2 = x2, y2 = y2, wide = 30 })
     local pieces = max(1, floor(long * k / n.gap + 0.5))
+    local level = math.abs(x2 - x) > math.abs(y2 - y)
+    local last = (x2 > x) == (toward(side) > 0) and pieces or 1
     for i = 1, pieces do
       local part = (i - 0.5) / pieces
-      later(n.wait * i / pieces, "works", { side = side, x = x + (x2 - x) * part, y = y + (y2 - y) * part })
+      later(n.wait * i / pieces, "works", { side = side, x = x + (x2 - x) * part, y = y + (y2 - y) * part, level = level,
+        turn = math.deg(math.atan2(y2 - y, x2 - x)), wire = not level or i == last })
     end
   end,
 })
 function DO.works(j)
-  QM.Map.place("sandBags", j.x, j.y, { cover = N.field_works.cover, side = j.side, id = W.id("card_works") })
-  QM.Map.place("barbWire", j.x + toward(j.side) * 75, j.y, { side = j.side, id = W.id("card_works") })
+  local cover = N.field_works.cover
+  -- Only the picture is turned with it, so its cover lies along the line by itself.
+  if j.level then cover = { shape = "box", value = cover, width = 136, length = 50 } end
+  QM.Map.place("sandBags", j.x, j.y, { cover = cover, side = j.side, rotation = j.turn, id = W.id("card_works") })
+  if j.wire then QM.Map.place("barbWire", j.x + toward(j.side) * (j.level and 95 or 75), j.y, { side = j.side, id = W.id("card_works") }) end
   hear("buildSound", j.x, j.y)
 end
 local function downed(side, x, y)

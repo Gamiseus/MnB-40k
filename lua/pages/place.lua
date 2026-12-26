@@ -74,7 +74,7 @@ local function draw_sites(data, c)
   local C, col = W.campaign, UI.colors
   local p = W.data("places")[data.place]
   UI.sheet(UI.L, 84, LEFT_W, 216)
-  UI.paragraph(p.text, UI.L + 16, 91, LEFT_W - 32, 16, col.ink, "left", 202)
+  UI.paragraph(p.text, UI.L + 20, 96, LEFT_W - 36, 16, col.ink, "left", 194)
   UI.list(#data.sites, UI.L, 308, LEFT_W, UI.BOTTOM - 308, 50, function(i, x, y, w, h, hot)
     local id = data.sites[i]
     local s, plan = c.sites[id], coming(c, id)
@@ -100,9 +100,13 @@ local function draw_offer(data, c, o, x, y, w)
   local taken = K.taken()
   UI.title(o.name or W.data("battles")[o.type].name, x + 20, y + 10, w - 170, 22)
   UI.text(o.points .. " points", x + w - 150, y + 14, 130, 17, col.label, "right")
-  local ty = UI.paragraph(o.why, x + 20, y + 44, w - 40, 16, nil, "left", 60) + 2
-  ty = math.max(ty, y + 86)
   local against = o.against and UI.side_name(c, o.against) or o.versus and (o.versus.name or W.data("origins")[o.versus.origin].name)
+  -- What it is about gets the room that the lines below it leave.
+  local function needs(text) return math.max(26, UI.height(text, w - 216, 15) + 6) end
+  local rows = against and 1 or 0
+  for i in ipairs(o.conditions) do rows = rows + (o.known[i] and 1 or 0) end
+  local ty = UI.paragraph(o.why, x + 20, y + 44, w - 40, 16, nil, "left", UI.BOTTOM - 62 - y - 44 - rows * 24 - needs(o.gain) - needs(o.leave) - 8) + 2
+  ty = math.max(ty, y + 86)
   if against then
     UI.row("Against", o.commander and against .. ", led by " .. W.data("commanders")[o.commander].name or against, x + 20, ty, w - 40, 16)
     ty = ty + 24
@@ -114,11 +118,10 @@ local function draw_offer(data, c, o, x, y, w)
     end
   end
   -- The rest of it above the button, however long the first lines are.
-  local room = (UI.BOTTOM - 62 - ty - 8) / 2
-  for _, part in ipairs({ { "If you win", o.gain }, { "If you stay away", o.leave } }) do
+  for i, part in ipairs({ { "If you win", o.gain }, { "If you stay away", o.leave } }) do
     UI.text(part[1], x + 20, ty + 4, 160, 16, col.on)
-    UI.paragraph(part[2], x + 196, ty + 4, w - 216, 16, col.label, "left", room)
-    ty = ty + math.max(26, UI.height(part[2], w - 216, 16) + 6)
+    local below = UI.paragraph(part[2], x + 196, ty + 4, w - 216, 16, col.label, "left", UI.BOTTOM - 62 - ty - 4 - (i == 1 and needs(o.leave) or 0))
+    ty = math.max(ty + 26, below + 2)
   end
   local other = taken and taken.id ~= o.id
   if other then UI.text("You have picked another battle this turn.", x + 20, UI.BOTTOM - 50, w - 40, 16, col.dim)
@@ -133,8 +136,11 @@ local function draw_site(data, c)
   local s, info = c.sites[id], C.site(id)
   local x, w = RIGHT, RIGHT_W
   UI.title(info.text.name, x, 80, w, 26)
-  local y = UI.paragraph(info.text.text, x, 114, w, 16, col.label, "left", 58) + 4
-  y = UI.paragraph(info.text.gives, x, y, w, 16, nil, "left", 82) + 8
+  -- With a battle below them they don't grow with the player's size of text, or it would have no room.
+  local offers = offers_at(c, id)
+  local function most(text, tall) return offers[1] and math.min(tall, UI.height(text, w, 16)) or tall end
+  local y = UI.paragraph(info.text.text, x, 114, w, 16, col.label, "left", most(info.text.text, 58)) + 4
+  y = UI.paragraph(info.text.gives, x, y, w, 16, nil, "left", most(info.text.gives, 82)) + 8
   local plan, later = coming(c, id)
   if plan then
     local text = later and "{enemy} are going to attack it next turn." or "{enemy} are attacking it this turn."
@@ -171,7 +177,6 @@ local function draw_site(data, c)
   for _, e in ipairs(SPECIAL) do if e.show(c, id) then button(e.label(c), e.tip(c), function() e.run(c, id) end) end end
   if any then y = y + 46 end
 
-  local offers = offers_at(c, id)
   if #offers == 0 then
     UI.text("There is no battle here this turn.", x, y + 6, w, 17, col.dim)
     return
@@ -233,7 +238,7 @@ UI.page("garrison", {
       UI.badge(C.unit(p.unit), x + 6, y + 6, 38)
       UI.text(p.name, x + 54, y + 4, 230, 17, on and col.on or col.text)
       UI.text(p.n and p.n .. " in all" or C.unit(p.unit).name, x + 54, y + 27, 230, 15, col.label)
-      UI.text(on and "Stays" or "Comes along", x + w - 110, y, 98, 15, on and col.on or col.label, "right", h)
+      UI.text(on and "Stays" or "Comes along", x + w - 122, y, 110, 15, on and col.on or col.label, "right", h)
     end, { name = "people", gap = 8, run = function(i)
       local id = data.list[i].id
       data.stay[id] = not data.stay[id] or nil

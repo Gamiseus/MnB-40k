@@ -83,12 +83,17 @@ local FLASHES = {
   wh_bubblechukka = { { 0.75, 0.5, 1 }, 26, 0.4 }, wh_wurrtower = { GREEN, 30, 0.5 }, wh_inferno_cannon = false,
 }
 
--- How far in front of him a gun ends, in pixels.
-local MUZZLE = {
-  wh_laspistol = 31, wh_bolt_pistol = 31, wh_slugga = 31, wh_grot_blasta = 26, wh_lascarbine = 36, wh_kustom_mega_slugga = 36,
-  wh_grenadier_gauntlet = 36, wh_fleshborer = 34, wh_devourer = 34, wh_bio_plasma = 23, wh_warp_blast = 23, wh_spore_mine = 23,
-  wh_psychic_scream = 0,
-}
+-- How far in front of a creature its gun ends, in pixels.
+local MUZZLE = { wh_fleshborer = 34, wh_devourer = 34, wh_bio_plasma = 23, wh_warp_blast = 23, wh_spore_mine = 23, wh_psychic_scream = 0 }
+-- What people hold: { length, side, blade }.
+local HELD = W.data("weapon_hands")
+-- How far in front of whoever fires the shot leaves, and how far to his left. The rest of a longer gun lies further back past his hands.
+local function muzzle(s, tag)
+  local held = not s.creature and HELD[tag:sub(4)]
+  if not held then return MUZZLE[tag] or 47, 0 end
+  if s.state == "proneFire" then return 0.6 * held.length + 33, 8 end
+  return 0.6 * held.length + 5, -3.5
+end
 
 -- What it does. ---------------------------------------------------------------------------------------------------------
 local FLAMES = {
@@ -320,13 +325,18 @@ local function spawn_shot(tag, x, y, ends, flight, seconds)
 end
 
 -- A shot. ---------------------------------------------------------------------------------------------------------------
--- CUSTOM: takes the flash and sparks the game has just put at the muzzle. A helper: flash = "none" or an image on a weapon.
-local function no_flash(s)
+-- CUSTOM: takes away the flash and sparks the game has just made, or moves them to the muzzle, since they are where its own rifles end.
+-- A helper: flash = "none", an image or a place on a weapon.
+local AT = { muzzleFlash = 44, muzzleSpark = 30 }
+local function flash(s, keep, a, out, left)
   local list = player.particles
   for i = #list, max(1, #list - 12), -1 do
     local p = list[i]
-    if (p.typez == "muzzleFlash" or p.typez == "muzzleSpark") and math.abs(p.x - s.x) < 40 and math.abs(p.y - s.y) < 40 then
-      table.remove(list, i)
+    if AT[p.typez] and not p.wh_moved and math.abs(p.x - s.x) < 40 and math.abs(p.y - s.y) < 40 then
+      if keep then
+        local on = out - AT[p.typez]
+        p.x, p.y, p.wh_moved = p.x + cos(a) * on + sin(a) * left, p.y + sin(a) * on - cos(a) * left, true
+      else table.remove(list, i) end
     end
   end
 end
@@ -358,10 +368,10 @@ function M.shot(tag, x, y, target, hit)
 end
 local function show(s, target, hit, tag)
   local a = atan2(target.y - s.y, target.x - s.x)
-  local prone = s.state == "proneFire"       -- he lies behind the gun then, a little to its right
-  local out, left = min(prone and 75 or MUZZLE[tag] or 47, distance(s, target) * 0.8), prone and 8 or 0
+  local out, left = muzzle(s, tag)
+  out = min(out, distance(s, target) * 0.8)
   local x, y = s.x + cos(a) * out + sin(a) * left, s.y + sin(a) * out - cos(a) * left
-  if FLASHES[tag] ~= nil then no_flash(s) end
+  flash(s, FLASHES[tag] == nil, a, out, left)
   local p = M.shot(tag, x, y, target, hit)
   if p and tag == "wh_psychic_scream" then p.reach = s.weapon.range end
 end
@@ -463,7 +473,7 @@ for _, name in ipairs({ "launch", "launchFlat" }) do
     round.trail = ""
     local p = QM.Particles.spawn("wh_flight", round.x, round.y)
     p.tag, p.round, p.fromx, p.fromy = tag, round, round.x, round.y
-    p.muzzle = s.weapon and (MUZZLE[s.weapon.tag] or 47) or 0
+    p.muzzle = s.weapon and muzzle(s, s.weapon.tag) or 0
     return round
   end
 end
@@ -488,6 +498,31 @@ QM.Damage.on(function(s, amount, source)
   end
   if LEAVES[tag] and amount > 0 then QM.Buffs.give(s, ID .. LEAVES[tag]) end
 end, "mud_and_blood_40000:weapons")
+
+-- The game gives some of its enemies an Iron Cross, which helps everybody near them, or a camouflage net to put up.
+W.on("soldier_in", function(s) s.ironCross, s.ironCrossSave, s.lootNet = 0, 0, 0 end, "weapons")
+
+W.on("ready", function()
+  -- What is thrown, as large as the game's own grenades.
+  for name, k in pairs({ frag_grenade = 0.58, krak_grenade = 0.58, smoke_grenade = 0.58, gas_grenade = 0.58, stikkbomb = 0.42 }) do
+    local o = QM.Ordnance.byId[ID .. name]
+    local image = o and _G[o.sprite]
+    if image then QM.Sprites.setScale(image, k) end
+  end
+end, "weapons")
+
+-- In his hands. ---------------------------------------------------------------------------------------------------------
+-- The picture from the side fills a card on a page, and is far too large for whoever reloads, takes cover or strikes with it. It is made
+-- smaller round the hand that holds it, for as long as there is a battle.
+local function in_hands(on)
+  for id, held in pairs(HELD) do
+    local image, k = rawget(_G, "side_wh_" .. id), held.side
+    if image and k < 1 then QM.Sprites.setTransform(image, on and { offset = { (held.blade and 80 or 64) * (1 - k), (held.blade and 50 or 60) * (1 - k) }, draw_size = { 100 * k, 100 * k } } or nil) end
+  end
+end
+W.on("battle_start", function() in_hands(true) end, "weapons")
+W.on("battle_over", function() in_hands(false) end, "weapons")
+QM.Events.on("battle_end", function() in_hands(false) end, "mud_and_blood_40000:hands_of_soldiers")
 
 -- Hand to hand. ---------------------------------------------------------------------------------------------------------
 --- The tag of what he fights hand to hand with: his weapon, or the second one his unit carries.

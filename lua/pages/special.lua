@@ -78,7 +78,7 @@ UI.page("special", {
     for _, line in ipairs(how or {}) do ty = UI.paragraph(line, x + 22, ty, w - 44, 15, c.label) + 6 end
     if p.kind == "live_events" then
       local item = W.records.items[row.id]
-      ty = UI.paragraph("To win: a ribbon and " .. item.name .. ". " .. item.text, x + 22, ty, w - 44, 16, c.label) + 8
+      ty = UI.paragraph("If you win, you get a ribbon, and " .. item.name .. " for a soldier in your next campaign. " .. item.text, x + 22, ty, w - 44, 16, c.label) + 8
       if def.games then UI.text(("Won in a row: %d of 8. Next: %s"):format(M.events.streak(p.army), M.events.next_order(p.army).name), x + 22, UI.BOTTOM - 34, w - 44, 16, c.on) end
     elseif M.musters(def) and p.own then UI.text("You have put your own force together for this.", x + 22, UI.BOTTOM - 34, w - 44, 16, c.label) end
 

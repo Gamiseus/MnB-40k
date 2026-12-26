@@ -8,7 +8,9 @@ local function kit(id) return W.data("kit").equipment[id] end
 
 -- Equipment: what can be bought on the left, on the right what lies in the store and who could have it. -------------------------------
 local function draw_shop(c, x, y, w)
-  local C, col, list = W.campaign, UI.colors, W.campaign.shop(c)
+  local C, col, list = W.campaign, UI.colors, {}
+  -- What can be bought now comes first.
+  for _, open in ipairs({ true, false }) do for _, e in ipairs(W.campaign.shop(c)) do if (e.open and true or false) == open then list[#list + 1] = e end end end
   UI.title("FOR SALE", x, y, w, 20)
   if #list == 0 then UI.text("There is nothing for sale.", x, y + 34, w, 17, col.label) end
   UI.list(#list, x, y + 32, w, UI.BOTTOM - y - 32, 124, function(i, lx, ly, lw, lh)
@@ -80,7 +82,8 @@ local function draw_adaptations(data, c, y)
   local x, w = UI.L, 588
   UI.title("WHAT THE SWARM CAN LEARN NOW", x, y, w, 20)
   if not c.adapting then
-    UI.paragraph("Nothing yet. After every third battle the swarm can learn one of two things.", x, y + 34, w, 17, col.label)
+    UI.sheet(x, y + 36, w, 84)
+    UI.paragraph("Nothing yet. After every third battle the swarm can learn one of two things.", x + 24, y + 52, w - 48, 17, col.ink, "left", 56)
   end
   local full = #c.adaptations >= 6
   for i, id in ipairs(c.adapting or {}) do
@@ -95,7 +98,10 @@ local function draw_adaptations(data, c, y)
   if full and c.adapting then UI.paragraph("The swarm can only keep six. Pick one of them on the right to forget.", x, y + 36 + #c.adapting * 128, w, 17, col.bad) end
   x = UI.L + w + 24
   UI.title("WHAT IT HAS LEARNED", x, y, w, 20)
-  if #c.adaptations == 0 then UI.text("Nothing yet.", x, y + 34, w, 17, col.label) end
+  if #c.adaptations == 0 then
+    UI.sheet(x, y + 36, w, 84)
+    UI.paragraph("Nothing yet. What it learns counts for every creature in all later battles, and it can keep six things.", x + 24, y + 52, w - 48, 17, col.ink, "left", 56)
+  end
   UI.list(#c.adaptations, x, y + 36, w, UI.BOTTOM - y - 36, 74, function(i, lx, ly, lw, lh, hot)
     local a = all[c.adaptations[i]]
     local on = data.drop == a.id

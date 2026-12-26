@@ -152,6 +152,8 @@ local function refresh(data)
   for _, list in ipairs({ data.units, data.vehicles }) do
     for _, id in ipairs(list) do data.why[id] = select(2, new_group(data, id)) end
   end
+  data.full = data.entries[1] ~= nil and data.units[1] ~= nil
+  for _, id in ipairs(data.units) do data.full = data.full and data.why[id] ~= nil end
   if data.at and not data.entries[data.at] then data.at = nil end
 end
 local function keep(data)
@@ -265,7 +267,7 @@ local function tell(data, id, first)
   local function row(name, value) if value then rows[#rows + 1] = { name, value } end end
   local text = M.is_vehicle(id) and u.text or UI.abilities(u)
   if first then text = first .. "\n\n" .. text end
-  row("Costs", (data.limits.prices or {})[id] or u.cost)
+  row("Costs", M.price({ unit = id, n = 1 }, data.origin, { unpack(data.entries) }, data.limits.prices))
   if M.stands(id, data.origin, data.size) then
     local low, high = M.size(id, data.origin)
     row("In a group", low == high and low or low .. " to " .. high)
@@ -355,6 +357,10 @@ end
 local tab = {}
 function tab.UNITS(data, y)
   local c = UI.colors
+  if data.full then
+    UI.text("Nothing more fits. Point at a unit to see why.", RIGHT, y, RIGHT_W, 17, c.label)
+    y = y + 28
+  end
   UI.grid(#data.units, RIGHT, y, RIGHT_W, UI.BOTTOM - y, 256, 56, function(i, x, cy, w, h, hot)
     local id = data.units[i]
     local u, why = item(id), data.why[id]
@@ -406,8 +412,8 @@ function tab.SAVED(data, y)
   UI.list(#mine, RIGHT, y + 146, RIGHT_W, UI.BOTTOM - y - 146, 40, function(i, x, ry, w, h, hot)
     local f = mine[i]
     UI.box(x, ry, w, h, hot and "hot" or nil)
-    UI.text(f.name, x + 14, ry, 250, 17, nil, "left", h)
-    UI.text((f.groups == 1 and "1 group, " or f.groups .. " groups, ") .. points(f.points), x + 262, ry, 190, 15, c.label, "right", h)
+    UI.text(f.name, x + 14, ry, 226, 17, nil, "left", h)
+    UI.text((f.groups == 1 and "1 group, " or f.groups .. " groups, ") .. points(f.points), x + 244, ry, 230, 15, c.label, "right", h)
     UI.button("X", x + w - 40, ry + 4, 32, h - 8, { name = "delete", run = function()
       UI.ask("DELETE THIS FORCE?", ('"%s" will be gone for good.'):format(f.name), { "KEEP IT" }, { "DELETE", function() table.remove(all, has(all, f)) end, "danger" })
     end })
@@ -463,7 +469,7 @@ local function draw_details(data, e, y)
   local function free(id) return not (l.without and l.without[id]) and (not l.available or (l.available[id] or 0) > (used[id] or 0)) end
 
   if UI.hit(x, y, 78, 76, { name = "about" }) then tell(data, e.unit) end
-  if W.data("units")[e.unit] then UI.portrait(u, x, y, 78, 76, data.origin) else
+  if W.data("units")[e.unit] or W.armies[u.army].creatures then UI.portrait(u, x, y, 78, 76, data.origin) else
     UI.box(x, y, 78, 76)
     UI.badge(u, x + 9, y + 8, 60)
   end
@@ -521,6 +527,10 @@ local function draw_details(data, e, y)
     end
   end
   UI.checkbox("Keep this group back until the second minute", e.reserve == true, x, ry + 2, w, function(on) change(data, function() e.reserve = on or nil end) end)
+  -- What it can do, where there is room to read it without pointing.
+  local text = W.data("units")[e.unit] and UI.abilities(u) or u.text or ""
+  ry = ry + 52
+  if ry + UI.height(text, w, 15) < 580 then UI.paragraph(text, x, ry, w, 15, c.label, "left", 580 - ry) end
 end
 
 local function draw_group_page(data)

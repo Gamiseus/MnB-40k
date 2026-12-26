@@ -48,6 +48,34 @@ before = "main.lua"
 
 [[patches]]
 [patches.module]
+id = "mud_and_blood_40000:decks_plan"
+source = "lua/decks/plan.lua"
+name = "mud_and_blood_40000/decks/plan"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:decks_ships"
+source = "lua/decks/ships.lua"
+name = "mud_and_blood_40000/decks/ships"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:decks_draw"
+source = "lua/decks/draw.lua"
+name = "mud_and_blood_40000/decks/draw"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
+id = "mud_and_blood_40000:decks"
+source = "lua/decks.lua"
+name = "mud_and_blood_40000/decks"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
 id = "mud_and_blood_40000:speed"
 source = "lua/speed.lua"
 name = "mud_and_blood_40000/speed"

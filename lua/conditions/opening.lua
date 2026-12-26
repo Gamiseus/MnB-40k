@@ -257,8 +257,8 @@ W.condition("leader_missing", {
   start = function(c)
     local s = K.leader("allied")
     if not s then return end
-    local group, at = G.of(s), K.place("objective_b")
-    local x, y = K.free(at.x, at.y)
+    local group = G.of(s)
+    local x, y = K.in_the_middle()
     c.id, c.group = s.id, group.id
     if #group.members > 1 then
       G.leave(s)
@@ -419,7 +419,7 @@ W.condition("sappers_forward", {
   start = function() for _, group in ipairs(G.all("axis")) do K.keep(group, DIGS) end end,
 })
 K.button("sappers_forward", {
-  label = "TRENCH AND WIRE", text = "Puts a line of trenches with wire in front of it where you click. You have three of them, and the enemy comes after 40 seconds.",
+  label = "Trench and wire", text = "Puts a line of trenches with wire in front of it where you click. You have three of them, and the enemy comes after 40 seconds.",
   spot = 200, seconds = DIGS, times = 3,
   where = function(c)
     local x, y = K.middle("allied")

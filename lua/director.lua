@@ -302,6 +302,20 @@ end
 
 local function share_out(side, view, goals, all, level, doctrine)
   local by, of, sum, total, stands = {}, {}, 0, 0, false
+  -- Whoever defends a ship with several decks keeps to his own as long as there is something to hold on it, and then goes up to the next.
+  local guarded, ship = {}, W.decks.on()
+  if ship and #ship.decks > 1 and W.state.mission and W.state.mission.side ~= side then
+    for _, goal in ipairs(goals) do if goal.act == "stand" then guarded[W.decks.of(goal.y)] = true end end
+  end
+  local function stays(e, goal)
+    if ship and e.v and not W.decks.drives(e.x, e.y, goal.x, goal.y) then return true end           -- no vehicle gets up there
+    local deck = next(guarded) and W.decks.of(e.y)
+    return deck and guarded[deck] and W.decks.of(goal.y) ~= deck
+  end
+  -- And whoever attacks it goes on with all he has. Nobody stays on a deck that is his unless an enemy is there.
+  if ship and #ship.decks > 1 and W.state.mission and W.state.mission.side == side then
+    for _, goal in ipairs(goals) do if goal.act == "stand" and not goal.who and view.near(goal.x, goal.y, 700) == 0 then goal.later = true end end
+  end
   local groups = 0
   for _, e in ipairs(all) do if fights(e) then total, groups = total + e.worth, groups + 1 end end
   -- The weaker commander goes for one thing at a time.
@@ -339,6 +353,7 @@ local function share_out(side, view, goals, all, level, doctrine)
   end
   for _, e in ipairs(all) do
     local goal = of[e.g.id] or not (e.m.reserve or e.m.rests or e.kind == "aide") and by[e.m.goal]
+    if goal and not goal.who and stays(e, goal) then goal = nil end
     if goal and e.m.goal ~= goal.id then give(all, e, goal)
     elseif goal then
       e.goal, goal.have = goal, goal.have + e.worth
@@ -359,7 +374,7 @@ local function share_out(side, view, goals, all, level, doctrine)
     local goal = e.goal
     if goal and not goal.who and goal.act == "stand" and fights(e) and goals[2] and view.near(e.x, e.y, 500) == 0 then
       local on = goal.foes == 0 and open_attack(goal.weight, groups <= FEW_GROUPS and goal.weight < REAR)
-      if on then
+      if on and not stays(e, on) then
         goal.have = goal.have - e.worth
         give(all, e, on)
       elseif goal.have - e.worth > max(goal.need, goal.weight / sum * total * 1.25) then
@@ -374,7 +389,7 @@ local function share_out(side, view, goals, all, level, doctrine)
       for _, e in ipairs(all) do
         if not e.goal and not e.m.reserve and fights(e) then best = nil break end
         local from = e.goal
-        if from and not from.who and fights(e) and not e.rides and from.have > e.worth * 1.5 and view.near(e.x, e.y, 500) == 0 then
+        if from and not from.who and not stays(e, goal) and fights(e) and not e.rides and from.have > e.worth * 1.5 and view.near(e.x, e.y, 500) == 0 then
           local d = apart(e, goal.x, goal.y)
           if not least or d < least then best, least = e, d end
         end
@@ -404,7 +419,7 @@ local function share_out(side, view, goals, all, level, doctrine)
   for _, e in ipairs(order) do
     local best, most
     for _, goal in ipairs(goals) do
-      if not goal.later and not goal.who then
+      if not goal.later and not goal.who and not stays(e, goal) then
         local lacks = max(goal.weight / sum, min(0.8, goal.need / max(1, total))) - goal.have / max(1, total) - apart(e, goal.x, goal.y) / 20000
         if not most or lacks > most then best, most = goal, lacks end
       end
@@ -441,6 +456,8 @@ end
 
 -- Sends some of them round the sides, only those who aren't fighting yet.
 local function go_round(f, team, view, goal, doctrine, x, y)
+  -- In a ship everybody takes the nearest doors, and that is by several ways as it is.
+  if W.decks.on() then f.round = true return end
   f.ways = { north = round_by("flank_north", x, y, goal), south = round_by("flank_south", x, y, goal) }
   local cost = { north = danger(view, x, y, f.ways.north, goal), south = danger(view, x, y, f.ways.south, goal), front = danger(view, x, y, {}, goal) }
   local side_way = cost.north < cost.south and "north" or cost.south < cost.north and "south" or W.rng("director")(2) == 1 and "north" or "south"
@@ -515,12 +532,13 @@ local function run_front(side, st, view, goal, all, level, doctrine)
     end
   end
   if n > 0 then x, y = x / n, y / n else x, y = home(side) end
+  if W.decks.on() and team[1] then x, y = (lead or team[1]).x, (lead or team[1]).y end       -- the middle of them may be in a wall, or between two decks
   f.worth, f.foot, f.moving, f.seen = worth, foot, 0, now
   for _, e in ipairs(team) do
     e.front = f
     if Moves.leaping(e) then f.moving = f.moving + 1 end
   end
-  local away = sqrt((goal.x - x) ^ 2 + (goal.y - y) ^ 2)
+  local away = W.decks.far(x, y, goal.x, goal.y)
   local waits = doctrine.waits and goal.act ~= "stand" and not goal.who and doctrine.waits or nil
   local gathers = waits or doctrine.moves ~= "bounds" and goal.act ~= "go" and #team >= 2 and away > GATHER.short * 0.8
   local slow = min(f.pace or GATHER.pace, GATHER.pace)
@@ -542,7 +560,8 @@ local function run_front(side, st, view, goal, all, level, doctrine)
       local short = waits and GATHER.far or GATHER.short
       local k = min(1, short / max(1, away))
       f.x, f.y = goal.x + (x - goal.x) * k, goal.y + (y - goal.y) * k
-      for _ = 1, 4 do if view.near(f.x, f.y, 750) > 0 then f.x = f.x - toward(side) * 250 end end
+      if W.decks.on() then f.x, f.y = W.decks.before(x, y, goal.x, goal.y, short)
+      else for _ = 1, 4 do if view.near(f.x, f.y, 750) > 0 then f.x = f.x - toward(side) * 250 end end end
       f.x, f.y = Moves.on_map(f.x, f.y)
       f.last = now + GATHER.wait + max(0, away - short) / slow
       -- The smallest go ahead: they find out what stands there, or make him look the wrong way.
@@ -623,6 +642,9 @@ local function rear_of(side, view, all)
   local x, y, n = 0, 0, 0
   for _, e in ipairs(all) do if e.goal and fights(e) and not e.m.way and not e.m.feeler then x, y, n = x + e.x, y + e.y, n + 1 end end
   if n == 0 then return { hx, hy } end
+  if W.decks.on() then
+    for _, e in ipairs(all) do if e.goal and fights(e) then return { W.decks.before(hx, hy, e.x, e.y, 750) } end end
+  end
   x, y = x / n - toward(side) * 750, y / n
   if (x - hx) * toward(side) < 0 then x = hx end
   for _ = 1, 3 do if view.near(x, y, 600) > 0 then x = x - toward(side) * 250 end end

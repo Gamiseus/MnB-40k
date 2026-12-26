@@ -26,7 +26,7 @@ function ground.target(t, now)
 end
 function above.charge(t, now)
   g.setColor(1, 1, 1)
-  g.draw(QM.Files.image(MOD, "assets/weapons/top_wh_melta_charge.png"), t.x, t.y, 0, 1, 1, 50, 50)
+  g.draw(QM.Files.image(MOD, "assets/weapons/top_wh_melta_charge.png"), t.x, t.y, 0, 0.5, 0.5, 50, 50)
   if (t.till - now) * 5 % 1 < 0.5 then glow(1, 0.35, 0.1, 1, t.x, t.y - 8, 26) end
 end
 function above.mark(t, now)
@@ -147,6 +147,16 @@ QM.Draw.take("decals", function(list, _, _, pass)
       if has(s, "not_one_step") then glow(1, 0.12, 0.08, o.doomed and 0.95 or 0.4, s.x, s.y, o.doomed and 44 or 32) end
       if has(s, "litany") then glow(1, 0.75, 0.3, 0.6, s.x, s.y, 34) end
       if has(s, "stimms") then glow(0.3, 1, 0.4, 0.55 + 0.25 * sin(W.now() * 9), s.x, s.y, 34) end
+      if has(s, "breach") then
+        local a = s.rotation - pi / 2                          -- two chevrons behind him, one after the other
+        for i = 0, 1 do
+          local d = 20 + i * 9 + W.now() * 16 % 9
+          local x, y = s.x + cos(a) * d, s.y + sin(a) * d
+          g.setColor(1, 0.55, 0.2, 0.9 - i * 0.35)
+          g.setLineWidth(3)
+          g.line(x + cos(a + 0.9) * 10, y + sin(a + 0.9) * 10, x, y, x + cos(a - 0.9) * 10, y + sin(a - 0.9) * 10)
+        end
+      end
       if has(s, "hold_fast") then
         g.setColor(1, 0.8, 0.35, 0.8)
         g.setLineWidth(2)

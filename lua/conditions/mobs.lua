@@ -21,6 +21,16 @@ local function two(side)
   table.sort(out, function(a, b) if #a.members ~= #b.members then return #a.members > #b.members end return a.id < b.id end)
   return out[1], out[2]
 end
+-- For a plan: another mob or two for a side whose force hasn't got two that fight on foot from the start.
+local function makes_two(side, tag)
+  return function(forces)
+    local n = 0
+    for _, e in ipairs(forces[side]) do
+      if e.unit ~= "gretchin" and not (e.at or e.call or e.reserve) and W.muster.rule(e.unit).id == "mob" then n = n + 1 end
+    end
+    for _ = n + 1, 2 do table.insert(forces[side], 1, { unit = "slugga_boy", n = 9, leader = "nob", tag = tag }) end
+  end
+end
 local function fighting(group)
   for _, s in ipairs(G.men(group)) do if O.fighting(s, 4) then return true end end
   return false
@@ -284,6 +294,7 @@ W.condition("swapping_sides", {
 
 -- Among themselves. -----------------------------------------------------------------------------------------------------
 W.condition("beef", {
+  plan = makes_two("allied", "beef"),
   start = function(c)
     local a, b = two("allied")
     if not b then return end
@@ -370,6 +381,7 @@ local function awake(c)
   end
 end
 W.condition("fightin_over_loot", {
+  plan = makes_two("axis", "fightin_over_loot"),
   every = 0.5,
   start = function(c)
     local a, b = two("axis")
@@ -417,11 +429,12 @@ end
 W.condition("cant_be_bothered", {
   start = function(c)
     c.n = 0
-    for i, group in ipairs(G.all("axis")) do
-      if i % 2 == 1 then
-        group.tag, c.n = "cant_be_bothered", c.n + 1
-        K.sleep(group)
-      end
+    local all = { unpack(G.all("axis")) }
+    -- Mobs before vehicles, where everybody can see who sleeps.
+    table.sort(all, function(a, o) if (a.kind == "vehicle") ~= (o.kind == "vehicle") then return o.kind == "vehicle" end return a.id < o.id end)
+    for i = 1, math.ceil(#all / 2) do
+      all[i].tag, c.n = "cant_be_bothered", c.n + 1
+      K.sleep(all[i])
     end
   end,
   on_soldier_fired = function(_, s) noise(s.x, s.y, LOUD.shot) end,

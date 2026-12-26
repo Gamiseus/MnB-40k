@@ -573,7 +573,7 @@ local function draw_dialog(d)
   M.title(d.title, x + 30, y + 20, w - 60, 28, nil, "center")
   M.paragraph(d.body, x + 40, y + 66, w - 80, 18, look.colors.label, "center")
   for i, a in ipairs({ d.no, d.yes }) do
-    M.button(a[1], i == 1 and x + 30 or x + w - 250, y + h - 66, 220, 44, { state = a[3], run = function() answer(a) end })
+    M.button(a[1], not d.yes and x + (w - 220) / 2 or i == 1 and x + 30 or x + w - 250, y + h - 66, 220, 44, { state = a[3], run = function() answer(a) end })
   end
 end
 local function close_drop() entry.focus, entry.drop = entry.drop.back, nil end

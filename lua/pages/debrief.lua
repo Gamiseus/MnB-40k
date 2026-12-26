@@ -25,7 +25,12 @@ UI.page("debrief", {
   enter = function(data)
     data.lost, data.notes = {}, {}
     for _, p in ipairs(data.result.people) do
-      if p.side == "allied" and (p.state == "dead" or p.state == "missing") then data.lost[#data.lost + 1] = p end
+      if p.side == "allied" and (p.state == "dead" or p.state == "missing") then
+        -- Creatures have no names of their own, so those of a kind or a brood stand on one line when the same has happened to them.
+        local same
+        for _, l in ipairs(data.lost) do if W.armies[W.muster.item(p.unit).army].creatures and l.name == p.name and l.state == p.state and l.by == p.by then same = l end end
+        if same then same.n = same.n + 1 else data.lost[#data.lost + 1] = { name = p.name, unit = p.unit, state = p.state, by = p.by, n = 1 } end
+      end
     end
     local spec = data.result.spec
     local army, op = spec.sides.allied.army, spec.mode == "campaign" and spec.data.op
@@ -80,8 +85,8 @@ UI.page("debrief", {
     if #data.lost == 0 then UI.text("Everybody you brought is still with you.", x + 28, y + 58, w - 56, 17, c.label) end
     UI.list(#data.lost, x + 28, y + 58, w - 56, UI.BOTTOM - y - 74, 46, function(i, lx, ly, lw)
       local p = data.lost[i]
-      UI.text(person(p.name, p.unit), lx, ly, lw, 17)
-      UI.text(p.state == "missing" and "was left on the field, wounded" or p.by or "died", lx, ly + 21, lw, 16, c.label)
+      UI.text(p.n > 1 and ("%s, %d creatures"):format(p.name, p.n) or person(p.name, p.unit), lx, ly, lw, 17)
+      UI.text(p.state == "missing" and (p.n > 1 and "were left on the field, wounded" or "was left on the field, wounded") or p.by or "died", lx, ly + 21, lw, 16, c.label)
     end, { name = "lost" })
 
     if r.spec.mode == "campaign" then

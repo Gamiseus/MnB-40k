@@ -11,7 +11,9 @@ local T = {
   bridgehead = { strength = { 1.3, 0.95 }, minutes = 15, over = 0.4, dig_in = 5, watch = { 0.4, 0.35, 0.25 }, deep = 1500, few = 3 },
   street_by_street = { strength = { 1.3, 0.8 }, minutes = 20, take = 8, held = { 0.35, 0.35, 0.3 }, mines = 0.6 },
   trench_raid = { strength = { 0.7, 0.9 }, minutes = 12, held = { 0.4, 0.25, 0.35 } },
-  boarding_action = { strength = { 1.3, 0.8 }, minutes = 16, held = { 0.35, 0.3, 0.35 }, take = 12, shut = 40, warn = 5, air = 10, hurt = 6, again = 75 },
+  boarding_action = { strength = { 1.3, 0.8 }, minutes = 16, held = { 0.35, 0.3, 0.35 }, take = 12, shut = 40, warn = 5, air = 10, hurt = 6, again = 75,
+    -- Three decks are a long way, and whoever falls back is stronger on the next.
+    on = { warship = { strength = { 2, 0.45 }, minutes = 20 } } },
   drop_assault = { strength = { 1.1, 1 }, joined = 1, grace = 60, take = 12 },
   decapitation = { strength = { 1, 1 }, minutes = 14, guard = { 0.5, 0.5 }, ready = 3, least = 0.2 },
 }
@@ -102,14 +104,13 @@ W.battle_type("storm_the_stronghold", {
     local keep, high = m.place(m.side, "second"), QM.Camera.height()
     local x = keep.x + (m.side == "allied" and -1 or 1) * m.tune.gate
     local gates = { high * 0.3, high * 0.7 }
-    for y = 60, high - 40, 95 do
-      if math.min(math.abs(y - gates[1]), math.abs(y - gates[2])) > 110 then
-        QM.Map.place("prop", x, y, { image = "brestWall", rotation = 0, size = 8, cover = { shape = "box", value = 60, width = 130, length = 100 } })
-      end
-    end
+    m.wall(x, { { gates[1], 130 }, { gates[2], 130 } })
     for i, y in ipairs(gates) do
-      m.add_thing({ id = "gate" .. i, name = "Gate", side = m.foe, x = x, y = y, health = 900, image = "supplyDepot", destroyed = "supplyDepotDestroyed" })
+      m.clear(x - 70, y - 130, x + 70, y + 130)
+      m.add_thing({ id = "gate" .. i, name = "Gate", side = m.foe, x = x, y = y, health = 900, image = "wh_map_gate", destroyed = "wh_map_gate_broken", size = 5, up = 0 })
     end
+    local cx, cy = m.free(keep.x + (m.side == "allied" and 1 or -1) * 60, keep.y - 60, 90)
+    m.dress("command_post", cx, cy)
     m.add_zone({ id = "keep", name = "The keep", at = keep, owner = m.foe, take = m.tune.take, locked = true })
     m.add("destroy", {
       id = "gate", things = { "gate1", "gate2" }, need = 1,
@@ -211,7 +212,7 @@ W.battle_type("street_by_street", {
 })
 
 W.battle_type("trench_raid", {
-  tune = T.trench_raid, strength = T.trench_raid.strength,
+  tune = T.trench_raid, strength = T.trench_raid.strength, night = true,
   deal = function(o, side, list)
     if side ~= o.foe then return end
     local s = o.tune.held
@@ -219,7 +220,7 @@ W.battle_type("trench_raid", {
   end,
   setup = function(m)
     local trench = m.place(m.side, "second")
-    m.add_item({ id = "orders", name = "The case with their orders", x = trench.x, y = trench.y })
+    m.add_item({ id = "orders", name = "The case with their orders", picture = "order_case", x = trench.x, y = trench.y })
     m.add("sneak", { id = "unseen", text = { "Stay out of their sight, and don't shoot. Nobody there sees what is behind him.", false } })
     m.add("carry", {
       id = "orders", items = { "orders" }, place = "edge", name = "Your lines",
@@ -245,6 +246,7 @@ local function shut(m)
   local i = front(m)
   if not i or (m.own.shut_again or 0) > W.now() then return false end
   m.zone(DECKS[i]).locked, m.zone(DECKS[i]).note = true, "doors shut"
+  W.decks.shut(DECKS[i], true)
   m.own.shut, m.own.shut_till, m.own.shut_again = i, W.now() + m.tune.shut, W.now() + m.tune.shut + m.tune.again
   m.say("The doors to " .. m.zone(DECKS[i]).name:gsub("^The ", "the ") .. " are shut")
 end
@@ -254,9 +256,19 @@ local function vent(m)
   m.own.air, m.own.air_from, m.own.air_again = i - 1, W.now() + m.tune.warn, W.now() + m.tune.warn + m.tune.air + m.tune.again
   m.say("The air is going out of " .. m.zone(DECKS[i - 1]).name:gsub("^The ", "the ") .. ". Everybody out!")
 end
+-- Where there is no air: the whole deck on a ship with several, and else what lies round the place.
+local function airless_at(m)
+  local at = m.place(m.side, DECKS[m.own.air])
+  local ship = W.decks.on()
+  if ship and #ship.decks > 1 then
+    local deck = W.decks.of(at.y)
+    return function(_, y) return W.decks.of(y) == deck end, ship.decks[deck]
+  end
+  return function(x) return math.abs(x - at.x) < 700 end, { x0 = at.x - 700, x1 = at.x + 700, y0 = 0, y1 = QM.Camera.height() }
+end
 local function defends(m) return m.foe == "allied" end
 W.battle_type("boarding_action", {
-  tune = T.boarding_action, strength = T.boarding_action.strength,
+  tune = T.boarding_action, strength = T.boarding_action.strength, on = T.boarding_action.on,
   deal = function(o, side, list) if side == o.foe then positions(o, list, o.tune.held) end end,
   setup = function(m)
     m.add("hold", {
@@ -264,20 +276,21 @@ W.battle_type("boarding_action", {
       text = { "Fight your way through the hangar deck and the gun deck to the bridge.", "Keep them off the bridge. You can shut the doors, or let the air out of a deck you have lost." },
       wins = { "The bridge is yours, and so is the ship.", "The enemy has your bridge." },
     })
-    deadline(m, m.tune.minutes, { "Hold out until the lower decks are sealed.", "Get to the bridge before the crew seals it off." },
+    deadline(m, (m.tune.on[W.state.battle.spec.map] or m.tune).minutes, { "Hold out until the lower decks are sealed.", "Get to the bridge before the crew seals it off." },
       { "The lower decks are sealed, and the ship is still yours.", "The crew has sealed off the bridge." })
   end,
   tick = function(m, dt)
     local own, now = m.own, W.now()
     if own.shut and now > own.shut_till then
       local z = m.zone(DECKS[own.shut])
+      W.decks.shut(DECKS[own.shut], false)
       z.locked, z.note, own.shut = nil, nil, nil
       m.say("The doors are open")
     end
     if own.air and now > own.air_from then
-      local deck = m.place(m.side, DECKS[own.air])
-      for _, s in ipairs({ unpack(W.army.all("allied")) }) do if math.abs(s.x - deck.x) < 700 then W.army.hurt(s, m.tune.hurt * dt, { kind = "gas", paced = true }) end end
-      for _, s in ipairs({ unpack(W.army.all("axis")) }) do if math.abs(s.x - deck.x) < 700 then W.army.hurt(s, m.tune.hurt * dt, { kind = "gas", paced = true }) end end
+      local airless = airless_at(m)
+      for _, s in ipairs({ unpack(W.army.all("allied")) }) do if airless(s.x, s.y) then W.army.hurt(s, m.tune.hurt * dt, { kind = "gas", paced = true }) end end
+      for _, s in ipairs({ unpack(W.army.all("axis")) }) do if airless(s.x, s.y) then W.army.hurt(s, m.tune.hurt * dt, { kind = "gas", paced = true }) end end
       if now > own.air_from + m.tune.air then own.air = nil end
     end
     -- The machine shuts a door when somebody is at it, and lets out the air when enough of them stand in a deck and none of its own.
@@ -290,9 +303,9 @@ W.battle_type("boarding_action", {
   end,
   draw = function(m)
     if not m.own.air then return end
-    local x = m.place(m.side, DECKS[m.own.air]).x
+    local _, box = airless_at(m)
     love.graphics.setColor(0.6, 0.85, 1, 0.1 + 0.05 * math.sin(W.now() * 6))
-    love.graphics.rectangle("fill", x - 700, 0, 1400, QM.Camera.height())
+    love.graphics.rectangle("fill", box.x0, box.y0, box.x1 - box.x0, box.y1 - box.y0)
   end,
   buttons = {
     { id = "doors", label = "Shut the doors", text = "Nobody can take the next deck while its doors are shut.",
@@ -361,10 +374,10 @@ W.battle_type("decapitation", {
     m.own.leader = s.id
     m.add("kill", {
       id = "leader", who = { s.id }, name = s.name,
-      text = { "Kill " .. s.name .. ", their leader.", "They have come for " .. s.name .. ". Keep your leader alive." },
-      wins = { s.name .. " is out of the fight.", s.name .. " is out of the fight, and your army has no leader." },
+      text = { "Kill " .. m.called(s) .. ", their leader.", "They have come for " .. m.called(s) .. ". Keep your leader alive." },
+      wins = { m.called(s, true) .. " is out of the fight.", m.called(s, true) .. " is out of the fight, and your army has no leader." },
     })
-    m.add("sneak", { id = "unseen", text = { "Get close before anybody notices you. Once they know, " .. s.name .. " will run.", false } })
+    m.add("sneak", { id = "unseen", text = { "Get close before anybody notices you. Once they know, " .. m.called(s) .. " will run.", false } })
     m.add("survive", {
       id = "hunters", least = math.max(1, math.floor(m.brought(m.side) * m.tune.least)), text = { false, false },
       loses = { "Too few of the enemy are left to be a danger to your leader.", "You have too few people left to go on with the hunt." },

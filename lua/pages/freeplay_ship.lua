@@ -58,9 +58,9 @@ local function draw_yard(f, data, P)
     local rule, price = F.ROOMS[id], F.room_price(f, ids[i])
     local can = F.free_rooms(f) < 1 and "The ship has no room left. Take another room out first." or f.money < price and "You can't pay for it." or true
     UI.box(lx, ly, lw, lh)
-    UI.text(rule[1] .. (F.count_rooms(f, id) > 0 and " (" .. F.count_rooms(f, id) .. ")" or ""), lx + 10, ly + 3, lw - 116, 16)
+    UI.text(rule[1] .. (F.count_rooms(f, id) > 0 and " (" .. F.count_rooms(f, id) .. ")" or ""), lx + 10, ly + 9, lw - 144, 16)
     UI.paragraph(rule[3], lx + 10, ly + 40, lw - 20, 15, col.label, "left", 54)
-    X.button(tostring(price), lx + lw - 98, ly + 5, 90, 30, can, function() P.act(function() return F.build_room(f, id) end) end, rule[3], { name = "build " .. id, title = rule[1] })
+    X.button("BUILD, " .. price, lx + lw - 126, ly + 5, 118, 30, can, function() P.act(function() return F.build_room(f, id) end) end, rule[3], { name = "build " .. id, title = rule[1] })
   end, { name = "build", gap = 5 })
 end
 local function draw_hold(f, data, P, x, w)
@@ -117,7 +117,7 @@ X.page("freeplay_ship", {
     row("Speed", ("%.0f"):format(F.fastest(f)))
     row("Fuel", ("%.0f of %.0f"):format(f.ship.fuel, F.tank(f)), f.ship.fuel < 6)
     row("Guns", ("%d points"):format(F.guns(f)))
-    row("You see others", ("%.0f far"):format(F.sight(f)))
+    row("Sight", ("%.0f"):format(F.sight(f)))
     row("Bunks", ("%d, %d taken"):format(F.bunks(f), F.sleepers(f)), F.sleepers(f) > F.bunks(f))
     if (f.ship.look or 0) > f.turn then row("New look", "for " .. X.whole_days(f.ship.look - f.turn)) end
     if (f.fleet or 0) > 0 then row("Beside it", f.fleet == 1 and "1 more ship" or f.fleet .. " more ships") end

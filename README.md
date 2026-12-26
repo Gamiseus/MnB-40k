@@ -37,6 +37,6 @@ The [design document](docs/DESIGN.md) explains the whole mod and links to everyt
 
 ## Credits
 
-HappiCroco is drawing the art and made Modular Soldiers. The rest is in the [credits](CREDITS.md).
+HappiCroco is drawing the art and made Modular Soldiers. Most of the pictures are still stand-ins, and [this list](docs/ART.md) says what has to be drawn. The rest is in the [credits](CREDITS.md).
 
 This is a free fan project. Games Workshop didn't make it and doesn't endorse it.

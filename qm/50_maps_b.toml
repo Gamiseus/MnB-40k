@@ -33,27 +33,63 @@ areas = [
 ]
 fixed = [
   { image = "burnedSpot", as = "decal", x = 7300, y = 1700, scale = 2 },
-  { image = "antiTankDitch", layer = "ground", x = 1950, y = 700, rotation = 90 },
-  { image = "antiTankDitch", layer = "ground", x = 2790, y = 700, rotation = 90 },
-  { image = "antiTankDitch", layer = "ground", x = 3500, y = 700, rotation = 90 },
-  { image = "antiTankDitch", layer = "ground", x = 5500, y = 700, rotation = 90 },
-  { image = "antiTankDitch", layer = "ground", x = 6210, y = 700, rotation = 90 },
-  { image = "antiTankDitch", layer = "ground", x = 7050, y = 700, rotation = 90 },
-  { image = "antiTankDitch", layer = "ground", x = 1950, y = 1460, rotation = 90 },
-  { image = "antiTankDitch", layer = "ground", x = 2790, y = 1460, rotation = 90 },
-  { image = "antiTankDitch", layer = "ground", x = 3500, y = 1460, rotation = 90 },
-  { image = "antiTankDitch", layer = "ground", x = 5500, y = 1460, rotation = 90 },
-  { image = "antiTankDitch", layer = "ground", x = 6210, y = 1460, rotation = 90 },
-  { image = "antiTankDitch", layer = "ground", x = 7050, y = 1460, rotation = 90 },
   { group = "outposts", x = 2500, y = 1080 },
   { group = "summits", x = 4500, y = 1080 },
   { group = "outposts", x = 6500, y = 1080 },
 ]
 
+[map_types.relay_hill.sprites]
+achRubbles = "map/rubble.png"
+ammoCrateLargeClosed = "map/ammo_box_1.png"
+ammoCrateMedClosed = "map/ammo_box_2.png"
+ammoCrateSmallClosed = "map/ammo_box_3.png"
+antena_destroyed = "map/vox_mast_fallen.png"
+antena_roof = "map/vox_mast.png"
+antiTankDitch = "map/duct.png"
+barrelWall1 = "map/drums_1.png"
+barrelWall2 = "map/drums_2.png"
+bigPlank1 = "map/splinter.png"
+bigPlank2 = { file = "map/rod.png", size = [61, 5] }
+bigPlank3 = "map/rod.png"
+brestWall = "map/rock_wall.png"
+bunker2_destroyed = "map/bunker_wreck.png"
+bunker2a_roof = "map/bunker.png"
+cobblePad = "map/rockcrete_floor.png"
+cobbleRoad = "map/rockcrete_way.png"
+coil1 = "map/generator.png"
+coil2 = "map/cable_reel.png"
+corrugated = "map/iron_sheet.png"
+dragonTooth = "map/tank_trap.png"
+fortRuined = "map/tower_ruin.png"
+hbeam = "map/beam.png"
+hbeamBroken = "map/beam_bent.png"
+smallPlank4 = { file = "map/splinter.png", size = [32, 9] }
+tanker = { file = "map/fuel_tank.png", size = [138, 138] }
+tankerDestroyed = "map/fuel_tank_burst.png"
+woodPlank = { file = "map/splinter.png", size = [78, 15] }
+workshop_destroyed = "map/shed_wreck.png"
+workshop_floor = "map/shed_floor.png"
+workshop_roof = "map/shed_roof.png"
+
 [map_types.relay_hill.groups.hill_road]
 span = "along"
 road = "cobble"
 area = { top = 1080, bottom = 1080 }
+
+# The hill, lighter than the land round it, and its top.
+[map_types.relay_hill.groups.hill_slope]
+members = [{ image = "map/hill_ground.png", layer = "ground", tile = { width = 3500, height = 2100 }, blend = "round" }]
+count = 1
+area = { from = 4500, to = 4501, top = 1080, bottom = 1081 }
+rotation = 0
+priority = 99
+
+[map_types.relay_hill.groups.hill_top]
+members = [{ image = "map/rock_ground.png", layer = "ground", tile = { width = 2100, height = 1260 }, blend = "round" }]
+count = 1
+area = { from = 4500, to = 4501, top = 1080, bottom = 1081 }
+rotation = 0
+priority = 98
 
 [map_types.relay_hill.groups.hill]
 members = [{ image = "cobblePad", layer = "ground" }]
@@ -82,26 +118,26 @@ members = [
   { id = "mast", prefab = [
     { object = "workshop", dy = -260 },
     { image = "antena_roof", dy = 250, size = 30, cover = { shape = "box", value = 60, width = 150, length = 150 } },
-    { object = "sandBags", dx = -260, dy = -160, rotation = 90 },
-    { object = "sandBags", dx = 260, dy = -160, rotation = 90 },
-    { object = "sandBags", dx = -260, dy = 170, rotation = 90 },
-    { object = "sandBags", dx = 260, dy = 170, rotation = 90 },
+    { object = "sandBags", dx = -260, dy = -160, rotation = 106 },
+    { object = "sandBags", dx = 260, dy = -160, rotation = 74 },
+    { object = "sandBags", dx = -260, dy = 170, rotation = 74 },
+    { object = "sandBags", dx = 260, dy = 170, rotation = 106 },
   ] },
   { id = "fortress", prefab = [
     { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = -190, dy = -240, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
     { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 190, dy = 240, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
     { image = "antena_roof", dx = 120, dy = -260, size = 30, cover = { shape = "box", value = 60, width = 150, length = 150 } },
     { image = "mortarPit", dx = -120, dy = 250, cover = { shape = "round", value = 60, radius = 95 } },
-    { object = "sandBags", dx = -330, dy = 150, rotation = 90 },
-    { object = "sandBags", dx = 330, dy = -150, rotation = 90 },
+    { object = "sandBags", dx = -330, dy = 150, rotation = 74 },
+    { object = "sandBags", dx = 330, dy = -150, rotation = 74 },
   ] },
   { id = "fallen_mast", prefab = [
     { image = "antena_destroyed", dx = 40, dy = -250, size = 20, cover = { shape = "box", value = 45, width = 300, length = 200 } },
     { object = "ruinedTower", dy = 260 },
     { object = "rubble", dx = -260, dy = -200 },
     { object = "rubble", dx = 270, dy = 180 },
-    { object = "sandBags", dx = -280, dy = 170, rotation = 90 },
-    { object = "sandBags", dx = 290, dy = -170, rotation = 90 },
+    { object = "sandBags", dx = -280, dy = 170, rotation = 74 },
+    { object = "sandBags", dx = 290, dy = -170, rotation = 74 },
   ] },
 ]
 
@@ -114,16 +150,16 @@ members = [
     { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 0, dy = -270, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
     { object = "dragonTooth", dx = -200, dy = -130 },
     { object = "dragonTooth", dx = 200, dy = -130 },
-    { object = "sandBags", dx = -200, dy = 160, rotation = 90 },
-    { object = "sandBags", dx = 0, dy = 160, rotation = 90 },
-    { object = "sandBags", dx = 200, dy = 160, rotation = 90 },
+    { object = "sandBags", dx = -200, dy = 160, rotation = 74 },
+    { object = "sandBags", dx = 0, dy = 160, rotation = 95 },
+    { object = "sandBags", dx = 200, dy = 160, rotation = 106 },
   ] },
   { id = "sheds", prefab = [
     { object = "workshop", dy = -260 },
     { object = "rubble", dx = -160, dy = 190 },
-    { object = "sandBags", dx = -230, dy = -130, rotation = 90 },
-    { object = "sandBags", dx = 230, dy = -130, rotation = 90 },
-    { object = "sandBags", dx = 150, dy = 160, rotation = 90 },
+    { object = "sandBags", dx = -230, dy = -130, rotation = 106 },
+    { object = "sandBags", dx = 230, dy = -130, rotation = 74 },
+    { object = "sandBags", dx = 150, dy = 160, rotation = 106 },
   ] },
   { id = "generators", prefab = [
     { image = "tanker", destroyed = "tankerDestroyed", dx = -110, dy = -200, cover = { shape = "box", value = 50, width = 170, length = 190 } },
@@ -133,6 +169,39 @@ members = [
   ] },
 ]
 
+# The cable ducts, let into the slope.
+[map_types.relay_hill.groups.duct_north_west]
+span = "along"
+members = [{ image = "antiTankDitch", layer = "ground" }]
+area = { top = 700, bottom = 700 }
+span_start = 1500
+span_end = 3900
+priority = 86
+
+[map_types.relay_hill.groups.duct_south_west]
+span = "along"
+members = [{ image = "antiTankDitch", layer = "ground" }]
+area = { top = 1460, bottom = 1460 }
+span_start = 1500
+span_end = 3900
+priority = 86
+
+[map_types.relay_hill.groups.duct_north_east]
+span = "along"
+members = [{ image = "antiTankDitch", layer = "ground" }]
+area = { top = 700, bottom = 700 }
+span_start = 5100
+span_end = 7500
+priority = 86
+
+[map_types.relay_hill.groups.duct_south_east]
+span = "along"
+members = [{ image = "antiTankDitch", layer = "ground" }]
+area = { top = 1460, bottom = 1460 }
+span_start = 5100
+span_end = 7500
+priority = 86
+
 [map_types.relay_hill.groups.landing_yard]
 members = [{ id = "yard", image = "crater", as = "decal" }]
 count = 1
@@ -140,9 +209,9 @@ area = { from = 7300, to = 7301, top = 1700, bottom = 1701 }
 priority = 80
 
 [map_types.relay_hill.groups.landing_yard.children.rim]
-members = [{ object = "sandBags", rotation = 90 }]
+members = [{ object = "sandBags" }]
 by_parent = { yard = { pattern = "ring", pattern_count = 9, pattern_radius = 285 } }
-rotation = 0
+rotation = { face = "landing_yard" }
 
 [map_types.relay_hill.groups.boulders]
 members = [{ rock = 1 }, { rock = 2 }, { rock = 4 }, { rock = 5 }]
@@ -156,16 +225,20 @@ priority = 42
 
 [map_types.relay_hill.groups.slopes]
 members = [
+  { id = "bend_west", weight = 0.9, prefab = [{ object = "sandBags", dy = -58, rotation = 106 }, { object = "sandBags", dy = 62, rotation = 74 }] },
+  { id = "bend_east", weight = 0.9, prefab = [{ object = "sandBags", dy = -58, rotation = 74 }, { object = "sandBags", dy = 62, rotation = 106 }] },
+  { id = "round_a_crater", weight = 0.6, prefab = [{ image = "burnedSpot", as = "decal" }, { object = "sandBags", dx = -84, dy = -24, rotation = 100 }, { object = "sandBags", dx = 80, dy = 36, rotation = 82 }] },
+  { id = "stores", weight = 0.6, prefab = [{ object = "sandBags", rotation = 97 }, { object = "ammoCrate", dx = 48, dy = -26, rotation = 12 }, { object = "crate", dx = 46, dy = 26 }] },
   { object = "achWall", image = "brestWall", size = 7, cover = { value = 55, length = 150, gap = 20 } },
-  { object = "sandBags", rotation = 90, weight = 3 },
   { object = "rubble" },
   { object = "barrelWall" },
   { image = "shellScrape", cover = { shape = "round", value = 50, radius = 60 }, weight = 2 },
 ]
-count = 150
+count = 128
 area = { from = 800, to = 8200, top = 80, bottom = 2080 }
 spacing = { min = 225 }
 rotation = 0
+rotation_jitter = 6
 near = [{ group = "landing_yard", weight = -10, range = 260 }]
 priority = 45
 
@@ -191,7 +264,7 @@ name = "Pit Head"
 length = 9000
 height = 2160
 background = "mudBg"
-ground = { spots = 40, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+ground = { spots = 0, mud = 0, leaves = 0, flowers = 0, plants = 0 }
 areas = [
   { kind = "place", name = "attacker_start", from = 400, to = 1100, top = 389, bottom = 1771 },
   { kind = "place", name = "defender_start", from = 8000, to = 8850, top = 389, bottom = 1771 },
@@ -218,6 +291,47 @@ fixed = [
   { group = "shafts", x = 4500, y = 960 },
   { group = "winches", x = 6600, y = 1000 },
 ]
+
+[map_types.pit_head.sprites]
+achRubbles = "map/rubble.png"
+achRuins2 = "map/hab_block_3.png"
+ammoCrateLargeClosed = "map/ammo_box_1.png"
+ammoCrateMedClosed = "map/ammo_box_2.png"
+ammoCrateSmallClosed = "map/ammo_box_3.png"
+barrelWall1 = "map/drums_1.png"
+barrelWall2 = "map/drums_2.png"
+bg = "map/rock_ground.png"
+bigPlank1 = "map/splinter.png"
+bigPlank2 = { file = "map/rod.png", size = [61, 5] }
+bigPlank3 = "map/rod.png"
+boxCar_destroyed = "map/burnt_wagon.png"
+brestWall = "map/rock_wall.png"
+bunker2_destroyed = "map/bunker_wreck.png"
+bunker2a_roof = "map/bunker.png"
+car = "map/groundcar_whole.png"
+car_destroyed = "map/groundcar_wreck.png"
+cobblePad = "map/pit_floor.png"
+coil1 = "map/generator.png"
+corrugated = "map/iron_sheet.png"
+dirtRoad = "map/ash_track.png"
+dragonTooth = "map/tank_trap.png"
+flatBed = "map/flat_wagon.png"
+hbeam = "map/beam.png"
+hbeamBroken = "map/beam_bent.png"
+houseProp17 = "map/locker.png"
+houseProp21 = "map/locker.png"
+houseProp3 = { file = "map/rod.png", size = [99, 5] }
+obstacle = "map/girder_cross.png"
+railTop = "map/rails.png"
+ruins1 = { file = "map/hab_block_5.png", size = [240, 225] }
+ruins2 = { file = "map/hab_block_5.png", size = [240, 225] }
+smallPlank4 = { file = "map/splinter.png", size = [32, 9] }
+trapDoor_closed = "map/hatch.png"
+woodPlank = { file = "map/splinter.png", size = [78, 15] }
+workshopProp6 = "map/ladder.png"
+workshop_destroyed = "map/shed_wreck.png"
+workshop_floor = "map/shed_floor.png"
+workshop_roof = "map/shed_roof.png"
 
 [map_types.pit_head.groups.haul_road]
 span = "along"
@@ -253,11 +367,11 @@ members = [
     { image = "deepCrater", as = "decal" },
     { image = "trapDoor_closed", size = 18, cover = { shape = "box", value = 60, width = 330, length = 320 } },
     { object = "workshop", dx = 0, dy = -330 },
-    { object = "sandBags", dx = -300, dy = -90, rotation = 90 },
-    { object = "sandBags", dx = -300, dy = 90, rotation = 90 },
-    { object = "sandBags", dx = 300, dy = -90, rotation = 90 },
-    { object = "sandBags", dx = 300, dy = 90, rotation = 90 },
-    { object = "sandBags", dx = 0, dy = 270, rotation = 90 },
+    { object = "sandBags", dx = -300, dy = -90, rotation = 106 },
+    { object = "sandBags", dx = -300, dy = 90, rotation = 74 },
+    { object = "sandBags", dx = 300, dy = -90, rotation = 74 },
+    { object = "sandBags", dx = 300, dy = 90, rotation = 106 },
+    { object = "sandBags", dx = 0, dy = 270, rotation = 95 },
   ] },
   { id = "open_shaft", prefab = [
     { image = "deepCrater", as = "decal" },
@@ -274,9 +388,9 @@ members = [
     { image = "flatBed", dx = -250, dy = 60, cover = { shape = "box", value = 50, width = 140, length = 330 } },
     { image = "flatBed", dx = 250, dy = -60, cover = { shape = "box", value = 50, width = 140, length = 330 } },
     { image = "boxCar_destroyed", dx = 20, dy = 280, rotation = 90, cover = { shape = "box", value = 50, width = 330, length = 150 } },
-    { object = "sandBags", dx = 0, dy = -300, rotation = 90 },
-    { object = "sandBags", dx = -90, dy = 150, rotation = 90 },
-    { object = "sandBags", dx = 130, dy = 150, rotation = 90 },
+    { object = "sandBags", dx = 0, dy = -300, rotation = 86 },
+    { object = "sandBags", dx = -90, dy = 150, rotation = 74 },
+    { object = "sandBags", dx = 130, dy = 150, rotation = 106 },
   ] },
 ]
 
@@ -296,9 +410,9 @@ members = [
     { image = "coil1", dx = 0, dy = 0, size = 16, cover = { shape = "round", value = 55, radius = 130 } },
     { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 0, dy = -260, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
     { object = "rubble", dx = -200, dy = 160 },
-    { object = "sandBags", dx = -220, dy = -90, rotation = 90 },
-    { object = "sandBags", dx = 220, dy = -90, rotation = 90 },
-    { object = "sandBags", dx = 200, dy = 150, rotation = 90 },
+    { object = "sandBags", dx = -220, dy = -90, rotation = 106 },
+    { object = "sandBags", dx = 220, dy = -90, rotation = 74 },
+    { object = "sandBags", dx = 200, dy = 150, rotation = 106 },
   ] },
 ]
 
@@ -309,9 +423,9 @@ area = { from = 7300, to = 7301, top = 420, bottom = 421 }
 priority = 80
 
 [map_types.pit_head.groups.landing_yard.children.rim]
-members = [{ object = "sandBags", rotation = 90 }]
+members = [{ object = "sandBags" }]
 by_parent = { yard = { pattern = "ring", pattern_count = 9, pattern_radius = 275 } }
-rotation = 0
+rotation = { face = "landing_yard" }
 
 # Spoil heaps: they stop sight as well as bullets.
 [map_types.pit_head.groups.spoil]
@@ -333,26 +447,38 @@ rotation = 0
 near = [{ group = "hollow", weight = -10, range = 330 }, { group = "landing_yard", weight = -10, range = 420 }]
 
 [map_types.pit_head.groups.road_kerb]
-members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "car", image = "car_destroyed", rotation = 0 }]
+members = [
+  { object = "sandBags", rotation = 82, weight = 1.2 },
+  { object = "sandBags", rotation = 99, weight = 1.2 },
+  { id = "blocked", weight = 0.6, prefab = [{ object = "sandBags", rotation = 98 }, { object = "dragonTooth", dx = -62, dy = 14 }] },
+  { object = "dragonTooth", weight = 2 },
+  { object = "car", image = "car_destroyed", rotation = 0 },
+]
 count = 40
 area = { from = 800, to = 8200, top = 1490, bottom = 1525 }
 spacing = { min = 200 }
 rotation = 0
+rotation_jitter = 6
+overlap = ["road"]
 near = [{ group = "hollow", weight = -10, range = 40 }]
 priority = 47
 
 [map_types.pit_head.groups.workings]
 members = [
-  { object = "sandBags", rotation = 90, weight = 3 },
+  { id = "bend_west", weight = 0.9, prefab = [{ object = "sandBags", dy = -58, rotation = 106 }, { object = "sandBags", dy = 62, rotation = 74 }] },
+  { id = "bend_east", weight = 0.9, prefab = [{ object = "sandBags", dy = -58, rotation = 74 }, { object = "sandBags", dy = 62, rotation = 106 }] },
+  { id = "round_a_crater", weight = 0.6, prefab = [{ image = "burnedSpot", as = "decal" }, { object = "sandBags", dx = -84, dy = -24, rotation = 100 }, { object = "sandBags", dx = 80, dy = 36, rotation = 82 }] },
+  { id = "stores", weight = 0.6, prefab = [{ object = "sandBags", rotation = 97 }, { object = "ammoCrate", dx = 48, dy = -26, rotation = 12 }, { object = "crate", dx = 46, dy = 26 }] },
   { object = "barrelWall", weight = 2 },
   { object = "obstacle", weight = 2 },
   { object = "rubble" },
   { object = "achWall", image = "brestWall", size = 7, cover = { value = 55, length = 150, gap = 20 } },
 ]
-count = 150
+count = 128
 area = { from = 800, to = 8200, top = 80, bottom = 2080 }
 spacing = { min = 220 }
 rotation = 0
+rotation_jitter = 6
 near = [{ group = "landing_yard", weight = -10, range = 250 }]
 priority = 45
 
@@ -397,6 +523,37 @@ fixed = [
   { group = "chapels", x = 6400, y = 1460 },
 ]
 
+[map_types.grave_field.sprites]
+ammoCrateLargeClosed = "map/ammo_box_1.png"
+ammoCrateMedClosed = "map/ammo_box_2.png"
+ammoCrateSmallClosed = "map/ammo_box_3.png"
+bigPlank1 = "map/splinter.png"
+bigPlank2 = { file = "map/rod.png", size = [61, 5] }
+bigPlank3 = "map/rod.png"
+church_destroyed = "map/church_wreck.png"
+church_floor = "map/church_floor.png"
+church_roof = "map/church_roof.png"
+dirtRoad = "map/earth_track.png"
+dragonTooth = "map/tank_trap.png"
+fortRuined = "map/tower_ruin.png"
+houseProp17 = "map/locker.png"
+houseProp21 = "map/locker.png"
+houseProp3 = { file = "map/rod.png", size = [99, 5] }
+largeRuin = "map/hab_block_4.png"
+mausoleum_roof = "map/vault.png"
+ruins1 = { file = "map/hab_block_5.png", size = [240, 225] }
+ruins2 = { file = "map/hab_block_5.png", size = [240, 225] }
+smallPlank4 = { file = "map/splinter.png", size = [32, 9] }
+tomb1 = { file = "map/tomb_1.png", size = [34, 64] }
+tomb2 = { file = "map/tomb_2.png", size = [40, 74] }
+tomb3 = { file = "map/tomb_3.png", size = [64, 64] }
+tomb4 = "map/tomb_slab.png"
+tomb7 = "map/coffin.png"
+tomb8 = { file = "map/coffin.png", size = [102, 47] }
+workshop_destroyed = "map/shed_wreck.png"
+workshop_floor = "map/shed_floor.png"
+workshop_roof = "map/shed_roof.png"
+
 [map_types.grave_field.groups.pilgrim_road]
 span = "along"
 road = "cobble"
@@ -418,9 +575,9 @@ members = [
     { object = "church", dy = -330 },
     { image = "mausoleum_roof", destroyed = "mausoleum_destroyed", dx = -220, dy = 260, cover = { shape = "box", value = 65, width = 330, length = 260 } },
     { image = "mausoleum_roof", destroyed = "mausoleum_destroyed", dx = 220, dy = 260, cover = { shape = "box", value = 65, width = 330, length = 260 } },
-    { object = "sandBags", dx = 0, dy = 170, rotation = 90 },
-    { object = "sandBags", dx = -430, dy = 170, rotation = 90 },
-    { object = "sandBags", dx = 430, dy = 170, rotation = 90 },
+    { object = "sandBags", dx = 0, dy = 170, rotation = 95 },
+    { object = "sandBags", dx = -430, dy = 170, rotation = 74 },
+    { object = "sandBags", dx = 430, dy = 170, rotation = 106 },
   ] },
   { id = "mausoleum_court", prefab = [
     { image = "mausoleum_roof", destroyed = "mausoleum_destroyed", dx = -260, dy = -300, cover = { shape = "box", value = 65, width = 330, length = 260 } },
@@ -441,8 +598,8 @@ members = [
     { image = "tomb7", as = "decal", dx = -320, dy = -230 },
     { image = "tomb5", as = "decal", dx = 340, dy = 170 },
     { image = "tomb8", as = "decal", dx = 330, dy = 240 },
-    { object = "sandBags", dx = 0, dy = -190, rotation = 90 },
-    { object = "sandBags", dx = 20, dy = 180, rotation = 90 },
+    { object = "sandBags", dx = 0, dy = -190, rotation = 86 },
+    { object = "sandBags", dx = 20, dy = 180, rotation = 106 },
   ] },
 ]
 
@@ -461,9 +618,9 @@ members = [
   { id = "gravekeepers", prefab = [
     { object = "workshop", dy = -120 },
     { image = "well", as = "decal", dx = 180, dy = 130 },
-    { object = "sandBags", dx = -230, dy = -120, rotation = 90 },
-    { object = "sandBags", dx = 230, dy = -120, rotation = 90 },
-    { object = "sandBags", dx = -60, dy = 150, rotation = 90 },
+    { object = "sandBags", dx = -230, dy = -120, rotation = 106 },
+    { object = "sandBags", dx = 230, dy = -120, rotation = 74 },
+    { object = "sandBags", dx = -60, dy = 150, rotation = 74 },
   ] },
   { id = "family_vault", prefab = [
     { image = "mausoleum_roof", destroyed = "mausoleum_destroyed", dx = 0, dy = -150, cover = { shape = "box", value = 65, width = 330, length = 260 } },
@@ -482,9 +639,9 @@ area = { from = 6400, to = 6401, top = 640, bottom = 641 }
 priority = 80
 
 [map_types.grave_field.groups.landing_yard.children.rim]
-members = [{ object = "sandBags", rotation = 90 }]
+members = [{ object = "sandBags" }]
 by_parent = { yard = { pattern = "ring", pattern_count = 9, pattern_radius = 275 } }
-rotation = 0
+rotation = { face = "landing_yard" }
 
 # The great tombs, then the rows of small ones.
 [map_types.grave_field.groups.mausoleums]
@@ -536,11 +693,19 @@ near = [{ group = "landing_yard", weight = -10, range = 250 }]
 priority = 43
 
 [map_types.grave_field.groups.roadside]
-members = [{ object = "sandBags", rotation = 90, weight = 2 }, { object = "dragonTooth" }, { object = "achWall", image = "brestWall", size = 7, cover = { value = 55, length = 150, gap = 20 } }]
-count = 44
+members = [
+  { id = "bend_west", weight = 0.6, prefab = [{ object = "sandBags", dy = -58, rotation = 106 }, { object = "sandBags", dy = 62, rotation = 74 }] },
+  { id = "bend_east", weight = 0.6, prefab = [{ object = "sandBags", dy = -58, rotation = 74 }, { object = "sandBags", dy = 62, rotation = 106 }] },
+  { id = "round_a_crater", weight = 0.4, prefab = [{ image = "burnedSpot", as = "decal" }, { object = "sandBags", dx = -84, dy = -24, rotation = 100 }, { object = "sandBags", dx = 80, dy = 36, rotation = 82 }] },
+  { id = "stores", weight = 0.4, prefab = [{ object = "sandBags", rotation = 97 }, { object = "ammoCrate", dx = 48, dy = -26, rotation = 12 }, { object = "crate", dx = 46, dy = 26 }] },
+  { object = "dragonTooth" },
+  { object = "achWall", image = "brestWall", size = 7, cover = { value = 55, length = 150, gap = 20 } },
+]
+count = 37
 area = { from = 800, to = 8200, top = 870, bottom = 1290 }
 spacing = { min = 240 }
 rotation = 0
+rotation_jitter = 6
 near = [{ group = "pilgrim_road", weight = -10, range = 55 }]
 priority = 48
 
@@ -559,7 +724,7 @@ name = "Cathedral Close"
 length = 9000
 height = 2160
 background = "bgBrest"
-ground = { spots = 40, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+ground = { spots = 0, mud = 0, leaves = 0, flowers = 0, plants = 0 }
 areas = [
   { kind = "place", name = "attacker_start", from = 400, to = 1100, top = 389, bottom = 1771 },
   { kind = "place", name = "defender_start", from = 8000, to = 8850, top = 389, bottom = 1771 },
@@ -577,6 +742,50 @@ fixed = [
   { group = "cathedrals", x = 4500, y = 1080 },
   { group = "gatehouses", x = 6500, y = 1080 },
 ]
+
+[map_types.cathedral_close.sprites]
+achRubbles = "map/rubble.png"
+achRuins1 = "map/hab_block_2.png"
+ammoCrateLargeClosed = "map/ammo_box_1.png"
+ammoCrateMedClosed = "map/ammo_box_2.png"
+ammoCrateSmallClosed = "map/ammo_box_3.png"
+barrelWall1 = "map/drums_1.png"
+barrelWall2 = "map/drums_2.png"
+bg = "map/rockcrete_ground.png"
+bigPlank1 = "map/splinter.png"
+bigPlank2 = { file = "map/rod.png", size = [61, 5] }
+bigPlank3 = "map/rod.png"
+bigRuin = "map/hab_block_1.png"
+bunker2_destroyed = "map/bunker_wreck.png"
+bunker2a_roof = "map/bunker.png"
+car = "map/groundcar_whole.png"
+car_destroyed = "map/groundcar_wreck.png"
+church_destroyed = "map/church_wreck.png"
+church_floor = "map/church_floor.png"
+church_roof = "map/cathedral_roof.png"
+cobblePad = "map/rockcrete_floor.png"
+corrugated = "map/iron_sheet.png"
+dragonTooth = "map/tank_trap.png"
+fortRuined = "map/tower_ruin.png"
+hbeam = "map/beam.png"
+hbeamBroken = "map/beam_bent.png"
+houseProp17 = "map/locker.png"
+houseProp21 = "map/locker.png"
+houseProp3 = { file = "map/rod.png", size = [99, 5] }
+largeRuin = "map/hab_block_4.png"
+radarBase = { file = "map/west_tower.png", size = [180, 180] }
+ruins1 = { file = "map/hab_block_5.png", size = [240, 225] }
+ruins2 = { file = "map/hab_block_5.png", size = [240, 225] }
+smallPlank4 = { file = "map/splinter.png", size = [32, 9] }
+tobruk = { file = "map/apse.png", size = [190, 400] }
+tomb1 = { file = "map/tomb_1.png", size = [34, 64] }
+tomb2 = { file = "map/tomb_2.png", size = [40, 74] }
+tomb3 = { file = "map/tomb_3.png", size = [64, 64] }
+tomb4 = "map/tomb_slab.png"
+woodPlank = { file = "map/splinter.png", size = [78, 15] }
+workshop_destroyed = "map/shed_wreck.png"
+workshop_floor = "map/shed_floor.png"
+workshop_roof = "map/shed_roof.png"
 
 [map_types.cathedral_close.groups.upper_street]
 span = "along"
@@ -610,10 +819,13 @@ members = [
     { object = "church", dy = -285 },
     { object = "church", dx = 0, dy = 0 },
     { object = "church", dy = 285 },
-    { object = "sandBags", dx = -620, dy = -120, rotation = 90 },
-    { object = "sandBags", dx = -620, dy = 120, rotation = 90 },
-    { object = "sandBags", dx = 620, dy = -120, rotation = 90 },
-    { object = "sandBags", dx = 620, dy = 120, rotation = 90 },
+    { image = "radarBase", dx = -448, dy = -372, cover = { shape = "box", value = 65, width = 160, length = 160 } },
+    { image = "radarBase", dx = -448, dy = 372, cover = { shape = "box", value = 65, width = 160, length = 160 } },
+    { image = "tobruk", dx = 494, cover = { shape = "box", value = 65, width = 160, length = 340 } },
+    { object = "sandBags", dx = -620, dy = -120, rotation = 106 },
+    { object = "sandBags", dx = -620, dy = 120, rotation = 74 },
+    { object = "sandBags", dx = 620, dy = -120, rotation = 74 },
+    { object = "sandBags", dx = 620, dy = 120, rotation = 106 },
   ] },
   { id = "roofless", prefab = [
     { object = "church", dy = -285 },
@@ -636,10 +848,10 @@ members = [
     { object = "tomb", dx = -380 },
     { object = "tomb", dx = 260 },
     { object = "tomb", dx = 380 },
-    { object = "sandBags", dx = -620, dy = -100, rotation = 90 },
-    { object = "sandBags", dx = -620, dy = 100, rotation = 90 },
-    { object = "sandBags", dx = 620, dy = -100, rotation = 90 },
-    { object = "sandBags", dx = 620, dy = 100, rotation = 90 },
+    { object = "sandBags", dx = -620, dy = -100, rotation = 106 },
+    { object = "sandBags", dx = -620, dy = 100, rotation = 74 },
+    { object = "sandBags", dx = 620, dy = -100, rotation = 74 },
+    { object = "sandBags", dx = 620, dy = 100, rotation = 106 },
   ] },
 ]
 
@@ -651,10 +863,10 @@ members = [
   { id = "gate", prefab = [
     { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 0, dy = -200, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
     { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 0, dy = 200, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
-    { object = "sandBags", dx = -180, dy = -60, rotation = 90 },
-    { object = "sandBags", dx = -180, dy = 60, rotation = 90 },
-    { object = "sandBags", dx = 180, dy = -60, rotation = 90 },
-    { object = "sandBags", dx = 180, dy = 60, rotation = 90 },
+    { object = "sandBags", dx = -180, dy = -60, rotation = 106 },
+    { object = "sandBags", dx = -180, dy = 60, rotation = 74 },
+    { object = "sandBags", dx = 180, dy = -60, rotation = 74 },
+    { object = "sandBags", dx = 180, dy = 60, rotation = 106 },
   ] },
   { id = "almshouse", prefab = [
     { object = "workshop", dy = -160 },
@@ -669,8 +881,8 @@ members = [
     { object = "dragonTooth", dx = -190, dy = 130 },
     { object = "dragonTooth", dx = 190, dy = -130 },
     { object = "dragonTooth", dx = 190, dy = 130 },
-    { object = "sandBags", dx = 0, dy = -200, rotation = 90 },
-    { object = "sandBags", dx = 0, dy = 200, rotation = 90 },
+    { object = "sandBags", dx = 0, dy = -200, rotation = 86 },
+    { object = "sandBags", dx = 0, dy = 200, rotation = 95 },
   ] },
 ]
 
@@ -686,9 +898,9 @@ area = { from = 7550, to = 7551, top = 1080, bottom = 1081 }
 priority = 80
 
 [map_types.cathedral_close.groups.landing_yard.children.rim]
-members = [{ object = "sandBags", rotation = 90 }]
+members = [{ object = "sandBags" }]
 by_parent = { yard = { pattern = "ring", pattern_count = 9, pattern_radius = 275 } }
-rotation = 0
+rotation = { face = "landing_yard" }
 
 [map_types.cathedral_close.groups.upper_houses]
 members = [
@@ -713,36 +925,69 @@ area = { from = 1200, to = 7800 }
 vacant = 12
 
 [map_types.cathedral_close.groups.upper_kerb]
-members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "car", image = "car_destroyed", rotation = 0 }]
+members = [
+  { object = "sandBags", rotation = 82, weight = 1.2 },
+  { object = "sandBags", rotation = 99, weight = 1.2 },
+  { id = "blocked", weight = 0.6, prefab = [{ object = "sandBags", rotation = 98 }, { object = "dragonTooth", dx = -62, dy = 14 }] },
+  { object = "dragonTooth", weight = 2 },
+  { object = "car", image = "car_destroyed", rotation = 0 },
+]
 count = 40
 area = { from = 800, to = 8200, top = 665, bottom = 700 }
 spacing = { min = 200 }
 rotation = 0
+rotation_jitter = 6
+overlap = ["road"]
 near = [{ group = "side_streets", weight = -10, range = 40 }]
 priority = 47
 
 [map_types.cathedral_close.groups.lower_kerb]
-members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "car", image = "car_destroyed", rotation = 0 }]
+members = [
+  { object = "sandBags", rotation = 82, weight = 1.2 },
+  { object = "sandBags", rotation = 99, weight = 1.2 },
+  { id = "blocked", weight = 0.6, prefab = [{ object = "sandBags", rotation = 98 }, { object = "dragonTooth", dx = -62, dy = 14 }] },
+  { object = "dragonTooth", weight = 2 },
+  { object = "car", image = "car_destroyed", rotation = 0 },
+]
 count = 40
 area = { from = 800, to = 8200, top = 1460, bottom = 1495 }
 spacing = { min = 200 }
 rotation = 0
+rotation_jitter = 6
+overlap = ["road"]
 near = [{ group = "side_streets", weight = -10, range = 40 }]
 priority = 47
 
 [map_types.cathedral_close.groups.kerbs]
-members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "barrelWall" }, { object = "car", image = "car_destroyed", rotation = 0 }, { object = "rubble" }]
-count = 140
+members = [
+  { id = "bend_west", weight = 0.9, prefab = [{ object = "sandBags", dy = -58, rotation = 106 }, { object = "sandBags", dy = 62, rotation = 74 }] },
+  { id = "bend_east", weight = 0.9, prefab = [{ object = "sandBags", dy = -58, rotation = 74 }, { object = "sandBags", dy = 62, rotation = 106 }] },
+  { id = "round_a_crater", weight = 0.6, prefab = [{ image = "burnedSpot", as = "decal" }, { object = "sandBags", dx = -84, dy = -24, rotation = 100 }, { object = "sandBags", dx = 80, dy = 36, rotation = 82 }] },
+  { id = "stores", weight = 0.6, prefab = [{ object = "sandBags", rotation = 97 }, { object = "ammoCrate", dx = 48, dy = -26, rotation = 12 }, { object = "crate", dx = 46, dy = 26 }] },
+  { object = "dragonTooth", weight = 2 },
+  { object = "barrelWall" },
+  { object = "rubble" },
+]
+count = 119
 area = { from = 800, to = 8200, top = 80, bottom = 2080 }
 spacing = { min = 215 }
 rotation = 0
+rotation_jitter = 6
 near = [{ group = "landing_yard", weight = -10, range = 250 }]
 priority = 45
 
 [map_types.cathedral_close.groups.churchyard]
 members = [{ object = "tomb", weight = 2 }, { image = "tomb4", as = "decal", weight = 3 }, { image = "tomb6", as = "decal" }]
-count = 34
-area = { from = 3000, to = 6000, top = 700, bottom = 1460 }
+count = 15
+area = { from = 3000, to = 3830, top = 700, bottom = 1460 }
+spacing = { min = 130 }
+rotation = 0
+priority = 44
+
+[map_types.cathedral_close.groups.churchyard_east]
+members = [{ object = "tomb", weight = 2 }, { image = "tomb4", as = "decal", weight = 3 }, { image = "tomb6", as = "decal" }]
+count = 15
+area = { from = 5170, to = 6000, top = 700, bottom = 1460 }
 spacing = { min = 130 }
 rotation = 0
 priority = 44
@@ -762,7 +1007,7 @@ name = "Hive Stair"
 length = 7000
 height = 2880
 background = "bgBrest"
-ground = { spots = 40, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+ground = { spots = 0, mud = 0, leaves = 0, flowers = 0, plants = 0 }
 areas = [
   { kind = "place", name = "attacker_start", from = 400, to = 1100, top = 518, bottom = 2362 },
   { kind = "place", name = "defender_start", from = 6000, to = 6850, top = 518, bottom = 2362 },
@@ -787,6 +1032,51 @@ fixed = [
   { group = "markets", x = 5000, y = 1680 },
 ]
 
+[map_types.hive_stair.sprites]
+achRubbles = "map/rubble.png"
+achRuins1 = "map/hab_block_2.png"
+ammoCrateLargeClosed = "map/ammo_box_1.png"
+ammoCrateMedClosed = "map/ammo_box_2.png"
+ammoCrateSmallClosed = "map/ammo_box_3.png"
+barrel1 = { file = "map/drum.png", size = [24, 24] }
+barrel2 = { file = "map/drum.png", size = [24, 24] }
+barrelWall1 = "map/drums_1.png"
+barrelWall2 = "map/drums_2.png"
+bg = "map/rockcrete_ground.png"
+bigPlank1 = "map/splinter.png"
+bigPlank2 = { file = "map/rod.png", size = [61, 5] }
+bigPlank3 = "map/rod.png"
+bigRuin = "map/hab_block_1.png"
+brestWall = "map/rock_wall.png"
+bunker2_destroyed = "map/bunker_wreck.png"
+bunker2a_roof = "map/bunker.png"
+car = "map/groundcar_whole.png"
+car_destroyed = "map/groundcar_wreck.png"
+church_destroyed = "map/church_wreck.png"
+church_floor = "map/church_floor.png"
+church_roof = "map/church_roof.png"
+cobblePad = "map/rockcrete_floor.png"
+cobbleRoad = "map/rockcrete_way.png"
+corrugated = "map/iron_sheet.png"
+dragonTooth = "map/tank_trap.png"
+fortRuined = "map/tower_ruin.png"
+hbeam = "map/beam.png"
+hbeamBroken = "map/beam_bent.png"
+houseProp17 = "map/locker.png"
+houseProp21 = "map/locker.png"
+houseProp3 = { file = "map/rod.png", size = [99, 5] }
+obstacle = "map/girder_cross.png"
+pillBox_destroyed = "map/blockhouse_wreck.png"
+pillBox_roof = "map/blockhouse.png"
+ruins1 = { file = "map/hab_block_5.png", size = [240, 225] }
+ruins2 = { file = "map/hab_block_5.png", size = [240, 225] }
+sandBags = "map/barricade.png"
+smallPlank4 = { file = "map/splinter.png", size = [32, 9] }
+woodPlank = { file = "map/splinter.png", size = [78, 15] }
+workshop_destroyed = "map/shed_wreck.png"
+workshop_floor = "map/shed_floor.png"
+workshop_roof = "map/shed_roof.png"
+
 [map_types.hive_stair.groups.great_street]
 span = "along"
 road = "cobble"
@@ -810,31 +1100,31 @@ keep_start_clear = 0
 span = "along"
 members = [{ image = "brestWall", layer = "ground" }]
 area = { top = 480, bottom = 480 }
-priority = 95
+priority = 49
 
 [map_types.hive_stair.groups.level_2]
 span = "along"
 members = [{ image = "brestWall", layer = "ground" }]
 area = { top = 960, bottom = 960 }
-priority = 95
+priority = 49
 
 [map_types.hive_stair.groups.level_3]
 span = "along"
 members = [{ image = "brestWall", layer = "ground" }]
 area = { top = 1440, bottom = 1440 }
-priority = 95
+priority = 49
 
 [map_types.hive_stair.groups.level_4]
 span = "along"
 members = [{ image = "brestWall", layer = "ground" }]
 area = { top = 1920, bottom = 1920 }
-priority = 95
+priority = 49
 
 [map_types.hive_stair.groups.level_5]
 span = "along"
 members = [{ image = "brestWall", layer = "ground" }]
 area = { top = 2400, bottom = 2400 }
-priority = 95
+priority = 49
 
 # Objective B, near the top: the harbourmaster's house, a shrine, or a battery that looks down the stairs.
 [map_types.hive_stair.groups.crowns]
@@ -846,18 +1136,18 @@ members = [
     { object = "workshop", dx = 155 },
     { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = -420, dy = 0, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
     { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = 420, dy = 0, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
-    { object = "sandBags", dx = -250, dy = 180, rotation = 90 },
-    { object = "sandBags", dx = 0, dy = 180, rotation = 90 },
-    { object = "sandBags", dx = 250, dy = 180, rotation = 90 },
-    { object = "sandBags", dx = -250, dy = -180, rotation = 90 },
-    { object = "sandBags", dx = 250, dy = -180, rotation = 90 },
+    { object = "sandBags", dx = -250, dy = 180, rotation = 74 },
+    { object = "sandBags", dx = 0, dy = 180, rotation = 95 },
+    { object = "sandBags", dx = 250, dy = 180, rotation = 106 },
+    { object = "sandBags", dx = -250, dy = -180, rotation = 106 },
+    { object = "sandBags", dx = 250, dy = -180, rotation = 74 },
   ] },
   { id = "shrine", prefab = [
     { object = "church" },
-    { object = "sandBags", dx = -560, dy = -100, rotation = 90 },
-    { object = "sandBags", dx = -560, dy = 100, rotation = 90 },
-    { object = "sandBags", dx = 560, dy = -100, rotation = 90 },
-    { object = "sandBags", dx = 560, dy = 100, rotation = 90 },
+    { object = "sandBags", dx = -560, dy = -100, rotation = 106 },
+    { object = "sandBags", dx = -560, dy = 100, rotation = 74 },
+    { object = "sandBags", dx = 560, dy = -100, rotation = 74 },
+    { object = "sandBags", dx = 560, dy = 100, rotation = 106 },
   ] },
   { id = "battery", prefab = [
     { image = "pillBox_roof", destroyed = "pillBox_destroyed", dx = -260, cover = { shape = "round", value = 70, radius = 130 } },
@@ -865,8 +1155,8 @@ members = [
     { image = "mortarPit", cover = { shape = "round", value = 60, radius = 95 } },
     { object = "sandBags", dx = -470, dy = 0, rotation = 90 },
     { object = "sandBags", dx = 470, dy = 0, rotation = 90 },
-    { object = "sandBags", dx = -130, dy = 170, rotation = 90 },
-    { object = "sandBags", dx = 130, dy = 170, rotation = 90 },
+    { object = "sandBags", dx = -130, dy = 170, rotation = 74 },
+    { object = "sandBags", dx = 130, dy = 170, rotation = 106 },
   ] },
 ]
 
@@ -885,16 +1175,16 @@ members = [
   ] },
   { id = "cistern", prefab = [
     { object = "ruinedTower" },
-    { object = "sandBags", dx = -230, dy = -90, rotation = 90 },
-    { object = "sandBags", dx = -230, dy = 90, rotation = 90 },
-    { object = "sandBags", dx = 230, dy = -90, rotation = 90 },
-    { object = "sandBags", dx = 230, dy = 90, rotation = 90 },
+    { object = "sandBags", dx = -230, dy = -90, rotation = 106 },
+    { object = "sandBags", dx = -230, dy = 90, rotation = 74 },
+    { object = "sandBags", dx = 230, dy = -90, rotation = 74 },
+    { object = "sandBags", dx = 230, dy = 90, rotation = 106 },
   ] },
   { id = "guardhouse", prefab = [
     { image = "bunker2a_roof", destroyed = "bunker2_destroyed", dx = -100, dy = 0, rotation = 90, cover = { shape = "box", value = 70, width = 160, length = 260 } },
     { object = "workshop", dx = 170 },
-    { object = "sandBags", dx = -280, dy = -80, rotation = 90 },
-    { object = "sandBags", dx = -280, dy = 80, rotation = 90 },
+    { object = "sandBags", dx = -280, dy = -80, rotation = 106 },
+    { object = "sandBags", dx = -280, dy = 80, rotation = 74 },
   ] },
 ]
 
@@ -905,9 +1195,9 @@ area = { from = 3500, to = 3501, top = 2160, bottom = 2161 }
 priority = 80
 
 [map_types.hive_stair.groups.landing_yard.children.rim]
-members = [{ object = "sandBags", rotation = 90 }]
+members = [{ object = "sandBags" }]
 by_parent = { yard = { pattern = "ring", pattern_count = 9, pattern_radius = 265 } }
-rotation = 0
+rotation = { face = "landing_yard" }
 
 [map_types.hive_stair.groups.houses_1]
 members = [{ object = "ruins", image = "bigRuin", weight = 3 }, { object = "ruins", image = "achRuins1" }, { object = "workshop", weight = 2 }]
@@ -950,20 +1240,38 @@ rotation = 0
 near = [{ group = "landing_yard", weight = -10, range = 420 }]
 
 [map_types.hive_stair.groups.great_kerb]
-members = [{ object = "sandBags", rotation = 90, weight = 3 }, { object = "dragonTooth", weight = 2 }, { object = "car", image = "car_destroyed", rotation = 0 }]
+members = [
+  { object = "sandBags", rotation = 82, weight = 1.2 },
+  { object = "sandBags", rotation = 99, weight = 1.2 },
+  { id = "blocked", weight = 0.6, prefab = [{ object = "sandBags", rotation = 98 }, { object = "dragonTooth", dx = -62, dy = 14 }] },
+  { object = "dragonTooth", weight = 2 },
+  { object = "car", image = "car_destroyed", rotation = 0 },
+]
 count = 40
 area = { from = 800, to = 6250, top = 1090, bottom = 1125 }
 spacing = { min = 200 }
 rotation = 0
+rotation_jitter = 6
+overlap = ["road"]
 near = [{ group = "stairs", weight = -10, range = 40 }]
 priority = 47
 
 [map_types.hive_stair.groups.barricades]
-members = [{ object = "sandBags", rotation = 90, weight = 4 }, { object = "dragonTooth", weight = 2 }, { object = "barrelWall", size = 9, weight = 2 }, { object = "rubble" }, { object = "obstacle" }]
-count = 150
+members = [
+  { id = "bend_west", weight = 1.2, prefab = [{ object = "sandBags", dy = -58, rotation = 106 }, { object = "sandBags", dy = 62, rotation = 74 }] },
+  { id = "bend_east", weight = 1.2, prefab = [{ object = "sandBags", dy = -58, rotation = 74 }, { object = "sandBags", dy = 62, rotation = 106 }] },
+  { id = "round_a_crater", weight = 0.8, prefab = [{ image = "burnedSpot", as = "decal" }, { object = "sandBags", dx = -84, dy = -24, rotation = 100 }, { object = "sandBags", dx = 80, dy = 36, rotation = 82 }] },
+  { id = "stores", weight = 0.8, prefab = [{ object = "sandBags", rotation = 97 }, { object = "ammoCrate", dx = 48, dy = -26, rotation = 12 }, { object = "crate", dx = 46, dy = 26 }] },
+  { object = "dragonTooth", weight = 2 },
+  { object = "barrelWall", size = 9, weight = 2 },
+  { object = "rubble" },
+  { object = "obstacle" },
+]
+count = 128
 area = { from = 750, to = 6250, top = 70, bottom = 2810 }
 spacing = { min = 225 }
 rotation = 0
+rotation_jitter = 6
 near = [{ group = "landing_yard", weight = -10, range = 250 }]
 priority = 45
 

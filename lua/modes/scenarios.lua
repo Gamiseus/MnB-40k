@@ -541,7 +541,7 @@ return function(M, S)
   end
   local function room_at(c, x, y) return c.rooms and K.area_at(c.rooms, x, y) end
   scenario("the_hold", {
-    waves = 15, relays = false, held = false, maps = { "ships_spine", "boarding_bays" }, post = "The stairs", changes = false,
+    waves = 15, relays = false, held = false, maps = { "anchorage_deck" }, post = "The stairs", changes = false,
     pays = function(c)
       local n = 0
       for _, r in ipairs(c.rooms or {}) do if S.run().zone(r.id).owner == "allied" then n = n + 1 end end

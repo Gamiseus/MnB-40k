@@ -7,7 +7,7 @@ local X = { BOTTOM = 604 }                -- the line about what came of it stan
 
 function X.play() return W.freeplay.play end
 function X.thrones(n) return ("%d Thrones"):format(n) end
-function X.days(n) return n < 0.95 and ("%d hours"):format(math.max(1, math.floor(n * 24 + .5))) or n < 1.05 and "1 day" or (n < 9.95 and "%.1f days" or "%.0f days"):format(n) end
+function X.days(n) return n < 0.0625 and "1 hour" or n < 0.95 and ("%d hours"):format(math.floor(n * 24 + .5)) or n < 1.05 and "1 day" or (n < 9.95 and "%.1f days" or "%.0f days"):format(n) end
 function X.whole_days(n) return n == 1 and "1 day" or n .. " days" end
 function X.upper(s) return (s:gsub("^%l", string.upper)) end
 --- An id as words: "field_medic" is "Field medic".

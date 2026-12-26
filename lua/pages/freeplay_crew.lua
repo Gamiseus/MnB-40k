@@ -48,7 +48,7 @@ local function draw_all(f, data, P)
   y = UI.row("Wages a week", X.thrones(F.wages(f)), ix, y, iw, 16) + 2
   y = UI.row("Next payday", X.whole_days(7 - f.turn % 7), ix, y, iw, 16) + 2
   local days = F.food_left(f)
-  y = UI.row("Food for", days > 99 and "Very long" or X.days(math.max(0, days)), ix, y, iw, 16) + 2
+  y = UI.row("Food for", days > 99 and "Very long" or days <= 0 and "None left" or X.days(math.max(0, days)), ix, y, iw, 16) + 2
   y = UI.row("Lost so far", tostring(#f.dead), ix, y, iw, 16) + 8
   if f.unpaid > 0 then y = UI.paragraph(("You owe them %d Thrones, and they're paid as soon as you can on a payday."):format(f.owed or 0), ix, y, iw, 15, col.bad) + 4 end
   if f.bodies > 0 then
@@ -59,14 +59,14 @@ end
 local function draw_morale(f, data, P)
   local F, col = W.freeplay, UI.colors
   local causes, goal = F.morale_causes(f)
-  UI.panel(UI.L, TOP, 520, FOOT - TOP)
-  local x, w, y = UI.L + 20, 480, TOP + 12
+  UI.panel(UI.L, TOP, 420, FOOT - TOP)
+  local x, w, y = UI.L + 20, 380, TOP + 12
   UI.title("HOW THEY FEEL", x, y, w, 21)
   UI.bar(x, y + 38, w, 14, f.morale / 100, f.morale < 30 and col.bad or nil)
   y = UI.paragraph(("Morale is %d of 100, and it's going %s to %d. Below 25 people start to leave, and they fight worse."):format(f.morale, goal > f.morale and "up" or "down", goal), x, y + 60, w, 16, col.label) + 12
   X.causes(causes, x, y, w, FOOT - 10)
 
-  local rx = UI.L + 534
+  local rx = UI.L + 434
   UI.panel(rx, TOP, UI.R - rx, FOOT - TOP)
   x, w, y = rx + 20, UI.R - rx - 40, TOP + 12
   UI.title("WHO DOES WHAT ON BOARD", x, y, w, 21)
@@ -86,13 +86,13 @@ local function draw_morale(f, data, P)
       if f.posts[job] == p.id then chosen = i + 1 end
     end
     if #list == 0 then
-      UI.text(X.words(job), x, y, 200, 17, col.dim, "left", 34)
-      UI.text("Nobody can do it", x + 220, y, w - 220, 16, col.dim, "left", 34)
+      UI.text(X.words(job), x, y, 140, 17, col.dim, "left", 34)
+      UI.text("Nobody can do it", x + w - 278, y, 278, 16, col.dim, "left", 34)
     else
-      UI.text(X.words(job), x, y, 200, 17, col.label, "left", 34)
-      UI.dropdown(nil, texts, chosen, x + 220, y, w - 220, function(i) F.post(f, job, list[i - 1] and list[i - 1].id) P.save() end, { name = job })
+      UI.text(X.words(job), x, y, 140, 17, nil, "left", 34)
+      UI.dropdown(nil, texts, chosen, x + w - 290, y, 290, function(i) F.post(f, job, list[i - 1] and list[i - 1].id) P.save() end, { name = job })
     end
-    UI.text(F.POSTS[job], x, y + 36, w, 15, col.label)
+    UI.paragraph(F.POSTS[job], x + 146, y, w - 452, 15, col.label, "left", 40)
     y = y + 48
   end
 end
@@ -252,7 +252,7 @@ X.page("freeplay_person", {
     local ix, iw = x + 166, w - 184
     UI.title(X.unit(p.unit), ix, y + 16, iw, 19)
     local text, bad = X.state(f, p)
-    UI.paragraph(text, ix, y + 72, iw, 16, bad and col.bad or col.on, "left", 42)
+    UI.paragraph(text, ix, y + 62, iw, 16, bad and col.bad or col.on, "left", 42)
     ix, iw, y = x + 20, w - 40, y + 162
     y = UI.row("Rank", tostring(p.rank), ix, y, iw, 16) + 1
     y = UI.row("Battles", tostring(p.battles or 0), ix, y, iw, 16) + 1
@@ -286,14 +286,14 @@ X.page("freeplay_person", {
         UI.paragraph(p.you and "You choose what you learn yourself, on the page of your crew." or "Nothing for now. With each rank he can learn something new, as long as there's something left to learn in his army. He has to be well for it.", ix, 134, iw, 17, col.label)
         if unit.text then UI.paragraph(unit.text, ix, 210, iw, 17) end
       end
-      UI.list(#list, ix, 136, iw, FOOT - 146, 104, function(i, lx, ly, lw, lh)
+      UI.list(#list, ix, 136, iw, FOOT - 146, 136, function(i, lx, ly, lw, lh)
         local u = W.units[list[i]]
         local price = C.round(C.unit(list[i]).cost * 2.5)
         UI.box(lx, ly, lw, lh)
-        UI.portrait(u, lx + 8, ly + 8, 88, 88, P.origin(f, u))
-        UI.title(u.name, lx + 110, ly + 6, lw - 270, 19)
-        UI.paragraph(u.text or "", lx + 110, ly + 34, lw - 270, 15, col.label, "left", 66)
-        X.button(price .. " THRONES", lx + lw - 150, ly + 34, 138, 36, f.money >= price or "You can't pay for the equipment.", function() P.act(function() return F.train(f, p.id, list[i]) end) end, "For his new equipment. He stays what he becomes.", { name = u.name })
+        UI.portrait(u, lx + 8, ly + 24, 88, 88, P.origin(f, u))
+        UI.title(u.name, lx + 110, ly + 8, lw - 270, 19)
+        UI.paragraph(u.text or "", lx + 110, ly + 40, lw - 122, 15, col.label, "left", 92)
+        X.button(price .. " THRONES", lx + lw - 146, ly + 4, 138, 32, f.money >= price or "You can't pay for the equipment.", function() P.act(function() return F.train(f, p.id, list[i]) end) end, "For his new equipment. He stays what he becomes.", { name = u.name })
       end, { name = "choices", gap = 8 })
     end
     X.said()

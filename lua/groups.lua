@@ -293,7 +293,7 @@ local function take_cover(spots)
     for _, g in ipairs(near) do
       local x, y = spot_in(g, p)
       local far = x and sqrt((x - p.x) ^ 2 + (y - p.y) ^ 2)
-      if far and far <= COVER and g.cover - far * 0.5 > best and not blocked(x, y) then
+      if far and far <= COVER and g.cover - far * 0.5 > best and not blocked(x, y) and W.decks.same(x, y, p.x, p.y) then
         local free = true
         for k, other in ipairs(spots) do if k ~= i and (other.x - x) ^ 2 + (other.y - y) ^ 2 < 26 ^ 2 then free = false break end end
         if free then best, bx, by = g.cover - far * 0.5, x, y end
@@ -340,6 +340,7 @@ function G.places(g, o, men)
   for _, p in ipairs(spots) do
     p.x, p.y = clear_spot(max(24, min(wide, p.x + dx)), max(24, min(high, p.y + dy)))
   end
+  for _, p in ipairs(W.decks.on() and spots or {}) do p.x, p.y = W.decks.beside(o.x, o.y, p.x, p.y) end
   if not (men[1].wh and A.unit(men[1]) and (A.unit(men[1]).no_cover or A.mounted(men[1]))) then take_cover(spots) end
   return spots, angle
 end
@@ -479,7 +480,7 @@ local function go(g, men)
     post(men, spots)
     for _, s in ipairs(men) do s.wh.post.home_x, s.wh.post.home_y = s.wh.post.x, s.wh.post.y end
     g.halves = { x = (cx - o.x) / far, y = (cy - o.y) / far, left = { max(0, far - LEAP), far }, half = 1, since = 0 }
-  elseif far < SHORT or o.run or #men == 1 or A.mounted(men[1]) then post(men, spots)
+  elseif far < SHORT or o.run or #men == 1 or A.mounted(men[1]) or W.decks.on() then post(men, spots)      -- through doors nobody keeps in step
   else
     g.march = { x = cx, y = cy, a = atan2(o.y - cy, o.x - cx), shape = o.line and "line" or g.shape }
     form_up(g, men)
@@ -540,6 +541,7 @@ function G.order(g, o)
   if o.attack then new.attack = o.attack.id end
   if not new.x then new.x, new.y = G.centre(g) end
   if not new.x then return false end
+  if not o.attack then new.x, new.y = W.decks.snap(new.x, new.y) end
   g.order = new
   if c.order(g, new) == false then
     g.order = was

@@ -248,46 +248,10 @@ local function draw_falling(j, now)
   FALLING[kind](j.x - 90 * t, j.y - 520 * t)
 end
 
--- Flyers, nose to the right, until there are pictures of them: assets/sprites/effects/wh_effects_<kind>.png, nose up.
-local DARK = { 0.1, 0.1, 0.1 }
-local SHAPES = {
-  valkyrie = {
-    { { 0.33, 0.36, 0.26 }, -58, -9, 40, -11, 66, -4, 66, 4, 40, 11, -58, 9 },
-    { { 0.27, 0.3, 0.21 }, -6, -62, 16, -62, 24, -10, 24, 10, 16, 62, -6, 62, -14, 10, -14, -10 },
-    { { 0.27, 0.3, 0.21 }, -66, -28, -50, -28, -44, 0, -50, 28, -66, 28 },
-    { { 0.16, 0.17, 0.14 }, -16, -44, 30, -44, 30, -30, -16, -30 }, { { 0.16, 0.17, 0.14 }, -16, 30, 30, 30, 30, 44, -16, 44 },
-    { { 0.55, 0.65, 0.7 }, 42, -5, 58, -3, 58, 3, 42, 5 }, { { 0.75, 0.7, 0.5 }, -8, -58, 6, -58, 6, -50, -8, -50 },
-  },
-  lightning = {
-    { { 0.36, 0.38, 0.4 }, -46, -6, 30, -7, 62, 0, 30, 7, -46, 6 }, { { 0.3, 0.32, 0.34 }, 18, -8, -24, -48, -40, -48, -20, -6 },
-    { { 0.3, 0.32, 0.34 }, 18, 8, -24, 48, -40, 48, -20, 6 }, { { 0.24, 0.25, 0.27 }, -34, -6, -52, -22, -58, -22, -50, 0, -58, 22, -52, 22, -34, 6 },
-    { { 0.5, 0.62, 0.7 }, 20, -3, 38, -2, 38, 2, 20, 3 },
-  },
-  dakkajet = {
-    { { 0.62, 0.16, 0.1 }, -48, -11, 34, -12, 58, -7, 58, 7, 34, 12, -48, 11 }, { { 0.5, 0.13, 0.08 }, 16, -56, 30, -52, 26, 52, 12, 56, -6, 10, -6, -10 },
-    { { 0.35, 0.33, 0.3 }, -58, -9, -44, -13, -44, 13, -58, 9 }, { { 0.5, 0.13, 0.08 }, -52, -28, -38, -28, -30, 0, -38, 28, -52, 28 },
-    { { 0.2, 0.2, 0.2 }, 26, -40, 56, -40, 56, -35, 26, -35 }, { { 0.2, 0.2, 0.2 }, 26, 35, 56, 35, 56, 40, 26, 40 },
-    { { 0.85, 0.75, 0.2 }, 48, -8, 60, -5, 60, 5, 48, 8 },
-  },
-  burna_bommer = {
-    { { 0.55, 0.38, 0.12 }, -60, -15, 40, -16, 60, -9, 60, 9, 40, 16, -60, 15 }, { { 0.45, 0.3, 0.1 }, 10, -70, 30, -66, 26, 66, 6, 70, -14, 12, -14, -12 },
-    { { 0.2, 0.2, 0.2 }, -20, -46, 20, -46, 20, -32, -20, -32 }, { { 0.2, 0.2, 0.2 }, -20, 32, 20, 32, 20, 46, -20, 46 },
-    { { 0.45, 0.3, 0.1 }, -64, -34, -48, -34, -40, 0, -48, 34, -64, 34 }, { { 0.75, 0.2, 0.1 }, 44, -11, 62, -7, 62, 7, 44, 11 },
-  },
-  harpy = {
-    { { 0.62, 0.52, 0.42 }, 10, -8, 34, -56, -4, -84, -18, -52, -22, -8 }, { { 0.62, 0.52, 0.42 }, 10, 8, 34, 56, -4, 84, -18, 52, -22, 8 },
-    { { 0.45, 0.17, 0.27 }, -44, -8, 26, -12, 46, 0, 26, 12, -44, 8 }, { { 0.8, 0.72, 0.58 }, 34, -9, 64, -3, 64, 3, 34, 9 },
-    { { 0.45, 0.17, 0.27 }, -44, -5, -84, 0, -44, 5 },
-  },
-  hive_crone = {
-    { { 0.55, 0.42, 0.38 }, 14, -8, 22, -64, -24, -92, -26, -44, -24, -8 }, { { 0.55, 0.42, 0.38 }, 14, 8, 22, 64, -24, 92, -26, 44, -24, 8 },
-    { { 0.3, 0.14, 0.3 }, -50, -9, 24, -13, 44, 0, 24, 13, -50, 9 }, { { 0.55, 0.75, 0.2 }, 30, -7, 52, -4, 52, 4, 30, 7 },
-    { { 0.8, 0.72, 0.58 }, 40, -14, 84, -9, 46, -4 }, { { 0.8, 0.72, 0.58 }, 40, 14, 84, 9, 46, 4 }, { { 0.3, 0.14, 0.3 }, -50, -5, -96, 0, -50, 5 },
-  },
-}
+-- Flyers: assets/sprites/effects/wh_effects_<kind>.png, nose up and twice the size they have low over the ground.
 local function draw_flyer(a)
   local high = a.landed and 0 or a.down and 1 - a.t / FALLS or a.tx and min(1, max(0, (a.arrives - W.now()) / 2)) or 1
-  local image = rawget(_G, "wh_effects_" .. a.kind)
+  local image = _G["wh_effects_" .. a.kind]
   local out = a.landed and W.now() >= a.landed
   if out then high = min(1, math.abs(a.x - a.tx) / 300) end
   local size, turn = 1 + 0.45 * high, (a.dir < 0 and pi or 0) + (out and pi or 0) + (a.down and a.t * 3 or 0)
@@ -296,23 +260,8 @@ local function draw_flyer(a)
     g.translate(a.x + (pass == 1 and 14 + high * 60 or 0), a.y + (pass == 1 and 14 + high * 60 or 0))
     g.rotate(turn)
     g.scale(size)
-    if image then
-      if pass == 1 then g.setColor(0, 0, 0, 0.35) else g.setColor(1, 1, 1) end
-      g.draw(image, 0, 0, pi / 2, 1, 1, image:getWidth() / 2, image:getHeight() / 2)
-    else
-      -- Wings are cut into triangles from their middle, since not all of them are convex.
-      for _, part in ipairs(SHAPES[a.kind]) do
-        local points = {}
-        for i = 2, #part do points[i - 1] = part[i] end
-        if pass == 1 then g.setColor(0, 0, 0, 0.3) else g.setColor(part[1]) end
-        for _, t in ipairs(love.math.triangulate(points)) do g.polygon("fill", t) end
-        if pass == 2 then
-          g.setColor(DARK)
-          g.setLineWidth(2)
-          g.polygon("line", points)
-        end
-      end
-    end
+    if pass == 1 then g.setColor(0, 0, 0, 0.35) else g.setColor(1, 1, 1) end
+    g.draw(image, 0, 0, pi / 2, 0.5, 0.5, image:getWidth() / 2, image:getHeight() / 2)
     g.pop()
   end
   if a.down then puff({ 0.1, 0.1, 0.1 }, 0.7, a.x, a.y, 50) puff({ 1, 0.5, 0.1 }, 0.8, a.x, a.y, 40, true) end

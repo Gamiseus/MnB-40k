@@ -802,23 +802,52 @@ O.firm[#O.firm + 1] = function(s) return s.wh.guard ~= nil and s.wh.guard.resolu
 
 -- The Combat Servitor. --------------------------------------------------------------------------------------------------
 QM.Buffs.class("wh_combat_servitor", W.id("never_pinned"))
+-- The machine keeps them and the Enginseer together: they go where he goes, and he waits for them, since he is quicker.
+local function goes_along(s, by)
+  local grp, C = W.groups.of(s), W.conditions.kit
+  if not grp or grp.leader ~= s.id or not W.missions.machine(s.faction) then return end
+  C.keep(grp, 3)
+  local d = distance(s, by)
+  if d > 200 and by.moving == 1 then
+    QM.AI.clear(by)
+    by.targetx, by.targety = by.x, by.y
+    A.busy(by, 1.2)
+  end
+  if d > 130 and (not grp.order or not grp.order.x or distance(by, grp.order) > 90) then C.order(grp, { x = by.x + (s.faction == "allied" and 50 or -50), y = by.y }) end
+end
+-- And he fetches those that have shut down.
+local function fetch(s)
+  local grp = W.groups.of(s)
+  if not grp or grp.leader ~= s.id or not W.missions.machine(s.faction) then return end
+  local by, near
+  for _, m in ipairs(A.all(s.faction)) do
+    local d = m.wh and not m.wh.ride and A.has(m, "enginseer") and distance(s, m)
+    if d and (not near or d < near) then by, near = m, d end
+  end
+  local his = by and W.groups.of(by)
+  if not his or #his.members > 1 then return end
+  W.conditions.kit.keep(his, 3)
+  if not his.order or not his.order.x or distance(s, his.order) > 90 then W.conditions.kit.order(his, { x = s.x, y = on_map(s.y + 60) }) end
+end
 W.trait("combat_servitor", {
   every = 1,
   tick = function(s)
-    local o, tended = own(s), false
+    local o, tended = own(s), nil
     A.near(s.x, s.y, N.servitor, function(m)
-      tended = m.wh ~= nil and A.has(m, "enginseer")
-      return tended
+      if m.wh and A.has(m, "enginseer") then tended = m end
+      return tended ~= nil
     end, s.faction)
     if tended then
       if o.off then
         o.off, o.sign, s.wh.busy = nil, nil, nil
         QM.AI.fire(s, "free")
       end
+      goes_along(s, tended)
       return
     end
     if not o.off then say(s, "No Enginseer: it shuts down") end
     o.off = true
+    fetch(s)
     sign(s, "restart_a_disabled_one", 2)
     QM.AI.fire(s, "hold")
     QM.AI.clear(s)

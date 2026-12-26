@@ -72,7 +72,7 @@ local function draw_ours(data)
     UI.text(W.muster.bodies({ e }), cx + 43, cy, 32, 17, nil, "left", 42)
   end
   UI.button("CHANGE YOUR FORCE", x, 584, w, 42, { run = function()
-    UI.open("muster", { army = s.army, origin = s.origin, size = W.modes.skirmish.points(spec, "allied"), entries = s.force, cards = s.cards, limits = W.modes.skirmish.limits(s.army, spec.conditions),
+    UI.open("muster", { army = s.army, origin = s.origin, size = W.modes.skirmish.points(spec, "allied"), entries = s.force, cards = s.cards, limits = W.modes.skirmish.limits(s.army, spec.conditions, spec.map),
       done = function(entries, cards)
         s.force, s.cards, spec.data.own = entries, cards, true
         UI.back()

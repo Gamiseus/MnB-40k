@@ -52,7 +52,7 @@ return {
       },
     },
     battlewagon = {
-      scale = 0.98, crushes = true, deck = { cols = 3, wide = 32, from = -52, gap = 15 },
+      scale = 1.15, crushes = true, deck = { cols = 3, wide = 32, from = -52, gap = 15 },
       guns = { { weapon = "kannon", turret = "Turret", at = { 0, -10 }, muzzle = { 0, 85 }, turns = 50 } },
     },
     warbiker = {
@@ -66,7 +66,7 @@ return {
         saw = { { weapon = "saw", arc = 90, turret = "Turret_saw", at = { 29, -4 } } },
       },
     },
-    boom_buggy = { scale = 0.65, unruly = 0.15, guns = { { weapon = "rokkit_launcha", turret = "Turret", at = { 0, -9 }, muzzles = { { -12, 93 }, { 12, 93 } }, turns = 160 } } },
+    boom_buggy = { scale = 0.8, unruly = 0.15, guns = { { weapon = "rokkit_launcha", turret = "Turret", at = { 0, -9 }, muzzles = { { -12, 93 }, { 12, 93 } }, turns = 160 } } },
     deffkopta = {
       scale = 0.75, flies = true, rotor = true, bomb = true, fragile = true,
       guns = { { weapon = "rokkit_launcha", at = { 0, 0 }, muzzles = { { -20, 40 }, { 20, 40 } }, arc = 60 } },
@@ -80,14 +80,14 @@ return {
       },
     },
     looted_wagon = {
-      scale = 0.85, unruly = 0.15, choice = "kannon", from = { guard = "battle_cannon" },
+      scale = 1, unruly = 0.15, choice = "kannon", from = { guard = "battle_cannon" },
       choices = {
         battle_cannon = { { weapon = "battle_cannon", turret = "Turret", at = { 0, -9 }, muzzle = { 0, 84 }, turns = 50 } },
         kannon = { { weapon = "kannon", turret = "Turret_kannon", at = { 0, -9 }, muzzle = { 0, 85 }, turns = 50 } },
       },
     },
     kill_rig = {
-      scale = 1.02,
+      scale = 1.1,
       guns = {
         { weapon = "wurrtower", turret = "Turret", at = { 0, -9 }, muzzle = { 0, 84 } }, { weapon = "squig_jaws", arc = 60 }, { weapon = "saw", arc = 170 },
       },

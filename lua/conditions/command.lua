@@ -298,7 +298,7 @@ W.condition("voice_in_the_vox", {
   end,
 })
 K.button("voice_in_the_vox", {
-  label = "CALL FOR HELP", text = "The Guard section nearest to the spot you click goes there to help. It works again after 75 seconds.", spot = 120, times = 1e9,
+  label = "Call for help", text = "The Guard section nearest to the spot you click goes there to help. It works again after 75 seconds.", spot = 120, times = 1e9,
   run = function(c, x, y)
     if (c.ready or 0) > W.now() then return K.tell(("They would notice. Wait %d seconds"):format(ceil(c.ready - W.now()))) end
     local best, near

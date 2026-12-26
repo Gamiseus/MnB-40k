@@ -83,7 +83,7 @@ X.page("freeplay_battle", {
     X.frame(f, W.data("battles")[b.type].name:upper())
     local x, w, y = UI.L, 384, 84
     UI.sheet(x, y, w, 132)
-    local ty = UI.paragraph(b.why, x + 18, y + 12, w - 36, 17, col.ink, "left", 62) + 4
+    local ty = UI.paragraph(b.why, x + 18, y + 12, w - 36, 17, col.ink, "left", math.min(62, 108 - UI.height(W.data("battles")[b.type].text, w - 36, 15))) + 4
     UI.paragraph(W.data("battles")[b.type].text, x + 18, ty, w - 36, 15, col.ink, "left", y + 124 - ty)
     UI.panel(x, 222, w, 66)
     UI.map_sketch(b.map, x + 10, 227, w - 20, 34)

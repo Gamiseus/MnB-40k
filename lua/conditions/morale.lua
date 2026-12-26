@@ -188,7 +188,7 @@ W.condition("a_minutes_peace", {
   end,
 })
 K.button("a_minutes_peace", {
-  label = "BREAK THE TRUCE", text = "Your people open fire at once, and the enemy takes six seconds to see what is going on. In your next three battles they'll fight harder for it.",
+  label = "Break the truce", text = "Your people open fire at once, and the enemy takes six seconds to see what is going on. In your next three battles they'll fight harder for it.",
   shown = truce,
   run = function(c)
     c.broken = W.now()
@@ -379,14 +379,7 @@ end))
 
 -- One of yours stands behind their lines, and it isn't theirs.
 local function banner(x, y)
-  local wave = 4 * sin(W.now() * 3)
-  g.setColor(0.35, 0.25, 0.14)
-  g.setLineWidth(4)
-  g.line(x, y + 12, x, y - 62)
-  g.setColor(0.14, 0.27, 0.2)
-  g.polygon("fill", x + 2, y - 62, x + 46, y - 59 + wave, x + 44, y - 22 + wave, x + 2, y - 26)
-  g.setColor(0.9, 0.75, 0.3)
-  g.polygon("fill", x + 24, y - 54 + wave / 2, x + 30, y - 41 + wave / 2, x + 24, y - 29 + wave / 2, x + 18, y - 41 + wave / 2)
+  W.missions.picture("regiment_banner", x + 27, y - 28, 0.03 * sin(W.now() * 3), 0.85)
 end
 W.condition("stolen_standard", K.carry({
   start = function(c)

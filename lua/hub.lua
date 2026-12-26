@@ -262,6 +262,14 @@ local function draw_bar(c, place)
     UI.box(x, BAR_Y, w - 4, BAR_H, s == hot and "hot" or nil)
     UI.text(i .. "  " .. s.short, x + 4, BAR_Y, w - 12, 15, s.id == "lander" and attack and UI.colors.bad or s == hot and UI.colors.on or UI.colors.text, "center", BAR_H)
   end
+  -- What it is for, over the one that the mouse is on.
+  if hot and hot.text then
+    local wide = UI.width(hot.text, 16) + 24
+    local x = math.max(8, math.min(1272 - wide, love.mouse.getX() - wide / 2))
+    UI.color(UI.colors.dark, .9)
+    g.rectangle("fill", x, BAR_Y - 32, wide, 26)
+    UI.text(hot.text, x, BAR_Y - 32, wide, 16, UI.colors.text, "center", 26)
+  end
 end
 -- The last names on the wall itself, as far as it has room.
 local function draw_names(c, place, scene)
@@ -441,10 +449,10 @@ UI.page("hub_people", { draw = function(data)
   UI.grid(#list, UI.L, 88, 1200, UI.BOTTOM - 88, 584, 140, function(i, x, y, w, h, hot)
     local p = list[i]
     UI.panel(x, y, w, h, hot and "hot" or nil)
-    if W.data("units")[p.unit] then UI.portrait(W.units[p.unit], x + 10, y + 10, 76, 76, c.sides.you.origin) end
-    UI.text(p.name, x + 98, y + 6, w - 110, 17, hot and col.on or col.text)
-    local below = UI.paragraph(about(c, p), x + 98, y + 27, w - 112, 15, col.label, "left", 40)
-    UI.paragraph(H.words(c, p), x + 98, below + 4, w - 112, 15, col.text, "left", y + h - below - 8)
+    if W.data("units")[p.unit] then UI.portrait(W.units[p.unit], x + 16, y + 14, 76, 76, c.sides.you.origin) end
+    UI.text(p.name, x + 104, y + 6, w - 122, 17, hot and col.on or col.text)
+    local below = UI.paragraph(about(c, p), x + 104, y + 27, w - 118, 15, col.label, "left", 40)
+    UI.paragraph(H.words(c, p), x + 104, below + 4, w - 118, 15, col.text, "left", y + h - below - 8)
   end, { name = "people", gap = 10, run = function(i) UI.open("person", { army = c.army, id = list[i].id }) end })
 end })
 
@@ -456,7 +464,7 @@ UI.page("hub_cards", { draw = function(data)
   local cards = {}
   for _, id in ipairs(W.muster.cards(c.army, W.records.grade(c.army))) do if W.cards.card(id) then cards[#cards + 1] = id end end
   UI.text("You can take six of these into a battle, and pick them when you put your force together.", UI.L, 84, 1100, 17, UI.colors.label)
-  UI.grid(#cards, UI.L, 120, 1200, UI.BOTTOM - 120, 386, 74, function(i, x, y, w, h, hot) UI.support_card(W.data("cards")[cards[i]], x, y, w, h, hot) end, { name = "cards", gap = 10 })
+  UI.grid(#cards, UI.L, 120, 1200, UI.BOTTOM - 120, 386, 99, function(i, x, y, w, h, hot) UI.support_card(W.data("cards")[cards[i]], x, y, w, h, hot) end, { name = "cards", gap = 5 })
 end })
 
 -- The attack on it. -----------------------------------------------------------------------------------------------------

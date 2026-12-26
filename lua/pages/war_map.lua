@@ -64,10 +64,10 @@ function UI.offer_row(c, o, x, y, w, h, state)
   UI.title(o.name or W.data("battles")[o.type].name, x + 14, y + 6, w - 136, 19, off and col.dim or col.text)
   UI.text(o.points .. " points", x + w - 122, y + 9, 110, 15, off and col.dim or col.label, "right")
   local C = W.campaign
-  UI.text(C.site(o.site).text.name .. ", " .. C.place_name(o.place), x + 14, y + 32, w - 62, 15, off and col.dim or col.label)
+  UI.text(C.site(o.site).text.name .. ", " .. C.place_name(o.place), x + 14, y + 31, w - 24, 15, off and col.dim or col.label)
   local danger = o.kind == "relief" or o.kind == "hub"
-  UI.text(taken and not off and "You have picked this battle" or UI.KINDS[o.kind], x + 14, y + 52, w - 62, 15, off and col.dim or danger and col.bad or col.on)
-  if o.against then UI.side_icon(c, o.against, x + w - 44, y + 34, 34) end
+  UI.text(taken and not off and "You have picked this battle" or UI.KINDS[o.kind], x + 14, y + 51, w - 62, 15, off and col.dim or danger and col.bad or col.on)
+  if o.against then UI.side_icon(c, o.against, x + w - 36, y + 48, 24) end
 end
 
 -- What is at a place now. ---------------------------------------------------------------------------------------------------------

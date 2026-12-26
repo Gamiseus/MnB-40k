@@ -514,6 +514,7 @@ function M.ready(side, id)
   if campaign.has("no_artillery", side) and def.calls == "artillery" or campaign.has("no_air", side) and def.calls == "airstrike" then
     return false, "It can't be called in this battle.", 0
   end
+  if W.state.battle and not W.decks.reaches(W.state.battle.spec.map, id) then return false, "Nothing from outside gets through the hull.", 0 end
   local own = W.side(side)
   local rule = (W.armies[own.army].origins or {})[own.origin]
   if rule and rule.never and rule.never[id] then return false, rule.never[id], 0 end

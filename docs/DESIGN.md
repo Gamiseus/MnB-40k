@@ -13,6 +13,7 @@ The details are in separate documents:
 - [Campaigns](CAMPAIGNS.md): the setting, how a campaign works and what happens between battles.
 - [Free play](FREE_PLAY.md): the open sandbox.
 - [Modes](MODES.md): the main menu and everything outside the campaigns.
+- [Art](ART.md): every picture that still has to be drawn.
 
 On this page:
 

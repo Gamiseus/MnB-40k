@@ -11,6 +11,7 @@ name = "The Transport Ship"
 length = 4800
 height = 1080
 background = "bgBrest"
+sprites = { bg = "map/deck_floor.png", cobbleRoad = "map/deck_way.png", brestRoad = "map/deck_plates.png", cobblePad = "map/cabin_floor.png", brestWall = "map/bulkhead.png", hbeam = "map/cabin_wall.png", sandBags = "map/barricade.png", cargoCrate = "map/cargo_box.png", coil1 = "map/generator.png", lvcpSprite = "map/cargo_ship.png" }
 ground = { spots = 0, mud = 0, leaves = 0, flowers = 0, plants = 0 }
 areas = [
   { kind = "place", name = "attacker_start", from = 260, to = 1000, top = 60, bottom = 1020 },
@@ -180,7 +181,7 @@ name = "The Camp"
 length = 4800
 height = 1080
 background = "bgMagdeburg"
-ground = { spots = 40, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+ground = { spots = 0, mud = 0, leaves = 0, flowers = 0, plants = 0 }
 areas = [
   { kind = "place", name = "attacker_start", from = 260, to = 1000, top = 60, bottom = 1020 },
   { kind = "place", name = "defender_start", from = 3900, to = 4700, top = 60, bottom = 1020 },
@@ -282,7 +283,7 @@ fixed = [
   { image = "antena_roof", x = 2060, y = 880, size = 26, cover = { shape = "round", value = 50, radius = 80 } },
   { image = "coil2", x = 2170, y = 930, size = 8, cover = false },
   { image = "pack_radio2", x = 1980, y = 960, size = 9, cover = false },
-  { image = "antena_roof", x = 3400, y = 250, size = 34, cover = { shape = "round", value = 60, radius = 90 } },
+  { image = "radarTop", x = 3400, y = 250, size = 34, cover = { shape = "round", value = 60, radius = 90 } },
   { image = "brestProp4", x = 3400, y = 170, rotation = 20, size = 12, cover = false },
   { image = "bone1", x = 3340, y = 310, size = 16, cover = false },
   { image = "bone1", x = 3400, y = 335, rotation = 10, size = 20, cover = false },
@@ -304,6 +305,28 @@ fixed = [
   { image = "cross", x = 3065, y = 960, rotation = 5, size = 4, cover = false },
   { image = "bone1", x = 3131, y = 960, rotation = -8, size = 22, cover = false },
 ]
+
+[map_types.hub_orks.sprites]
+antena_roof = "map/vox_mast.png"
+barrel1 = { file = "map/drum.png", size = [24, 24] }
+barrelWall1 = "map/drums_1.png"
+barrelWall2 = "map/drums_2.png"
+bg = "map/rust_ground.png"
+car_destroyed = "map/groundcar_wreck.png"
+coil1 = "map/generator.png"
+coil2 = "map/cable_reel.png"
+corrugated = "map/iron_sheet.png"
+cross = "map/tomb_1.png"
+dirtRoad = "map/ash_track.png"
+hbeam = "map/beam.png"
+houseProp21 = "map/locker.png"
+ironCross = "map/tomb_3.png"
+lvcpSprite = "map/cargo_ship.png"
+obstacle = "map/girder_cross.png"
+radarTop = { file = "map/boss_pole.png", size = [100, 100] }
+tent_floor = { file = "map/iron_sheet.png", size = [190, 150] }
+workshopProp6 = "map/ladder.png"
+workshop_floor = "map/shed_floor.png"
 
 [map_types.hub_orks.groups.war_road]
 span = "along"
@@ -344,7 +367,7 @@ name = "The Nest"
 length = 4800
 height = 1080
 background = "bgMagdeburg"
-ground = { spots = 30, mud = 0, leaves = 0, flowers = 0, plants = 0 }
+ground = { spots = 0, mud = 0, leaves = 0, flowers = 0, plants = 0 }
 areas = [
   { kind = "place", name = "attacker_start", from = 260, to = 1000, top = 60, bottom = 1020 },
   { kind = "place", name = "defender_start", from = 3900, to = 4700, top = 60, bottom = 1020 },
@@ -529,6 +552,25 @@ fixed = [
   { image = "gib_gut", x = 3340, y = 810, rotation = 60, size = 40, cover = false },
   { image = "gib_gut", x = 3545, y = 815, rotation = 200, size = 40, cover = false },
 ]
+
+[map_types.hub_tyranids.sprites]
+achRubbles = "map/rubble.png"
+bg = "map/swarm_ground.png"
+bigPlank1 = "map/splinter.png"
+bigPlank2 = { file = "map/rod.png", size = [61, 5] }
+bigPlank3 = "map/rod.png"
+bigWater = "map/acid_pool.png"
+brestWall = "map/flesh_wall.png"
+cobblePad = "map/flesh_floor.png"
+corrugated = "map/iron_sheet.png"
+dirtRoad = "map/flesh_track.png"
+fortRuined = "map/spore_chimney.png"
+gib_gut = "map/growth.png"
+gib_spot = "map/creep.png"
+hbeam = "map/beam.png"
+hbeamBroken = "map/beam_bent.png"
+smallPlank4 = { file = "map/splinter.png", size = [32, 9] }
+woodPlank = { file = "map/splinter.png", size = [78, 15] }
 
 [map_types.hub_tyranids.groups.scar]
 span = "along"

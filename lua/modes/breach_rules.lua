@@ -26,7 +26,7 @@ R.FRONTS = {
   the_dykes = { maps = { "drowned_fields", "river_line", "tank_farm" }, roads = 2 },
   line_forty = { maps = { "assembly_hall", "foundry_floor" }, roads = 2 },
   kettle_trail = { maps = { "canopy_trail", "jungle_delta", "relay_hill" }, roads = 1 },
-  the_long_deck = { maps = { "anchorage_deck", "boarding_bays" }, roads = 2 },
+  the_long_deck = { maps = { "anchorage_deck" }, roads = 2 },
   ossuary_road = { maps = { "grave_field", "cathedral_close" }, roads = 2 },
   da_track = { maps = { "scrap_canyons", "ork_camp", "pit_head" }, roads = 2, round = true },
 }

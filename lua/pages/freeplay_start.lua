@@ -7,7 +7,7 @@ local HARSH = {
   { "Gentle", "Whoever fights you brings about a sixth fewer troops than usual." }, { "Normal", "Whoever fights you brings as many troops as you'd expect." }, { "Harsh", "Whoever fights you brings a fifth more troops, and better ones." },
 }
 local LIVES = {
-  { "You get up again", "When you go down for good in a battle, you're badly wounded and live." }, { "Somebody takes over", "When you die, the best of your crew leads the others, with the same ship and the same enemies.", heir = true },
+  { "You survive", "When you go down for good in a battle, you're badly wounded and live." }, { "An heir", "When you die, the best of your crew leads the others, with the same ship and the same enemies.", heir = true },
   { "One life", "When you die, that's the end of the game.", one_life = true },
 }
 
@@ -43,7 +43,7 @@ UI.page("freeplay_start", {
     local rule = F.BACKGROUNDS[b.id]
     UI.theme(rule.army or "guard")
     local col, y = UI.colors, 84
-    UI.frame("FREE PLAY")
+    UI.frame("FREE PLAY", "One ship and a crew, in a world that goes on without you.")
     UI.panel(UI.L, y, 330, UI.BOTTOM - y)
     UI.title("WHO YOU WERE", UI.L + 18, y + 10, 294, 21)
     UI.list(#data.list, UI.L + 12, y + 44, 306, UI.BOTTOM - y - 54, 38, function(i, x, ry, w, h, hot)
@@ -55,7 +55,7 @@ UI.page("freeplay_start", {
     UI.panel(x, y, w, UI.BOTTOM - y)
     UI.portrait(W.units[rule.unit], x + 18, y + 14, 92, 92, rule.origin or "cadian")
     UI.title(b.name, x + 124, y + 14, w - 142, 22)
-    UI.text(X.unit(rule.unit), x + 124, y + 78, w - 142, 16, col.label)
+    UI.text(X.unit(rule.unit), x + 124, y + 70, w - 142, 16, col.label)
     local ty = UI.paragraph(b.text, x + 18, y + 118, w - 36, 16, nil, "left", 200) + 12
     local ship = W.data("freeplay").ships[rule.ship]
     ty = UI.row("Your ship", ship.name, x + 18, ty, w - 36, 16) + 2
@@ -63,14 +63,14 @@ UI.page("freeplay_start", {
     ty = UI.row("You start at", F.place_name(nil, rule.at), x + 18, ty, w - 36, 16) + 6
     ty = UI.paragraph("With you: " .. people(rule) .. ".", x + 18, ty, w - 36, 16, col.label) + 4
     ty = UI.paragraph("You're good at: " .. skills(rule, data.answers) .. ".", x + 18, ty, w - 36, 16, col.label) + 4
-    UI.paragraph(rule.hunt and X.upper(rule.hunt[1]) .. " will come looking for you." or "Nobody is after you yet.", x + 18, ty, w - 36, 16, col.label, "left", max)
+    UI.paragraph(rule.hunt and X.upper(rule.hunt[1]) .. " will come looking for you." or "Nobody is after you yet.", x + 18, ty, w - 36, 16, col.label)
 
     x, w = 832, UI.R - 832
     UI.panel(x, y, w, UI.BOTTOM - y)
     local ix, iw = x + 18, w - 36
     y = y + 14
     y = UI.field("Your name", data.name, ix, y, iw, function(t) data.name = t end, "Anybody", 22) and y + 40 or y + 40
-    UI.field("Your ship's name", data.ship, ix, y, iw, function(t) data.ship = t end, ship.name, 20)
+    UI.field("Ship's name", data.ship, ix, y, iw, function(t) data.ship = t end, ship.name, 20)
     y = y + 48
     for i, q in ipairs(F.QUESTIONS) do
       UI.text(q[1], ix, y, iw, 16, col.label)

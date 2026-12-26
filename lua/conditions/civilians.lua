@@ -98,9 +98,10 @@ W.condition("pilgrims_at_prayer", crowd({
 local GROWS, MOST, OPENS = 3, 120, 4
 W.condition("refugees_at_the_gate", crowd({
   start = function(c)
-    local x, y = K.spot(0.38, 0.62)
+    local x, y = K.spot(0.38, 0.62, 120)
     c.gate = { x = x, y = max(260, min(QM.Camera.height() - 160, y)), work = 0 }
     c.came = 0
+    K.make_way({ x - 350, c.gate.y - 45, x + 350, c.gate.y + 15 })
   end,
   tick = function(c, dt)
     local at = c.gate
@@ -147,14 +148,8 @@ W.condition("refugees_at_the_gate", crowd({
   ground = function(c)
     local at = c.gate
     if not at then return end
-    for _, side in ipairs({ -1, 1 }) do
-      g.setColor(0.27, 0.29, 0.31)
-      g.rectangle("fill", side == -1 and at.x - 340 or at.x + 60, at.y - 34, 280, 34)
-      g.setColor(0.42, 0.44, 0.46)
-      g.rectangle("fill", side == -1 and at.x - 340 or at.x + 60, at.y - 34, 280, 7)
-    end
-    g.setColor(0.6, 0.48, 0.14, c.side and 0.25 or 1)
-    g.rectangle("fill", at.x - 60, at.y - 29, 120, 24)
+    for _, x in ipairs({ -288, -149, 149, 288 }) do W.missions.picture("town_wall", at.x + x, at.y - 15) end
+    W.missions.picture(c.side and "town_gate_open" or "town_gate", at.x, at.y - 17)
     K.label(c.side and "Open" or at.work > 0 and "Opening the gate" or "The gate", at.x, at.y - 60)
   end,
 }))
@@ -257,7 +252,7 @@ W.condition("hidden_among_us", crowd({
 local DOOR, FEEDS = 520, { battles = 3, biomass = 3 }
 W.condition("shelter_full", crowd({
   start = function(c)
-    local x, y = K.spot(0.5, 0.72)
+    local x, y = K.spot(0.5, 0.72, 130)
     c.x, c.y, c.hp = x, max(150, min(QM.Camera.height() - 150, y)), DOOR
   end,
   tick = function(c, dt)
@@ -276,17 +271,8 @@ W.condition("shelter_full", crowd({
   ground = function(c)
     if not c.x then return end
     local x, y = c.x, c.y
-    g.setColor(0.3, 0.31, 0.3)
-    g.rectangle("fill", x - 120, y - 74, 240, 148, 12)
-    g.setColor(0.42, 0.43, 0.41)
-    g.rectangle("fill", x - 106, y - 62, 212, 124, 8)
-    g.setColor(c.broken and 0.05 or 0.55, c.broken and 0.05 or 0.44, 0.1)
-    g.rectangle("fill", x - 42, y - 32, 84, 64, 5)
+    W.missions.picture(c.broken and "shelter_open" or "shelter", x, y)
     if not c.broken then
-      g.setColor(0.2, 0.17, 0.08)
-      g.setLineWidth(5)
-      g.circle("line", x, y, 17)
-      g.line(x - 17, y, x + 17, y)
       if c.hp < DOOR then
         g.setColor(0, 0, 0, 0.7)
         g.rectangle("fill", x - 51, y - 96, 102, 9)
@@ -294,7 +280,7 @@ W.condition("shelter_full", crowd({
         g.rectangle("fill", x - 50, y - 95, 100 * max(0, c.hp / DOOR), 7)
       end
     end
-    K.label(c.broken and "The shelter is open" or "The shelter", x, y - 122)
+    if not c.broken then K.label("The shelter", x, y - 122) end
   end,
 }))
 W.on("battle_start", function(fresh)

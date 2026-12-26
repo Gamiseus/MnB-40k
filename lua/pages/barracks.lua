@@ -30,7 +30,7 @@ local function people(c, test)
 end
 --- His face in a frame, or the sign of his unit or vehicle.
 local function face(c, p, x, y, w, h)
-  if W.units[p.unit] and W.data("units")[p.unit] then return UI.portrait(W.units[p.unit], x, y, w, h, c.sides.you.origin) end
+  if W.units[p.unit] and W.data("units")[p.unit] or W.armies[c.army].creatures then return UI.portrait(unit_of(p), x, y, w, h, c.sides.you.origin) end
   UI.box(x, y, w, h)
   local folder = "vehicles/" .. c.army .. "/" .. p.unit
   UI.icon(p.vehicle and UI.file(folder .. "/body.png") or rawget(_G, "wh_badges_" .. c.army .. "_" .. p.unit), x + 3, y + 3, w - 6, h - 6)
@@ -65,7 +65,7 @@ local function draw_recruits(data, c, y)
     if UI.hit(x + 8, cy + 8, 226, h - 16, { name = "about" }) then
       if e.vehicle then UI.tip(u.name, u.text, { { "Points", u.cost } }) else UI.tip(u.name, UI.abilities(u), { { "Points", u.cost } }) end
     end
-    UI.text(u.name, x + 66, cy + 10, 170, 17)
+    UI.text(u.name, x + 66, cy + 10, w - 152, 17)
     local have = 0
     for _, p in ipairs(c.people) do if p.unit == e.unit then have = have + (p.n or 1) end end
     UI.text("You have " .. have, x + 66, cy + 50, 170, 15, col.label)
@@ -76,11 +76,11 @@ local function draw_recruits(data, c, y)
         if C.hire(c, e.unit, n) then save() end
       end })
     end
-    UI.text(e.price .. " each", x + w - 148, cy + 11, 136, 15, col.label, "right")
-    if step == 5 and u.follows then button(5, x + w - 148, 136)
+    UI.text(e.price .. " each", x + w - 154, cy + 11, 136, 15, col.label, "right")
+    if step == 5 and u.follows then button(5, x + w - 154, 136)
     else
-      button(1, x + w - 154, e.vehicle and 142 or 62)
-      if not e.vehicle then button(5, x + w - 88, 76) end
+      button(1, x + w - 160, e.vehicle and 142 or 62)
+      if not e.vehicle then button(5, x + w - 94, 76) end
     end
   end, { name = "recruits", gap = 9 })
 end
@@ -100,11 +100,11 @@ UI.page("barracks", {
     UI.grid(#list, UI.L, y, 1200, UI.BOTTOM - y, 386, 90, function(i, x, cy, w, h, hot)
       local p = list[i]
       UI.panel(x, cy, w, h, hot and "hot" or nil)
-      face(c, p, x + 8, cy + 8, 74, 74)
-      UI.text(p.name, x + 94, cy + 4, w - 104, 17, hot and col.on or col.text)
-      UI.text(unit_of(p).name, x + 94, cy + 26, w - 104, 15, col.label)
-      UI.text(p.n and p.n .. " in all" or p.vehicle and "Vehicle" or W.campaign.rank_name(c, p), x + 94, cy + 45, w - 104, 15, col.label)
-      UI.text(p.id == c.leader and p.state == "fit" and "Leads you" or W.campaign.state_text(c, p), x + 94, cy + 65, w - 104, 15, p.id == c.leader and p.state == "fit" and col.on or state_color(p))
+      face(c, p, x + 14, cy + 8, 74, 74)
+      UI.text(p.name, x + 100, cy + 4, w - 118, 17, hot and col.on or col.text)
+      UI.text(unit_of(p).name, x + 100, cy + 26, w - 110, 15, col.label)
+      UI.text(p.n and p.n .. " in all" or p.vehicle and "Vehicle" or W.campaign.rank_name(c, p), x + 100, cy + 45, w - 110, 15, col.label)
+      UI.text(p.id == c.leader and p.state == "fit" and "Leads you" or W.campaign.state_text(c, p), x + 100, cy + 65, w - 118, 15, p.id == c.leader and p.state == "fit" and col.on or state_color(p))
     end, { name = "people", gap = 10, run = function(i) UI.open("person", { army = c.army, id = list[i].id }) end })
   end,
 })
@@ -161,15 +161,19 @@ UI.page("person", {
     if #about == 0 then
       UI.paragraph(C.own(c).traits == false and "Creatures have no traits of their own. What the whole swarm learns counts for all of them." or p.vehicle and "Vehicles stay as they are." or "Nothing out of the ordinary has happened to this soldier yet.", x + 24, 136, w - 48, 17, col.label)
     end
-    UI.list(#about, x + 24, 134, w - 44, UI.BOTTOM - 146, 94, function(i, lx, ly, lw)
+    UI.list(#about, x + 24, 134, w - 44, UI.BOTTOM - 146, 112, function(i, lx, ly, lw)
       UI.title(about[i][1], lx, ly, lw, 19, col.on)
-      UI.paragraph(about[i][2], lx, ly + 28, lw, 16, col.label, "left", 62)
+      UI.paragraph(about[i][2], lx, ly + 26, lw, 16, col.label, "left", 86)
     end, { name = "traits" })
 
     x = x + w + 24
     UI.panel(x, 84, w, UI.BOTTOM - 84)
     UI.title("ABILITIES", x + 24, 96, w - 48, 22)
-    y = UI.paragraph(W.data("units")[p.unit] and UI.abilities(u) or u.text or "", x + 24, 134, w - 48, 16, col.label, "left", 300) + 16
+    local text = W.data("units")[p.unit] and UI.abilities(u) or u.text or ""
+    local size = UI.height(text, w - 48, 16) > 270 and 15 or 16
+    y = 134
+    for line in text:gmatch("[^\n]+") do y = UI.paragraph(line, x + 24, y, w - 48, size, col.label) + 8 end
+    y = y + 8
     if not p.n and not p.vehicle and next(C.own(c).kit) then
       y = math.max(y, 456)
       UI.title("EQUIPMENT", x + 24, y, w - 48, 20)
@@ -192,7 +196,7 @@ UI.page("wall", {
       UI.text("Nobody has died yet.", 340, 250, 600, 20, col.ink, "center", 120)
       return
     end
-    UI.grid(#c.dead, UI.L, 92, 1200, UI.BOTTOM - 92, 588, 82, function(i, x, y, w)
+    UI.grid(#c.dead, UI.L, 92, 1200, UI.BOTTOM - 92, 585, 82, function(i, x, y, w)
       local d = c.dead[#c.dead + 1 - i]
       UI.sheet(x, y, w, 82)
       local unit = C.unit(d.unit)

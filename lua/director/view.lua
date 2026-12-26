@@ -17,7 +17,10 @@ local LOOKS = 5                       -- how many enemies are gone through in a 
 local chance = W.rng("director")
 local sweeps = {}                     -- by side: where its look round stands
 
-local function apart(a, x, y) return sqrt((a.x - x) ^ 2 + (a.y - y) ^ 2) end
+local function apart(a, x, y)
+  if W.decks.on() and W.decks.of(a.y) ~= W.decks.of(y) then return W.decks.far(a.x, a.y, x, y) end        -- up the stairs
+  return sqrt((a.x - x) ^ 2 + (a.y - y) ^ 2)
+end
 E.apart = apart
 
 --- A soldier or a vehicle by its id.

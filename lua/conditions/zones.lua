@@ -39,13 +39,14 @@ function K.crush(p, men, cars, kind)
   K.everybody(function(s) if K.inside(p, s.x, s.y) then K.harm(s, men, kind or "crushed") end end)
   if (cars or 0) > 0 then K.cars(function(v) if K.inside(p, v.x, v.y) then W.vehicles.hurt(v, cars, { kind = kind or "crushed", pen = 3, paced = true, x = v.x, y = v.y }) end end) end
 end
---- n areas of that size, spread over the map between two shares of its length. ok(x, y): where one may be.
-function K.areas(n, r, from, to, ok)
+--- n areas of that size, spread over the map between two shares of its length. ok(x, y): where one may be. room: something stands
+--- there that is so wide to each side. y0, y1: as for K.spot.
+function K.areas(n, r, from, to, ok, room, y0, y1)
   local out = {}
   for i = 1, n do
     local x, y
     for _ = 1, 12 do
-      x, y = K.spot(from + (to - from) * (i - 1) / n, from + (to - from) * i / n)
+      x, y = K.spot(from + (to - from) * (i - 1) / n, from + (to - from) * i / n, room, y0, y1)
       if not ok or ok(x, y) then break end
     end
     out[i] = { x = x, y = y, r = r }
@@ -179,10 +180,10 @@ function K.held(id, def)
   return def
 end
 --- One spot in the middle of the map.
-local function middle(r)
+local function middle(r, room)
   return function()
-    local at = K.place("objective_b")
-    local x, y = K.free(at.x, at.y)
+    local x, y = K.in_the_middle(room)
+    if room then K.make_way({ x - room * 0.8, y - room * 0.8, x + room * 0.8, y + room * 0.8 }) end
     return { { x = x, y = y, r = r } }
   end
 end
@@ -204,7 +205,7 @@ end
 -- Held. -----------------------------------------------------------------------------------------------------------------------
 local RELIEF = 480
 W.condition("relief_for_one", K.held("relief_for_one", {
-  name = "The middle", spots = middle(260),
+  name = "Reinforcements", spots = function() local at = K.place("objective_b") return { { x = at.x, y = at.y, r = 260 } } end,
   tick = function(c)
     if c.sent or W.now() < RELIEF then return end
     local side = c.held[1].side
@@ -221,7 +222,7 @@ W.condition("relief_for_one", K.held("relief_for_one", {
 }))
 
 W.condition("field_hospital", K.held("field_hospital", {
-  name = "The field hospital", spots = middle(170),
+  name = "The field hospital", spots = middle(170, 95),
   gives = function(c, z, side, dt)
     A.near(z.x, z.y, z.r, function(s)
       if s.health < s.maxHealth then
@@ -247,7 +248,7 @@ local function crates(z, n)
   for i = 0, n - 1 do K.picture(i % 3 == 1 and "ammoCrateLargeClosed" or "crate" .. (i % 3 + 1), z.x + (i % 4 - 1.5) * 44, z.y + (floor(i / 4) - 0.5) * 48, 44, i * 0.3) end
 end
 W.condition("cut_off", K.held("cut_off", {
-  name = "The supply depot", every = 0.25, spots = middle(190),
+  name = "The supply depot", every = 0.25, spots = middle(190, 95),
   tick = function(c)
     c.had = c.had or {}
     for _, side in ipairs(K.SIDES) do K.no_income(c.had, side, c.held[1].side ~= side) end
@@ -303,39 +304,31 @@ W.condition("assembly_complete", K.held("assembly_complete", {
     K.tell(z.side == "allied" and "A finished tank rolls off the line, and it is yours" or "A finished tank rolls off the line for the enemy")
   end,
   ground = K.draws("held", function(z, c)
-    for i = 0, 5 do
-      g.setColor(0.2, 0.2, 0.22)
-      g.rectangle("fill", z.x + 40 + i * 70, z.y - 62, 66, 124)
-      g.setColor(0.55, 0.45, 0.12)
-      g.rectangle("fill", z.x + 40 + i * 70, z.y - 62, 66, 8)
-      g.rectangle("fill", z.x + 40 + i * 70, z.y + 54, 66, 8)
-    end
-    if not c.made then
-      -- What there is of it moves along with the time.
-      local x = z.x + 400 - 330 * min(1, W.now() / BUILT)
-      g.setColor(0.32, 0.36, 0.28)
-      g.rectangle("fill", x - 50, z.y - 32, 100, 64)
-      g.setColor(0.42, 0.46, 0.36)
-      if W.now() > BUILT / 2 then g.circle("fill", x, z.y, 22) end
-    end
+    if c.made then return end
+    -- It moves along with the time.
+    W.missions.picture("tank_in_build", z.x + 400 - 330 * min(1, W.now() / BUILT), z.y)
   end),
   screen = function(c, w) if not c.made and W.now() < BUILT then K.clock("The tank is finished in", BUILT - W.now(), w) end end,
 }))
 
 local BORN = 30
-local function pool(z)
-  K.liquid(z, { 0.42, 0.5, 0.12, 0.85 }, { 0.7, 0.8, 0.3, 0.6 })
+local function bubbles(z)
   for i = 1, 7 do
     local k = (W.now() * 0.6 + i * 0.37) % 1
-    g.setColor(0.75, 0.85, 0.35, 1 - k)
-    g.circle("line", z.x + z.r * 0.5 * cos(i * 2.4), z.y + z.r * 0.5 * sin(i * 2.4), 4 + 12 * k)
+    g.setColor(0.8, 0.95, 0.4, 0.8 * (1 - k))
+    g.setLineWidth(2)
+    g.circle("line", z.x + z.r * 0.45 * cos(i * 2.4), z.y + z.r * 0.45 * sin(i * 2.4), 4 + 12 * k)
   end
+end
+local function pool(z)
+  W.missions.picture("acid_pool", z.x, z.y, 0, z.r / 140)
+  bubbles(z)
 end
 W.condition("pool_war", K.held("pool_war", {
   name = "The spawning pool",
   spots = function()
-    local out = K.areas(2, 130, 0.22, 0.46)
-    for _, p in ipairs(K.areas(2, 130, 0.54, 0.78)) do out[#out + 1] = p end
+    local out = K.areas(2, 130, 0.22, 0.46, nil, 110)
+    for _, p in ipairs(K.areas(2, 130, 0.54, 0.78, nil, 110)) do out[#out + 1] = p end
     return out
   end,
   gives = function(c, z, side, dt)
@@ -377,7 +370,7 @@ local PYRE, LIGHTS = 260, 8
 W.condition("hold_the_pyres", {
   every = 0.25,
   start = function(c)
-    c.pyres = K.areas(3, 110, 0.36, 0.64)
+    c.pyres = K.areas(3, 110, 0.36, 0.64, nil, 60)
     for _, p in ipairs(c.pyres) do p.hp = PYRE end
   end,
   tick = function(c, dt)
@@ -487,7 +480,7 @@ W.condition("digestion_pools", K.patches({
       end
     end
   end,
-  ground = K.draws("areas", pool),
+  ground = K.draws("areas", bubbles),
 }))
 
 -- c.safe = where nothing happens. Everybody else loses so much in a second.
@@ -500,7 +493,7 @@ W.condition("rad_leak", {
   every = 2,
   start = function(c)
     c.safe = {}
-    for i, p in ipairs(K.areas(6, 0, 0.08, 0.92)) do
+    for i, p in ipairs(K.areas(6, 0, 0.08, 0.92, nil, 130)) do
       local x, y = p.x, max(130, min(QM.Camera.height() - 130, p.y))
       c.safe[i] = { box = { x - 170, y - 115, x + 170, y + 115 } }
     end
@@ -512,12 +505,7 @@ W.condition("rad_leak", {
     g.setColor(0.75, 0.68, 0.2)
     g.setLineWidth(6)
     g.rectangle("line", b[1], b[2], b[3] - b[1], b[4] - b[2])
-    for i = 0, 5 do
-      g.setColor(0.32, 0.38, 0.42)
-      g.rectangle("fill", b[1] + 20 + i * 52, b[2] + 12, 44, 26)
-      g.setColor(0.35, 0.85, 0.5, 0.6 + 0.4 * sin(W.now() * 3 + i))
-      g.rectangle("fill", b[1] + 26 + i * 52, b[2] + 17, 20, 9)
-    end
+    for i = 0, 2 do W.missions.picture("control_desk", b[1] + 60 + i * 110, b[2] + 44) end
     K.label("Control room", (b[1] + b[3]) / 2, b[4] - 28)
   end),
   screen = function(_, w, h)
@@ -529,7 +517,7 @@ W.condition("rad_leak", {
 local WARMTH = 230
 W.condition("heat_is_life", {
   every = 2,
-  start = function(c) c.safe = K.areas(12, WARMTH, 0.03, 0.97) end,
+  start = function(c) c.safe = K.areas(12, WARMTH, 0.03, 0.97, nil, 40) end,
   tick = outside(0.4, "cold", function(_, s)
     for _, f in ipairs(player.fire) do if apart(s, f.x, f.y) < WARMTH then return true end end
     for _, v in ipairs(player.deployedVehicles) do
@@ -538,15 +526,12 @@ W.condition("heat_is_life", {
     return W.vehicles.of(s) ~= nil
   end),
   ground = K.draws("safe", function(p)
-    g.setColor(0.13, 0.12, 0.12)
-    g.circle("fill", p.x, p.y, 21)
-    g.setColor(0.9, 0.4, 0.1)
-    g.circle("fill", p.x, p.y, 14)
+    W.missions.picture("brazier", p.x, p.y)
     g.setColor(1, 0.6, 0.25, 0.25)
     g.setLineWidth(2)
     g.circle("line", p.x, p.y, p.r)
   end),
-  sky = K.draws("safe", function(p) K.flames(p.x, p.y, 24) end),
+  sky = K.draws("safe", function(p) K.flames(p.x, p.y, 13) end),
   screen = function(_, w, h)
     g.setColor(0.75, 0.87, 1, 0.1)
     g.rectangle("fill", 0, 0, w, h)

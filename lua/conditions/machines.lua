@@ -353,7 +353,13 @@ W.condition("sunken_graves", {
   every = 0.2,
   start = function(c)
     c.areas, c.sunk = {}, {}
-    local a, b = K.start_of("allied"), K.start_of("axis")
+    local a, b, roads = K.start_of("allied"), K.start_of("axis"), {}
+    for _, o in ipairs(QM.Map.occupied()) do if o[2] == "road" then roads[#roads + 1] = o[1] end end
+    for _, o in ipairs(QM.Map.objects({ placed = "condition:" .. W.id("sunken_graves") })) do
+      for _, r in ipairs(roads) do
+        if o.entry.x > r[1] - 40 and o.entry.x < r[3] + 40 and o.entry.y > r[2] - 50 and o.entry.y < r[4] + 50 then QM.Map.remove(o.entry) break end
+      end
+    end
     for _, p in ipairs(K.laid("sunken_graves", 48)) do
       -- Nobody begins the battle in one.
       if p.y > 0 and p.y < QM.Camera.height() and not K.inside(a, p.x, p.y) and not K.inside(b, p.x, p.y) then c.areas[#c.areas + 1] = p end
@@ -427,8 +433,7 @@ local HOOK, SWINGS = 170, 8
 W.condition("magnet_crane", K.held("magnet_crane", {
   name = "The crane's cabin", every = 0.05,
   spots = function()
-    local at = K.place("objective_b")
-    local x, y = K.free(at.x, at.y)
+    local x, y = K.in_the_middle(60)
     return { { x = x, y = y, r = 150 } }
   end,
   tick = function(c, dt)
@@ -476,22 +481,16 @@ W.condition("magnet_crane", K.held("magnet_crane", {
   sky = function(c)
     local h, z = c.hook, c.held and c.held[1]
     if not h then return end
-    g.setColor(0.45, 0.33, 0.12)
-    g.setLineWidth(16)
-    g.line(z.x, z.y, h.x, h.y - 60)
-    g.setColor(0.2, 0.18, 0.16)
+    local dx, dy = h.x - z.x, h.y - 60 - z.y
+    g.push()
+    g.translate(z.x, z.y)
+    g.rotate(math.atan2(dy, dx))
+    K.tiled("crane_boom", 0, -13, math.sqrt(dx * dx + dy * dy) + 10, 13)
+    g.pop()
+    W.missions.picture("crane_cabin", z.x, z.y, math.atan2(dy, dx))
+    g.setColor(0.12, 0.12, 0.12)
     g.setLineWidth(3)
-    g.line(z.x, z.y - 7, h.x, h.y - 67)
-    g.line(z.x, z.y + 7, h.x, h.y - 53)
-    g.setColor(0.33, 0.26, 0.17)
-    g.rectangle("fill", z.x - 38, z.y - 38, 76, 76, 6)
-    g.setColor(0.55, 0.62, 0.65)
-    g.rectangle("fill", z.x - 24, z.y - 24, 48, 20)
-    g.setColor(0.15, 0.15, 0.15)
     g.line(h.x, h.y - 60, h.x, h.y)
-    g.setColor(0.65, 0.14, 0.1)
-    g.circle("fill", h.x, h.y, 30)
-    g.setColor(0.3, 0.3, 0.32)
-    g.circle("fill", h.x, h.y, 19)
+    W.missions.picture("crane_magnet", h.x, h.y)
   end,
 }))

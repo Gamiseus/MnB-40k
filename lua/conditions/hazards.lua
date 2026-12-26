@@ -348,23 +348,35 @@ W.condition("docking_claws", {
     local b, k = c.strip.box, c.docked and 0 or min(1, (c.at - W.now()) / CLAMPS)
     local dy = (c.top and -1 or 1) * k * (STRIP + 120)
     if k > 0.9 then return end
-    g.setColor(0.2, 0.22, 0.25)
-    g.rectangle("fill", b[1], b[2] + dy, b[3] - b[1], b[4] - b[2])
-    local edge = (c.top and b[4] or b[2]) + dy
-    g.setColor(0.33, 0.35, 0.38)
-    g.rectangle("fill", b[1], edge - 14, b[3] - b[1], 28)
-    for x = 200, player.endLine, 420 do
-      g.setColor(0.14, 0.15, 0.17)
-      g.rectangle("fill", x, b[2] + dy + 40, 260, STRIP - 90)
-      g.setColor(0.75, 0.6, 0.15)
-      g.polygon("fill", x + 90, edge, x + 170, edge, x + 150, edge + (c.top and 30 or -30), x + 110, edge + (c.top and 30 or -30))
-    end
+    g.push()
+    g.translate(0, (c.top and b[4] or b[2]) + dy)
+    if not c.top then g.scale(1, -1) end
+    -- Its lower edge is where the clamps are.
+    for x = -200, player.endLine + 200, 420 do W.missions.picture("ship_side", x, -108) end
+    g.pop()
   end,
   screen = function(c, w) if not c.docked and c.at and W.now() < c.at then K.clock("The ship docks in", c.at - W.now(), w) end end,
 })
 
 -- Explosions are counted, and then the bell rings.
 local ENOUGH, FALLS = 24, 12
+-- Snow with an edge of heaps.
+local function drift(p)
+  local b, edge = p.box, {}
+  local function add(x, y) edge[#edge + 1], edge[#edge + 2] = x, y end
+  local function heaps(s) return 16 * sin(s * 0.021) + 11 * sin(s * 0.057 + 1) end
+  g.setColor(0.72, 0.78, 0.86, 0.8)
+  for _, out in ipairs({ 12, 0 }) do
+    edge = {}
+    add(b[1], -20) add(b[3], -20)
+    for y = 20, b[4] - 20, 40 do add(b[3] + out + heaps(y), y) end
+    for x = b[3] - 20, b[1] + 20, -40 do add(x, b[4] + out + heaps(x)) end
+    for y = b[4] - 20, 20, -40 do add(b[1] - out + heaps(y + 300), y) end
+    -- LOVE fills convex shapes only.
+    for _, t in ipairs(love.math.triangulate(edge)) do g.polygon("fill", t) end
+    g.setColor(0.93, 0.95, 0.98, 0.92)
+  end
+end
 W.condition("avalanche_bell", {
   every = 0.5,
   on_explosion = function(c) if not c.at then c.n = (c.n or 0) + 1 end end,
@@ -389,7 +401,7 @@ W.condition("avalanche_bell", {
   end,
   hold = function(c, s) return K.area_at(c.areas, s.x, s.y) and "in_the_snow" or nil end,
   ground = function(c, ...)
-    K.draws("areas", function(p) K.fill(p, { 0.9, 0.93, 0.97, 0.75 }) end)(c, ...)
+    K.draws("areas", drift)(c, ...)
     if c.part then K.warning(c.part, 1 - (c.at - W.now()) / FALLS) end
   end,
   screen = function(c, w)
@@ -515,7 +527,7 @@ W.condition("hungry_plants", K.touchy({
 W.condition("full_tanks", K.touchy({
   heat = 25, blast = 45, shots = 0.05,
   make = function()
-    local out = K.areas(8, 62, 0.16, 0.84)
+    local out = K.areas(8, 62, 0.16, 0.84, nil, 75)
     for _, p in ipairs(out) do QM.Obstacles.add({ x = p.x, y = p.y, r = p.r }, W.id("full_tanks")) end
     return out
   end,
@@ -527,17 +539,16 @@ W.condition("full_tanks", K.touchy({
     QM.Obstacles.clear(W.id("full_tanks"))
   end,
   stop = function() QM.Obstacles.clear(W.id("full_tanks")) end,
+  ground = function(c)
+    for _, p in ipairs(c.areas or {}) do if p.off then W.missions.picture("fuel_tank_burst", p.x, p.y, 0, 0.7) end end
+  end,
   sky = K.draws("areas", function(p)
-    g.setColor(0, 0, 0, 0.4)
-    g.circle("fill", p.x + 9, p.y + 11, p.r)
-    for i = 0, 4 do
-      g.setColor(0.42 + i * 0.05, 0.39 + i * 0.05, 0.33 + i * 0.05)
-      g.circle("fill", p.x - i * 3, p.y - i * 3, p.r - i * 11)
-    end
-    g.setColor(0.8, 0.3, 0.1)
-    g.setLineWidth(5)
-    g.circle("line", p.x, p.y, p.r - 6)
-    g.polygon("fill", p.x - 3, p.y - 21, p.x + 15, p.y + 11, p.x - 21, p.y + 11)
+    W.missions.picture("fuel_tank", p.x, p.y, 0, 0.95)
+    -- What sets them apart from the empty ones that a map has.
+    g.setColor(0.1, 0.09, 0.08)
+    g.polygon("fill", p.x, p.y - 27, p.x + 25, p.y + 17, p.x - 25, p.y + 17)
+    g.setColor(0.95, 0.5, 0.12)
+    g.polygon("fill", p.x, p.y - 20, p.x + 19, p.y + 13, p.x - 19, p.y + 13)
   end),
 }))
 
@@ -655,7 +666,7 @@ W.condition("live_pylons", {
   start = function(c)
     c.pylons = {}
     for i = 1, 8 do
-      local x, y = K.free(player.endLine * (0.1 + 0.1 * i), high() * (0.5 + 0.24 * sin(i * 1.7)))
+      local x, y = K.spot(0.085 + 0.1 * i, 0.115 + 0.1 * i, 50)
       c.pylons[i] = { x = x, y = y, r = 190, hp = 160 }
     end
   end,
@@ -692,19 +703,13 @@ W.condition("live_pylons", {
   sky = function(c)
     for i, p in ipairs(c.pylons or {}) do
       local n = c.pylons[i + 1]
-      g.setColor(0.1, 0.1, 0.1, 0.85)
       g.setLineWidth(1.5)
+      if not p.till then W.missions.picture("pylon", p.x, p.y, 0, 0.8) end
+      g.setColor(0.1, 0.1, 0.1, 0.85)
       if n and not p.till and not n.till then
         for _, off in ipairs({ -16, 0, 16 }) do g.line(p.x, p.y + off, (p.x + n.x) / 2, (p.y + n.y) / 2 + off + 14, n.x, n.y + off) end
       end
-      g.setColor(0.32, 0.33, 0.35)
-      g.setLineWidth(5)
-      if p.till then g.line(p.x - 10, p.y, p.x + 90, p.y + 24) g.line(p.x + 70, p.y - 4, p.x + 58, p.y + 40)
-      else
-        g.line(p.x - 14, p.y + 14, p.x + 14, p.y - 14)
-        g.line(p.x + 14, p.y + 14, p.x - 14, p.y - 14)
-        g.line(p.x, p.y - 26, p.x, p.y + 26)
-      end
+      if p.till then W.missions.picture("pylon_down", p.x + 55, p.y, 0.2, 0.8) end
     end
   end,
 })
@@ -759,7 +764,7 @@ W.condition("loose_scree", {
   start = function(c)
     c.runs = {}
     for i = 1, 7 do
-      local x, top = player.endLine * (0.1 + 0.8 * (i - 0.5) / 7) + K.either(120), i % 2 == 1
+      local x, top = K.lane(0.1 + 0.8 * (i - 0.5) / 7, 75), i % 2 == 1
       c.runs[i] = { box = { x - 62, top and 0 or high() * 0.45, x + 62, top and high() * 0.55 or high() }, top = top }
     end
   end,
@@ -780,13 +785,8 @@ W.condition("loose_scree", {
   end,
   ground = K.draws("runs", function(p)
     local b = p.box
-    K.fill(p, { 0.42, 0.37, 0.3, 0.6 })
-    for i = 1, 44 do
-      g.setColor(0.3 + i % 4 * 0.05, 0.27 + i % 4 * 0.05, 0.23 + i % 4 * 0.05)
-      g.circle("fill", b[1] + 8 + (i * 0.618 % 1) * 108, b[2] + (i * 0.7548 % 1) * (b[4] - b[2]), 3 + i % 5 * 2, 6)
-    end
-    g.setLineWidth(3)
-    for _, x in ipairs({ b[1], b[3] }) do g.setColor(0.2, 0.17, 0.13, 0.8) g.line(x, b[2], x + 6, (b[2] + b[4]) / 2, x, b[4]) end
+    for i = 0, 3 do K.fill({ box = { b[1] + i * 13, b[2], b[3] - i * 13, b[4] } }, { 0.4, 0.35, 0.28, 0.16 }) end
+    K.tiled("scree", b[1] - 8, b[2], b[3] + 8, b[4], { x = b[1] - 8 })
   end),
   sky = K.draws("runs", function(p)
     if not p.at then return end
@@ -794,33 +794,17 @@ W.condition("loose_scree", {
     local y = p.top and b[2] + (b[4] - b[2]) * p.done or b[4] - (b[4] - b[2]) * p.done
     for i = 1, 12 do
       local back = (i * 0.37 % 1) * 150 * (p.top and -1 or 1)
-      g.setColor(0.45, 0.4, 0.34)
-      g.circle("fill", b[1] + 10 + (i * 0.618 % 1) * 104, y + back, 11 + i % 4 * 5, 7)
+      W.missions.picture("boulder", b[1] + 10 + (i * 0.618 % 1) * 104, y + back, W.now() * 5 + i, 0.4 + i % 4 * 0.2)
       K.glow(b[1] + (i * 0.618 % 1) * 124, y + back, 60, 0.6, 0.52, 0.42, 0.35)
     end
   end),
 })
 
-local RUST = { { 0.42, 0.24, 0.13 }, { 0.36, 0.34, 0.32 }, { 0.5, 0.33, 0.16 }, { 0.27, 0.25, 0.24 }, { 0.46, 0.18, 0.1 } }
-local function heap(p)
-  if p.fallen then
-    K.fill({ x = p.x, y = p.y, r = 235 }, { 0.3, 0.24, 0.18, 0.55 })
-  else K.fill(p, { 0.27, 0.2, 0.14, 1 }) end
-  local r = p.fallen and 215 or p.r * 0.92
-  for i = 1, 40 do
-    local a, d = i * 2.4 + p.x, r * sqrt(i / 40)
-    g.setColor(RUST[i % 5 + 1])
-    g.push()
-    g.translate(p.x + cos(a) * d, p.y + sin(a) * d)
-    g.rotate(a * 3)
-    g.rectangle("fill", -17, -6 - i % 3 * 2, 34, 12 + i % 3 * 4)
-    g.pop()
-  end
-end
+local function heap(p) W.missions.picture(p.fallen and "scrap_fallen" or "scrap_heap", p.x, p.y, p.x) end
 W.condition("scrap_slide", {
   every = 0.4,
   start = function(c)
-    c.heaps = K.areas(9, 95, 0.16, 0.84)
+    c.heaps = K.areas(9, 95, 0.16, 0.84, nil, 105)
     for _, p in ipairs(c.heaps) do QM.Obstacles.add({ x = p.x, y = p.y, r = p.r }, W.id("scrap_slide")) end
   end,
   tick = function(c)
@@ -881,7 +865,9 @@ W.condition("live_rails", {
   start = function(c)
     c.rails, c.movers = {}, {}
     for i, share in ipairs({ 0.34, 0.64 }) do
-      c.rails[i] = { box = { player.endLine * share - 46, -50, player.endLine * share + 46, high() + 50 }, first = 20 + i * 24, way = i == 1 and 1 or -1 }
+      local x = K.lane(share, 60)
+      c.rails[i] = { box = { x - 46, -50, x + 46, high() + 50 }, first = 20 + i * 24, way = i == 1 and 1 or -1 }
+      K.make_way(c.rails[i].box)
     end
   end,
   tick = function(c, dt)
@@ -899,21 +885,14 @@ W.condition("live_rails", {
   end,
   ground = K.draws("rails", function(p)
     local b = p.box
-    K.fill(p, { 0.24, 0.22, 0.2, 0.75 })
-    g.setColor(0.32, 0.22, 0.14)
-    for y = 0, high(), 34 do g.rectangle("fill", b[1] + 8, y, 76, 13) end
-    g.setColor(0.6, 0.6, 0.62)
-    g.rectangle("fill", b[1] + 22, -50, 6, high() + 100)
-    g.rectangle("fill", b[3] - 28, -50, 6, high() + 100)
+    for i = 0, 2 do K.fill({ box = { b[1] - 8 + i * 8, b[2], b[3] + 8 - i * 8, b[4] } }, { 0.2, 0.19, 0.18, 0.35 }) end
+    K.tiled("rails", b[1], b[2], b[3], b[4], { k = 92 / 75, x = b[1] })
   end),
   sky = function(c)
     for _, m in ipairs(c.movers or {}) do
       for i = 0, 3 do
-        local y = m.y - m.h / 2 + i * m.h / 4
-        g.setColor(0.13, 0.13, 0.14)
-        g.rectangle("fill", m.x - 42, y + 4, 84, m.h / 4 - 8, 8)
-        g.setColor(i % 2 == 0 and 0.36 or 0.28, 0.24, 0.18)
-        g.rectangle("fill", m.x - 34, y + 12, 68, m.h / 4 - 24)
+        local down = m.vy > 0 and 1 or -1
+        W.missions.picture(i == 0 and "train_engine" or "train_wagon", m.x, m.y + down * (m.h / 2 - 80 - i * 158), down == 1 and 0 or pi)
       end
     end
     for _, p in ipairs(c.rails or {}) do
@@ -938,46 +917,23 @@ W.condition("relic_procession", {
   end,
   sky = K.draws("movers", function(m)
     K.glow(m.x, m.y, 280, 1, 0.82, 0.4, 0.22)
-    for _, wheel in ipairs({ { -52, -50 }, { 52, -50 }, { -52, 50 }, { 52, 50 } }) do
-      g.setColor(0.15, 0.1, 0.06)
-      g.rectangle("fill", m.x + wheel[1] - 17, m.y + wheel[2] - 7, 34, 14, 5)
-    end
-    g.setColor(0.36, 0.22, 0.12)
-    g.rectangle("fill", m.x - 75, m.y - 44, 150, 88, 6)
-    g.setColor(0.78, 0.62, 0.25)
-    g.setLineWidth(5)
-    g.rectangle("line", m.x - 66, m.y - 36, 132, 72)
-    g.polygon("fill", m.x - 28, m.y - 26, m.x + 28, m.y - 26, m.x + 28, m.y + 26, m.x - 28, m.y + 26)
-    g.setColor(0.92, 0.88, 0.75)
-    g.circle("fill", m.x, m.y - 3, 14)
-    g.rectangle("fill", m.x - 7, m.y + 7, 14, 10)
-    g.setColor(0.1, 0.07, 0.05)
-    g.circle("fill", m.x - 5, m.y - 3, 3.5)
-    g.circle("fill", m.x + 5, m.y - 3, 3.5)
-    for i = 0, 5 do K.glow(m.x - 58 + (i % 3) * 58, m.y + (i < 3 and -34 or 34), 17, 1, 0.75, 0.3, 0.7 + 0.2 * sin(W.now() * 8 + i)) end
+    W.missions.picture("shrine_wagon", m.x, m.y, 0, 0.95)
+    for i = 0, 5 do K.glow(m.x + (({ -66, -9, 49 })[i % 3 + 1]), m.y + (i < 3 and -36 or 36), 17, 1, 0.75, 0.3, 0.6 + 0.2 * sin(W.now() * 8 + i)) end
   end),
 })
 
 -- Grain: a field is lanes, and what has been cut in each is a share of it from the left or from the right.
-function K.grain(b)
-  g.setColor(0.62, 0.5, 0.2, 0.92)
-  g.rectangle("fill", b[1], b[2], b[3] - b[1], b[4] - b[2])
-  local wave = 3 * sin(W.now() * 1.3)
-  g.setLineWidth(3)
-  for x = b[1] + 8, b[3] - 6, 19 do
-    local k = x * 0.618 % 1
-    g.setColor(0.72 + 0.12 * k, 0.6 + 0.1 * k, 0.26)
-    g.line(x, b[2], x + wave, (b[2] + b[4]) / 2, x, b[4])
-  end
-end
+function K.grain(b) K.tiled("grain_stand", b[1], b[2], b[3], b[4]) end
 local LANE, PACE = 150, 62
 W.condition("harvest_time", {
   every = 0,
   start = function(c)
     c.fields = {}
-    for i, p in ipairs(K.areas(5, 0, 0.12, 0.88)) do
+    for i, p in ipairs(K.areas(5, 0, 0.12, 0.88, nil, 100)) do
       local y = max(30, min(high() - 3 * LANE - 30, p.y - 1.5 * LANE))
-      c.fields[i] = { box = { p.x - 560, y, p.x + 560, y + 3 * LANE }, lane = 1, at = 0 }
+      -- Not where either side starts.
+      local x = max(K.start_of("allied").box[3] + 860, min(K.start_of("axis").box[1] - 860, p.x))
+      c.fields[i] = { box = { x - 560, y, x + 560, y + 3 * LANE }, lane = 1, at = 0 }
     end
   end,
   tick = function(c, dt)
@@ -994,8 +950,12 @@ W.condition("harvest_time", {
     local b = f.box
     for lane = 1, 3 do
       local y = b[2] + (lane - 1) * LANE
-      g.setColor(0.42, 0.34, 0.17, 0.8)
+      -- Stubble, under what still stands.
+      g.setColor(0.42, 0.34, 0.17, 0.45)
       g.rectangle("fill", b[1], y, b[3] - b[1], LANE)
+      g.setColor(0.72, 0.6, 0.32, 0.6)
+      g.setLineWidth(2)
+      for row = y + 10, y + LANE - 6, 20 do for x = b[1] + 6 + row % 3 * 7, b[3] - 8, 26 do g.line(x, row, x + 3, row - 7) end end
       local cut = (f.turns or 0) >= lane or (f.turns or 0) >= 3
       if not cut then
         local from, to = b[1], b[3]
@@ -1006,21 +966,7 @@ W.condition("harvest_time", {
   end),
   sky = K.draws("fields", function(f)
     if not f.x then return end
-    local way = f.lane % 2 == 1 and 1 or -1
-    g.setColor(0, 0, 0, 0.35)
-    g.rectangle("fill", f.x - 74, f.y - 52, 160, 120)
-    g.setColor(0.52, 0.16, 0.1)
-    g.rectangle("fill", f.x - 78, f.y - 58, 156, 116, 8)
-    g.setColor(0.36, 0.11, 0.07)
-    g.rectangle("fill", f.x - 40 - way * 24, f.y - 40, 80, 80)
-    g.setColor(0.55, 0.62, 0.62)
-    g.rectangle("fill", f.x + way * 44 - 11, f.y - 30, 22, 60)
-    g.setColor(0.7, 0.68, 0.62)
-    g.setLineWidth(4)
-    for i = 0, 8 do
-      local y = f.y - 68 + i * 17
-      g.line(f.x + way * 78, y, f.x + way * (96 + 7 * sin(W.now() * 14 + i)), y)
-    end
+    W.missions.picture("harvester", f.x, f.y + sin(W.now() * 20), f.lane % 2 == 1 and 0 or pi, 1.15)
   end),
 })
 
@@ -1056,22 +1002,9 @@ W.condition("loose_herds", {
   sky = K.draws("herds", function(h)
     local wild = (h.till or 0) > W.now()
     for i = 1, h.n do
-      local a, d = i * 2.4, 27 * sqrt(i)
+      local a, d = i * 2.4, 38 * sqrt(i)
       local bob = wild and 5 * sin(W.now() * 13 + i * 2) or 2 * sin(W.now() + i)
-      g.push()
-      g.translate(h.x + cos(a) * d + bob, h.y + sin(a) * d)
-      g.rotate(h.a + (wild and 0 or 0.7 * sin(i * 3)))
-      g.setColor(0, 0, 0, 0.3)
-      g.ellipse("fill", 4, 7, 25, 14)
-      g.setColor(0.36, 0.38, 0.27)
-      g.ellipse("fill", 0, 0, 25, 14)
-      g.setColor(0.27, 0.29, 0.21)
-      for k = -1, 2 do g.ellipse("fill", k * 9 - 4, 0, 3, 11) end
-      g.ellipse("fill", 27, 0, 11, 9)
-      g.setColor(0.85, 0.8, 0.65)
-      g.polygon("fill", 30, -7, 42, -12, 34, -3)
-      g.polygon("fill", 30, 7, 42, 12, 34, 3)
-      g.pop()
+      W.missions.picture("grox", h.x + cos(a) * d + bob, h.y + sin(a) * d, h.a + (wild and 0 or 0.7 * sin(i * 3)), 0.85)
     end
   end),
 })
@@ -1086,12 +1019,7 @@ local function on_loop(c, way)
   elseif way < 2 * w + h then return x1 - (way - w - h), y1 end
   return x0, y1 - (way - 2 * w - h)
 end
-local function container(x, y, k)
-  g.setColor(0.55 * k, 0.24 * k, 0.12 * k)
-  g.rectangle("fill", x - 72, y - 34, 144, 68)
-  g.setColor(0.42 * k, 0.17 * k, 0.09 * k)
-  for i = 0, 8 do g.rectangle("fill", x - 68 + i * 16, y - 30, 7, 60) end
-end
+
 W.condition("cranes_still_working", {
   every = 0,
   start = function(c)
@@ -1120,7 +1048,7 @@ W.condition("cranes_still_working", {
   end,
   stop = function() QM.Obstacles.clear(W.id("cranes_still_working")) end,
   ground = function(c, ...)
-    K.draws("lies", function(p) container(p.x, p.y, 1) end)(c, ...)
+    K.draws("lies", function(p) W.missions.picture("shipping_box", p.x, p.y) end)(c, ...)
     if not c.loads then return end
     g.setColor(0.95, 0.8, 0.2, 0.35)
     g.setLineWidth(3)
@@ -1140,7 +1068,7 @@ W.condition("cranes_still_working", {
     g.setColor(0.12, 0.12, 0.12)
     g.setLineWidth(2)
     for _, off in ipairs({ { -66, -30 }, { 66, -30 }, { -66, 30 }, { 66, 30 } }) do g.line(x + off[1], y + off[2], l.x - 40, l.y - 260) end
-    container(x, y, 1.25)
+    W.missions.picture("shipping_box", x, y, 0, 1.1)
   end),
 })
 
@@ -1231,10 +1159,7 @@ W.condition("searchlights", {
     end
   end,
   ground = K.draws("lamps", function(l)
-    g.setColor(0.16, 0.17, 0.18)
-    g.circle("fill", l.x, l.y, 26, 8)
-    g.setColor(l.hp > 0 and 1 or 0.25, l.hp > 0 and 0.95 or 0.24, l.hp > 0 and 0.75 or 0.22)
-    g.circle("fill", l.x, l.y, 15)
+    W.missions.picture(l.hp > 0 and "work_lamp" or "work_lamp_broken", l.x, l.y, 0, 1.4)
   end),
   lights = function(c)
     g.setBlendMode("add")
@@ -1257,7 +1182,8 @@ local HUNTS, SWIMS, WAITS = 1500, 60, 4
 W.condition("under_the_ice", {
   every = 0.1,
   start = function(c)
-    local x, y = K.spot(0.4, 0.6)
+    c.ends = K.ice_ends()
+    local x, y = K.spot(0.4, 0.6, nil, 100, c.ends - 100)
     c.beast, c.areas = { x = x, y = y, r = 90, a = 0, rest = 15, under = 0 }, {}
   end,
   tick = function(c, dt)
@@ -1266,13 +1192,13 @@ W.condition("under_the_ice", {
     local prey, near
     local function look(s)
       local d = apart(s, b.x, b.y)
-      if d < HUNTS and (not near or d < near) and not K.area_at(c.areas, s.x, s.y) then prey, near = s, d end
+      if d < HUNTS and s.y < c.ends and (not near or d < near) and not K.area_at(c.areas, s.x, s.y) then prey, near = s, d end
     end
     K.cars(function(v) if v.maxHealth >= 300 then look(v) end end)
     K.everybody(function(s) if A.unit(s).monster or (A.unit(s).hp or 0) >= 400 then look(s) end end)
     if not prey then
       b.a = b.a + 0.3 * dt
-      b.x, b.y, b.under = max(420, min(player.endLine - 200, b.x + cos(b.a) * 25 * dt)), K.on_map(b.y + sin(b.a) * 25 * dt), 0
+      b.x, b.y, b.under = max(420, min(player.endLine - 200, b.x + cos(b.a) * 25 * dt)), max(60, min(c.ends - 60, b.y + sin(b.a) * 25 * dt)), 0
       return
     end
     b.a = math.atan2(prey.y - b.y, prey.x - b.x)

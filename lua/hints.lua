@@ -54,7 +54,8 @@ local HINTS = {
     fits = function() return #W.cards.hand("allied") > 0 end },
 }
 local WAIT = 3                  -- seconds from one hint to the next
-local shown, since = nil, 0     -- the hint he sees, and when the last one went
+local STAYS = 12                -- seconds a hint stays when he doesn't do what it says. The page of keys has them all
+local shown, since, came = nil, 0, 0     -- the hint he sees, when the last one went, and when this one came
 local function known() return W.records and W.records.setting("hints") or {} end
 function M.done(id)
   if known()[id] then return end
@@ -66,10 +67,11 @@ end
 --- The hint that is due, or nil.
 function M.now()
   if W.option("hints") == "off" or W.state.battle and W.state.battle.leaving or not QM.Hud then shown = nil return end
+  if shown and W.now() - came >= STAYS then M.done(shown.id) end
   if shown and not known()[shown.id] and shown.fits() then return shown end
   shown = nil
   if W.now() - since < WAIT then return end
-  for _, h in ipairs(HINTS) do if not known()[h.id] and h.fits() then shown = h return h end end
+  for _, h in ipairs(HINTS) do if not known()[h.id] and h.fits() then shown, came = h, W.now() return h end end
 end
 
 local RIGHT, FOOT, WIDE = 1226, 540, 400           -- the box over the cards, left of the signs at the edge of the screen
@@ -77,6 +79,7 @@ local function box(title, text)
   W.ui.theme(W.side("allied").army)
   local c, high = W.ui.colors, W.ui.height(text, WIDE - 30, 17) + 40
   local x, y = RIGHT - WIDE, FOOT - high
+  M.taken = { x, y, RIGHT, FOOT }
   g.setColor(0.04, 0.05, 0.05, 0.88)
   g.rectangle("fill", x, y, WIDE, high)
   W.ui.color(c.on)
@@ -119,6 +122,7 @@ end
 
 W.on("ready", function()
   QM.Camera.on_screen(function()
+    M.taken = nil                        -- where the box is, for the signs at the edge of the screen
     if not here() or W.state.result then return end
     draw_captions()
     local b = W.state.battle

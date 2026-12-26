@@ -33,6 +33,7 @@ local function spots(m, list, room)
   local out = {}
   for i, p in ipairs(list) do
     local x, y = m.free(m.along(m.side, p[1]), QM.Camera.height() * p[2], room)
+    if room then m.clear(x - room, y - room * 0.8, x + room, y + room * 0.8) end          -- a field of grain has no free spot
     out[i] = { x = x, y = y }
   end
   return out
@@ -57,7 +58,7 @@ local function send(g, o) W.orks.kit.send(g, o, 1e6) end
 local function keep_it(m, id, x, y, text, wins, loses)
   local made = m.park(m.side, id, m.free(x, y, 90))
   m.count("made", id)
-  m.add("survive", { id = "made", who = { made.id }, least = 1, seconds = m.minutes(m.tune.runs), text = text, wins = wins, loses = loses })
+  m.add("survive", { id = "made", who = { made.id }, name = made.name, least = 1, seconds = m.minutes(m.tune.runs), text = text, wins = wins, loses = loses })
 end
 
 -- Astra Militarum. --------------------------------------------------------------------------------------------------------
@@ -147,6 +148,10 @@ W.battle_type("the_big_push", {
   end,
   draw = function(m)
     local own, g, high = m.own, love.graphics, QM.Camera.height()
+    for _, id in ipairs(LINES) do
+      local z = m.zone(id)
+      for _, dy in ipairs({ -0.62, 0.62 }) do m.picture("bunker", z.x, z.y + dy * z.r, dir(m) == 1 and -math.pi / 2 or math.pi / 2, 0.75) end
+    end
     if own.stage > 3 then return end
     local x, w, d = own.x, m.tune.wide, dir(m)
     g.setColor(1, 0.35, 0.2, 0.14)
@@ -202,9 +207,9 @@ W.battle_type("count_the_living", {
   tune = T.count_the_living, strength = T.count_the_living.strength,
   deal = function(o, side, list) held(o, side, list, { 0.3, 0.4, 0.3 }) end,
   setup = function(m)
-    local list, all, rng = spots(m, RUINS), 0, W.rng("missions")
+    local list, all, rng = spots(m, RUINS, 90), 0, W.rng("missions")
     for _, p in ipairs(list) do
-      p.name, p.n = "Somebody is calling", m.tune.each - 2 + rng(3)
+      p.name, p.n, p.up = "Somebody is calling", m.tune.each - 2 + rng(3), 100
       all = all + p.n
     end
     m.own.who, m.own.home, m.own.all, m.own.hidden = {}, 0, all, all
@@ -217,6 +222,13 @@ W.battle_type("count_the_living", {
     })
     deadline(m, m.tune.minutes, { "Hold out until the shelling begins.", "Be gone before the shelling begins." },
       { "The shelling has begun, and hardly anybody got out.", "The shelling has begun, and most of the survivors are still there." })
+  end,
+  -- A heap of what was a house, and a hand that waves from it.
+  draw = function(m)
+    for i, p in ipairs(m.task("search").spots) do
+      m.picture("rubble", p.x, p.y, i * 1.3, 0.75)
+      if not p.done then W.conditions.kit.figure("conscript", nil, i % 3 + 1, "pinned", p.x + 8, p.y + 6, i + 0.25 * math.sin(W.now() * 3 + i)) end
+    end
   end,
   worked = function(m, t, i)
     local p, own = t.spots[i], m.own
@@ -270,10 +282,10 @@ W.battle_type("tank_column", {
   deal = function(o, side, list) held(o, side, list, { 0.3, 0.4, 0.3 }) end,
   setup = function(m)
     local middle, who, list = m.place(m.side, "road").y, {}, {}
-    for i = 1, m.tune.tanks do who[i] = m.park(m.side, pack(m, m.side).campaign.units.tank, m.along(m.side, 0.02) - dir(m) * (i - 1) * 210, middle).id end
+    for i = 1, m.tune.tanks do who[i] = m.park(m.side, pack(m, m.side).campaign.units.tank, m.along(m.side, 0.02) - dir(m) * (i - 1) * 250, middle).id end
     for i, share in ipairs(BLOCKS) do
       local x = m.along(m.side, share)
-      list[i] = { x = x, y = middle, name = i % 2 == 1 and "Mines" or "Wire" }
+      list[i] = { x = x, y = middle, up = 105, name = i % 2 == 1 and "Mines" or "Wire" }
       -- They lie in wait beside it, and nobody but a player moves them.
       local _, g = m.put(m.foe, { { pack(m, m.foe).roles.at, m.tune.hunters } }, m.free(x + dir(m) * 180, middle + (i % 2 == 1 and -260 or 260)))
       if m.machine(m.foe) and g then g.still = W.now() + 1e6 end
@@ -281,7 +293,7 @@ W.battle_type("tank_column", {
     m.add("work", { id = "road", spots = list, seconds = m.tune.clear, need = false,
       text = { "Clear the mines and the wire off the road before the tanks get there. Whatever is left costs you a tank.", "Keep them from clearing the road. Whatever is left on it costs them a tank." } })
     m.add("escort", {
-      id = "tanks", who = who, need = m.tune.need, place = "far", leaves = true, all = true, alone = "always", wait = m.minutes(m.tune.ready), name = "The end of the road", them = "Your tanks",
+      id = "tanks", who = who, need = m.tune.need, place = "far", leaves = true, all = true, alone = "always", wait = m.minutes(m.tune.ready), soon = "They set off in %s", name = "The end of the road", them = "Your tanks",
       text = { "Get at least three of your five tanks to the end of the road. Once they are on their way they don't stop for anybody.", "Stop at least three of their five tanks." },
       wins = { "Enough of the tanks are through.", "Enough of the enemy's tanks are through." },
       loses = { "Too few of the enemy's tanks are left.", "Too few of the tanks are left." },
@@ -304,28 +316,9 @@ W.battle_type("tank_column", {
     end
   end,
   draw = function(m)
-    local g = love.graphics
     for _, p in ipairs(m.task("road").spots) do
-      if not p.done then
-        for k = 0, 4 do
-          local y = p.y + (k - 2) * 24
-          if p.name == "Mines" then
-            local x = p.x + (k % 2) * 30 - 15
-            g.setColor(0.08, 0.08, 0.07)
-            g.circle("fill", x, y, 10)
-            g.setColor(0.42, 0.42, 0.3)
-            g.circle("fill", x, y, 8)
-            g.setColor(0.6, 0.2, 0.12)
-            g.circle("fill", x, y, 3)
-          else
-            g.setLineWidth(2)
-            g.setColor(0.13, 0.12, 0.11)
-            g.circle("line", p.x - 9, y, 15)
-            g.setColor(0.5, 0.48, 0.44)
-            g.circle("line", p.x + 7, y + 6, 14)
-          end
-        end
-      end
+      if not p.done and p.name == "Wire" then m.picture("road_wire", p.x, p.y) end
+      for k = 1, not p.done and p.name == "Mines" and 7 or 0 do m.picture("road_mine", p.x + k % 2 * 46 - 23, p.y + (k - 4) * 23, 0, 0.8) end
     end
   end,
 })
@@ -337,8 +330,8 @@ W.battle_type("burn_the_fields", {
   setup = function(m)
     local mine, theirs = spots(m, STORES, 70), {}
     for i, p in ipairs(mine) do
-      p.name = "Stores"
-      theirs[i] = { x = p.x, y = p.y, name = "Stores" }
+      p.name, p.up = "Stores", 85
+      theirs[i] = { x = p.x, y = p.y, up = 85, name = "Stores" }
     end
     m.add("work", {
       id = "burn", spots = mine, seconds = m.tune.burn, need = m.tune.need,
@@ -362,20 +355,8 @@ W.battle_type("burn_the_fields", {
     if t.side == "axis" then m.say(t.id == "burn" and "They have burnt some of the stores" or "The enemy has got some of the stores") end
   end,
   draw = function(m)
-    local g = love.graphics
     for i, p in ipairs(m.task("burn").spots) do
-      if m.own[i] ~= "take" then
-        local burnt = m.own[i] == "burn"
-        for k = 0, 5 do
-          local x, y = p.x + (k % 3 - 1) * 40 - 17, p.y + math.floor(k / 3) * 34 - 32
-          g.setColor(0.09, 0.08, 0.06)
-          g.rectangle("fill", x - 2, y - 2, 38, 32)
-          if burnt then g.setColor(0.15, 0.13, 0.12) elseif k % 2 == 0 then g.setColor(0.72, 0.6, 0.3) else g.setColor(0.6, 0.52, 0.36) end
-          g.rectangle("fill", x, y, 34, 28)
-          g.setColor(0, 0, 0, 0.25)
-          g.rectangle("fill", x + 15, y, 4, 28)
-        end
-      end
+      if m.own[i] ~= "take" then m.picture(m.own[i] == "burn" and "food_stores_burnt" or "food_stores", p.x, p.y) end
     end
   end,
 })
@@ -441,16 +422,16 @@ W.battle_type("loot_run", {
     for i = 1, m.tune.trukks do m.park(m.side, m.carrier(W.side(m.side).army), m.along(m.side, 0.02), middle + (i * 2 - m.tune.trukks - 1) * 90) end
     for i, p in ipairs(spots(m, LOOT)) do
       ids[i] = "loot" .. i
-      m.add_item({ id = ids[i], name = "Loot", x = p.x, y = p.y })
+      m.add_item({ id = ids[i], name = "Some loot", x = p.x, y = p.y })
     end
     m.own.speed = {}
     m.add("carry", {
-      id = "loot", items = ids, place = "edge", name = "Your edge of the map",
+      id = "loot", items = ids, good = m.tune.need, place = "edge", name = "Your edge of the map",
       text = { "Grab the loot and get it off your own edge of the map. Six crates make it a good run, and every one more is yours. Whoever carries more is slower.",
         "They are after your loot. Don't let them get six crates off their edge of the map." },
       wins = { "You got away with all of it.", "They got away with all of your loot." },
     })
-    m.add("survive", { id = "time", seconds = m.minutes(m.tune.minutes), least = 0, text = { "Then the rest of their army is here.", "Then the rest of your army is here." } })
+    m.add("survive", { id = "time", seconds = m.minutes(m.tune.minutes), least = 0, text = { "Be gone before the rest of their army is here.", "Hold out until the rest of your army is here." } })
   end,
   done = function(m, t) if t.id == "time" then finish_run(m) end end,
   tick = function(m)
@@ -515,7 +496,7 @@ W.battle_type("krump_da_boss", {
     for _, side in ipairs({ m.side, m.foe }) do
       local other = W.army.by_id(own.boss[W.other(side)])
       m.add("kill", {
-        id = "krump_" .. side, side = side, who = { other.id }, name = other.name,
+        id = "krump_" .. side, side = side, who = { other.id }, name = other.name, unmarked = true,
         text = { "Beat " .. other.name .. " in the ring. The last boss standing wins.", "Keep " .. other.name .. " on his feet, or you aren't in charge any more." },
         wins = { other.name .. " is down, and everybody saw it.", other.name .. " is down. The other one is in charge now." },
       })
@@ -538,9 +519,11 @@ W.battle_type("krump_da_boss", {
           local a = (side == "allied" and math.pi or 0) + ((i % 5) - 2) * 0.45
           if g.kind == "mob" then
             send(g, { x = ring.x, y = ring.y })
-            if g.mob then g.mob.ring = { x = ring.x, y = ring.y, r = ring.r + 45 + (i % 3) * 40 } end
+            g.watches = ring.r + 45 + (i % 3) * 40
           else send(g, { x = ring.x + math.cos(a) * (ring.r + 130), y = ring.y + math.sin(a) * (ring.r + 130), face = math.deg(a) + 180 }) end
         end
+        -- Whatever they have been up to among themselves, they stand round the ring again, and not in it.
+        if type(g.watches) == "number" and g.mob and not g.mob.ring then g.mob.ring = { x = ring.x, y = ring.y, r = g.watches } end
       end
       if m.machine(side) and W.now() >= own.next[side] then jump_in(m, side) end
       local j = own.joiner[side]
@@ -569,13 +552,24 @@ W.battle_type("krump_da_boss", {
       g.setColor(i % 2 == 0 and 0.65 or 0.42, i % 2 == 0 and 0.2 or 0.38, i % 2 == 0 and 0.12 or 0.33)
       g.circle("fill", x, y, 7)
     end
-    for _, side in ipairs({ "allied", "axis" }) do
+  end,
+  -- Who is who and how they are doing, above the ring, and a circle round either of them.
+  above = function(m)
+    local g, ring, font = love.graphics, m.own.ring, W.ui.font(18, true)
+    g.setFont(font)
+    for i, side in ipairs({ "allied", "axis" }) do
       local s = boss(m, side)
       if s then
-        g.setColor(0, 0, 0, 0.75)
-        g.rectangle("fill", s.x - 42, s.y - 62, 84, 10)
+        local x, y = ring.x - 190 + (i - 1) * 200, math.max(60, ring.y - ring.r - 74)
+        g.setColor(0.05, 0.05, 0.06, 0.85)
+        g.rectangle("fill", x, y, 180, 46)
         g.setColor(W.colours[side])
-        g.rectangle("fill", s.x - 40, s.y - 60, 80 * s.health / s.maxHealth, 6)
+        g.printf(s.name, x, y + 4, 180, "center")
+        g.rectangle("line", x, y, 180, 46)
+        g.rectangle("fill", x + 8, y + 30, 164 * math.max(0, s.health) / s.maxHealth, 9)
+        g.setLineWidth(3)
+        g.circle("line", s.x, s.y, 36)
+        g.setLineWidth(1)
       end
     end
   end,
@@ -599,12 +593,12 @@ W.battle_type("build_it_bigger", {
     g.name, g.still = "Da Meks", W.now() + 1e6
     for i, p in ipairs(spots(m, { { 0.2, 0.25 }, { 0.22, 0.75 }, { 0.36, 0.15 }, { 0.38, 0.85 }, { 0.62, 0.15 }, { 0.64, 0.85 }, { 0.75, 0.3 }, { 0.75, 0.7 } })) do
       ids[i] = "part" .. i
-      m.add_item({ id = ids[i], name = "A part", x = p.x, y = p.y })
+      m.add_item({ id = ids[i], name = "A part", picture = "machine_part", x = p.x, y = p.y })
     end
     m.add("carry", { id = "parts", items = ids, need = m.tune.need, place = { x = m.own.x, y = m.own.y, r = m.tune.near }, name = "The Meks",
       text = { "Bring your Meks five parts.", false } })
     m.add("work", {      -- without spots: tick counts in hundredths
-      id = "build", spots = {}, seconds = 1, need = 100,
+      id = "build", spots = {}, seconds = 1, need = 100, percent = true,
       text = { "Keep the enemy off the Meks until the machine is finished. They can only build as far as the parts reach.", "Their Meks are building something large. Get in among them, and it doesn't go on." },
     })
     m.add("survive", { id = "meks", who = who, least = 1, text = { "Keep at least one of them alive.", "Or get rid of the Meks." },
@@ -633,17 +627,23 @@ W.battle_type("build_it_bigger", {
   draw = function(m)
     if m.task("build").state ~= "open" then return end
     local g, own = love.graphics, m.own
-    g.setColor(0.1, 0.08, 0.06)
-    g.rectangle("fill", own.x - 64, own.y - 46, 128, 92)
-    g.setLineWidth(4)
-    g.setColor(0.45, 0.4, 0.33)
-    g.rectangle("line", own.x - 58, own.y - 40, 116, 80)
-    g.line(own.x - 58, own.y - 40, own.x + 58, own.y + 40)
-    g.line(own.x - 58, own.y + 40, own.x + 58, own.y - 40)
-    -- Plate after plate.
-    for i = 0, math.floor(own.worked * 12) - 1 do
-      g.setColor(i % 3 == 0 and 0.62 or 0.38, i % 3 == 0 and 0.2 or 0.36, i % 3 == 0 and 0.12 or 0.32)
-      g.rectangle("fill", own.x - 56 + (i % 4) * 28, own.y - 38 + math.floor(i / 4) * 26, 26, 24)
+    -- As much of the machine as there is, over the shape of the rest.
+    local army = pack(m, m.side)
+    local id = army.campaign.units.machine
+    local body, k = W.looks.vehicle(army.id, id, W.side(m.side).origin).images.Body, W.vehicles.unit({ wh = { unit = id } }).scale
+    local w, h = body:getPixelDimensions()
+    g.setColor(0, 0, 0, 0.35)
+    g.rectangle("fill", own.x - 100, own.y - 80, 200, 160)
+    for i = -1, 1, 2 do          -- trestles
+      g.setColor(0.09, 0.08, 0.07)
+      g.rectangle("fill", own.x - 104, own.y + i * 62 - 8, 208, 16)
+      g.setColor(0.46, 0.35, 0.22)
+      g.rectangle("fill", own.x - 102, own.y + i * 62 - 6, 204, 12)
+    end
+    for pass = 1, 2 do
+      local part = pass == 1 and 1 or own.worked
+      if pass == 1 then g.setColor(0.12, 0.11, 0.1, 0.8) else g.setColor(1, 1, 1) end
+      if part > 0 then g.draw(body, g.newQuad(0, h * (1 - part), w, h * part, w, h), own.x, own.y, m.side == "allied" and -math.pi / 2 or math.pi / 2, k, k, w / 2, h / 2 - h * (1 - part)) end
     end
     if own.busy and W.now() * 6 % 1 < 0.5 then
       g.setColor(1, 0.9, 0.5)
@@ -674,14 +674,15 @@ W.battle_type("race", {
     for k, side in ipairs({ m.side, m.foe }) do
       local who = {}
       for i, id in ipairs(racers(W.side(side).army, m.tune.racers)) do
-        local v = m.park(side, id, m.along(m.side, 0) - dir(m) * (i - 1) * 170, middle + (k == 1 and -65 or 65))
+        local v = m.park(side, id, m.along(m.side, 0) - dir(m) * (i - 1) * 170, middle + (k == 1 and -80 or 80))
         v.rotation, who[i] = m.side == "allied" and -math.pi / 2 or math.pi / 2, v.id
+        v.wh.post, v.wh.there = { x = v.x, y = v.y, a = v.rotation }, true          -- not to whoever stands beside it
         W.groups.of(v).still = m.own.go
         v.maxHealth = v.maxHealth * m.tune.tough      -- they start so close together that the first blast would decide it
         v.health = v.maxHealth
       end
       m.add("escort", {
-        id = "race_" .. side, side = side, who = who, need = m.tune.need, place = far, leaves = true, alone = m.machine(side) and "always" or nil, wait = m.tune.ready, name = "The finish", them = "Your racers",
+        id = "race_" .. side, side = side, who = who, need = m.tune.need, place = far, leaves = true, alone = m.machine(side) and "always" or nil, wait = m.tune.ready, soon = "The race starts in %s", name = "The finish", them = "Your racers",
         text = { "Get two of your three racers to the far edge of the map first. You're allowed to shoot at the others.", "They win if two of theirs are there first." },
         wins = { "Yours were first.", "Theirs were first." },
         loses = { "They have too few racers left.", "You have too few racers left." },
@@ -797,7 +798,7 @@ W.battle_type("root_the_towers", {
     local ids = {}
     for i, p in ipairs(spots(m, { { 0.36, 0.2 }, { 0.5, 0.5 }, { 0.36, 0.8 } }, 80)) do
       ids[i] = "tower" .. i
-      m.add_thing({ id = ids[i], name = "Tower " .. i, side = m.side, x = p.x, y = p.y, r = 105, health = m.tune.health, grown = 0 })
+      m.add_thing({ id = ids[i], name = "Tower " .. i, side = m.side, x = p.x, y = p.y, r = 105, up = 125, health = m.tune.health, grown = 0 })
     end
     m.add("work", {      -- without spots: tick counts those that are fully grown
       id = "grow", spots = {}, seconds = 1, need = m.tune.need,
@@ -833,29 +834,10 @@ W.battle_type("root_the_towers", {
   end,
   broken = function(m, t) m.say(t.side == "allied" and "One of your towers is gone" or "One of their towers is gone") end,
   draw = function(m)
-    local g = love.graphics
-    for _, id in ipairs(m.task("towers").things) do
+    for i, id in ipairs(m.task("towers").things) do
       local t = m.thing(id)
-      local k = t.gone and 0.5 or 0.45 + 0.55 * t.grown
-      for i = 1, 7 do
-        local a = i * 0.9 + t.x
-        g.setLineWidth(9 * k)
-        if t.gone then g.setColor(0.12, 0.1, 0.1) else g.setColor(0.3, 0.16, 0.24) end
-        g.line(t.x, t.y, t.x + math.cos(a) * 60 * k, t.y + math.sin(a) * 40 * k, t.x + math.cos(a + 0.3) * 105 * k, t.y + math.sin(a + 0.3) * 72 * k)
-      end
-      if not t.gone then
-        -- Ring over ring, narrower towards the top.
-        for i = 0, 5 do
-          local r = (50 - i * 6) * k
-          g.setColor(0.24 + i * 0.05, 0.13 + i * 0.035, 0.2 + i * 0.03)
-          g.ellipse("fill", t.x, t.y - i * 17 * k, r, r * 0.72)
-          g.setColor(0.62, 0.5, 0.36)
-          g.ellipse("fill", t.x - r * 0.55, t.y - i * 17 * k + r * 0.3, 4 * k, 5 * k)
-          g.ellipse("fill", t.x + r * 0.55, t.y - i * 17 * k + r * 0.3, 4 * k, 5 * k)
-        end
-        g.setColor(0.7, 0.85, 0.3, 0.6 + 0.3 * math.sin(W.now() * 2 + t.x))
-        g.ellipse("fill", t.x, t.y - 88 * k, 12 * k, 9 * k)
-      end
+      if t.gone then m.picture("spore_tower_dead", t.x, t.y, i)
+      else m.picture("spore_tower", t.x, t.y, i, 0.45 + 0.55 * t.grown + 0.015 * math.sin(W.now() * 2 + t.x)) end
     end
   end,
 })
@@ -863,7 +845,7 @@ W.battle_type("root_the_towers", {
 -- Vanguard. Three hunters and nobody else, whatever the force was. Once they have been found, the call for help takes a moment.
 local HUNTERS = { lictor = true, neurolictor = true, genestealer = true, von_ryans_leaper = true }
 W.battle_type("vanguard", {
-  tune = T.vanguard, strength = T.vanguard.strength,
+  tune = T.vanguard, strength = T.vanguard.strength, night = true,
   deal = function(o, side, list)
     if side ~= o.side then return held(o, side, list, { 0.3, 0.4, 0.3 }) end
     local own = {}
@@ -880,7 +862,7 @@ W.battle_type("vanguard", {
     end
     m.add("sneak", { id = "unseen", text = { "Stay out of their sight. Nobody there sees what is behind him.", false } })
     m.add("kill", {
-      id = "officers", who = who,
+      id = "officers", who = who, name = "Officer",
       text = { "Kill the three officers before anybody can call for help. Your hunters need only a few blows for an officer.", "Something is hunting your three officers. Keep one of them alive until help comes, or find the hunters." },
       wins = { "The last officer is dead, and nobody has called for help.", "Your last officer is dead, and nobody has called for help." },
     })
@@ -949,7 +931,7 @@ W.battle_type("birth", {
   setup = function(m)
     local p = m.place(m.side, "second")
     local x, y = m.free(p.x, p.y, 110)
-    m.add_thing({ id = "womb", name = "The creature", side = m.side, x = x, y = y, r = 125, health = m.tune.health })
+    m.add_thing({ id = "womb", name = "The creature", side = m.side, x = x, y = y, r = 125, up = 115, health = m.tune.health })
     m.add("survive", {
       id = "hatch", seconds = m.minutes(m.tune.minutes), least = 0,
       text = { "Protect the creature until it hatches. Then it is yours to lead.", "It hatches when this has run out." },
@@ -973,37 +955,9 @@ W.battle_type("birth", {
     m.say(m.side == "allied" and "It has hatched, and it is yours" or "It has hatched")
   end,
   draw = function(m)
-    local g, e, t = love.graphics, m.thing("womb"), m.task("hatch")
-    local k = 0.75 + 0.25 * math.min(1, t.got / t.seconds)
-    local beat = 1 + 0.025 * math.sin(W.now() * (1.5 + 3 * k))
-    for i = 1, 10 do
-      local a = i * 0.628
-      g.setLineWidth(7)
-      g.setColor(0.25, 0.13, 0.18)
-      g.line(e.x + math.cos(a) * 60 * k, e.y + math.sin(a) * 45 * k, e.x + math.cos(a + 0.15) * 125 * k, e.y + math.sin(a + 0.15) * 95 * k)
-    end
-    if e.gone then
-      g.setColor(0.2, 0.12, 0.13)
-      g.ellipse("fill", e.x, e.y, 84 * k, 62 * k)
-      g.setColor(0.07, 0.04, 0.05)
-      g.ellipse("fill", e.x, e.y, 58 * k, 40 * k)
-      return
-    end
-    g.setColor(0.28, 0.14, 0.2)
-    g.ellipse("fill", e.x, e.y, 92 * k * beat, 70 * k * beat)
-    g.setColor(0.55, 0.32, 0.3)
-    g.ellipse("fill", e.x - 6, e.y - 7, 78 * k * beat, 57 * k * beat)
-    g.setColor(0.75, 0.52, 0.36, 0.7)
-    g.ellipse("fill", e.x - 14, e.y - 14, 48 * k * beat, 32 * k * beat)
-    -- What is inside, larger from minute to minute.
-    g.setColor(0.2, 0.08, 0.12, 0.8)
-    g.ellipse("fill", e.x - 6, e.y - 6, 44 * k * k, 25 * k * k)
-    g.ellipse("fill", e.x + 30 * k, e.y - 10, 18 * k * k, 13 * k * k)
-    for i = 0, 2 do
-      g.setLineWidth(5)
-      g.setColor(0.35, 0.18, 0.24)
-      g.arc("line", "open", e.x - 50 * k + i * 24 * k, e.y, 60 * k, -1.1, 1.1)
-    end
+    local e, t = m.thing("womb"), m.task("hatch")
+    local k = 0.75 + 0.25 * math.min(1, t.got / t.seconds)          -- larger from minute to minute
+    m.picture(e.gone and "womb_empty" or "womb", e.x, e.y, 0, e.gone and k or k + 0.02 * math.sin(W.now() * (1.5 + 3 * k)))
   end,
 })
 

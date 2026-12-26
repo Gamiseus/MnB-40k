@@ -4,7 +4,7 @@ local W = MnB40k
 -- The numbers. strength: how many times its points the machine brings when the task is its own, and when it is the player's.
 -- Minutes are those of a battle of 600 points, and a smaller one has less time (m.minutes). Shares are of the force that is there.
 local T = {
-  retrieve = { strength = { 1, 1 }, search = 6 },
+  retrieve = { strength = { 1, 1 }, search = 6, slower = 45 },
   sabotage = { strength = { 1, 0.8 }, minutes = 14, need = 4, health = 220, near = 900, every = 0.6, parties = 3, held = { 0.25, 0.15, 0.15 } },
   demolition = { strength = { 1.1, 0.9 }, minutes = 14, plant = 6, remove = 6, fuse = 1.6, need = 2, held = { 0.45, 0.25, 0.3 } },
   seal = { strength = { 1.1, 0.3 }, minutes = 15, close = 7, every = 140, party = 5, least = 0.2, held = { 0.4, 0.3, 0.3 } },
@@ -19,25 +19,40 @@ local function spots(m, list, room)
   local out = {}
   for i, p in ipairs(list) do
     local x, y = m.free(m.along(m.side, p[1]), QM.Camera.height() * p[2], room)
+    if room then m.clear(x - room, y - room * 0.8, x + room, y + room * 0.8) end          -- a field of grain has no free spot
     out[i] = { x = x, y = y }
   end
   return out
+end
+-- Things that lie at spots, for a type's draw: pictures by their place in the list, or one for all of them.
+local function lie(m, list, pictures, burnt)
+  for i, p in ipairs(list) do
+    if not (p.done and burnt == false) then m.picture(p.done and burnt or type(pictures) == "table" and pictures[i] or pictures, p.x, p.y) end
+  end
 end
 local function deadline(m, text, wins)
   return m.add("survive", { id = "time", side = m.foe, seconds = m.minutes(m.tune.minutes) + 60 * m.mod("time", m.side), least = 0, text = text, wins = wins })
 end
 
--- Retrieve. Five places where it can be, and only one of them is right. Whoever searches one, both sides know what was there.
+-- Retrieve. Five places where it can be, and only one of them is right: one of the three halfway, or it would be home before the other
+-- side has met anybody. Whoever searches one, both sides know what was there. The case is heavy, so he can be caught.
+QM.Buffs.define(W.id("heavy_case"), { name = "Carrying the find", move_bonus = -T.retrieve.slower, time = 1.2, stack = false })
 W.battle_type("retrieve", {
   tune = T.retrieve, strength = T.retrieve.strength,
   setup = function(m)
-    local at = spots(m, { { 0.35, 0.2 }, { 0.5, 0.82 }, { 0.5, 0.5 }, { 0.5, 0.18 }, { 0.65, 0.8 } })
-    m.own.at, m.own.right = at, W.rng("missions")(#at)
+    local at = spots(m, { { 0.35, 0.2 }, { 0.5, 0.82 }, { 0.5, 0.5 }, { 0.5, 0.18 }, { 0.65, 0.8 } }, 80)
+    m.own.at, m.own.right = at, 1 + W.rng("missions")(3)
     for _, side in ipairs({ m.side, m.foe }) do
       local list = {}
-      for i, p in ipairs(at) do list[i] = { x = p.x, y = p.y, name = "It may be here" } end
+      for i, p in ipairs(at) do list[i] = { x = p.x, y = p.y, up = 90, name = "It may be here" } end
       m.add("work", { id = "search_" .. side, side = side, spots = list, need = false, seconds = m.tune.search, text = { "Search the marked places before the enemy does. What you are looking for is in one of them.", false } })
     end
+  end,
+  draw = function(m) lie(m, m.own.at, "food_stores") end,
+  tick = function(m)
+    local find = m.item("find")
+    local s = find and find.by and W.army.by_id(find.by)
+    if s then QM.Buffs.give(s, W.id("heavy_case")) end
   end,
   worked = function(m, t, i)
     local other = m.task("search_" .. W.other(t.side))
@@ -45,11 +60,11 @@ W.battle_type("retrieve", {
     if i ~= m.own.right then return t.side == "allied" and m.say("There is nothing here") end
     m.close(t, "done")
     m.close(other, "done")
-    m.add_item({ id = "find", name = "The find", x = m.own.at[i].x, y = m.own.at[i].y })
+    m.add_item({ id = "find", name = "The find", picture = "order_case", x = m.own.at[i].x, y = m.own.at[i].y })
     for _, side in ipairs({ m.side, m.foe }) do
       m.add("carry", {
         id = "carry_" .. side, side = side, items = { "find" }, place = "edge", name = "Your edge of the map",
-        text = { "Carry it off your own edge of the map before the enemy carries it off his.", false },
+        text = { "Carry it off your own edge of the map before the enemy carries it off his. It's heavy, so whoever has it is slow.", false },
         wins = { "You have got what you came for.", "The enemy has got what you came for." },
       })
     end
@@ -58,7 +73,7 @@ W.battle_type("retrieve", {
 
 -- Sabotage. A part of the defenders waits, and comes to whichever target somebody is close to.
 local TARGETS = { { 0.25, 0.22 }, { 0.3, 0.78 }, { 0.5, 0.2 }, { 0.5, 0.8 }, { 0.72, 0.22 }, { 0.75, 0.78 } }
-local STOCK = { { "Fuel tank", "tanker", "tankerDestroyed" }, { "Supply dump", "supplyDepot", "supplyDepotDestroyed" } }
+local STOCK = { { "Fuel tank", "wh_map_fuel_tank", "wh_map_fuel_tank_burst", 6, 2.6 }, { "Supply dump", "wh_map_food_stores", "wh_map_food_stores_burnt", 6 } }
 W.battle_type("sabotage", {
   tune = T.sabotage, strength = T.sabotage.strength,
   deal = function(o, side, list)
@@ -74,7 +89,8 @@ W.battle_type("sabotage", {
     for i, p in ipairs(spots(m, TARGETS, 110)) do
       local what = STOCK[i % 2 + 1]
       ids[i] = "target" .. i
-      m.add_thing({ id = ids[i], name = what[1], side = m.foe, x = p.x, y = p.y, r = 130, health = m.tune.health, image = what[2], destroyed = what[3], cover = { shape = "box", value = 50, width = 170, length = 170 } })
+      m.add_thing({ id = ids[i], name = what[1], side = m.foe, x = p.x, y = p.y, r = 130, health = m.tune.health, up = 115,
+        image = what[2], destroyed = what[3], size = what[4], wreck = what[5], cover = { shape = "box", value = 50, width = 170, length = 170 } })
     end
     m.add("destroy", {
       id = "targets", things = ids, need = m.tune.need,
@@ -123,7 +139,7 @@ W.battle_type("demolition", {
     local list = {}
     for i, d in ipairs({ { -330, -60 }, { 0, 90 }, { 330, -60 } }) do
       local x, y = m.free(at.x + d[1], at.y + d[2])
-      list[i] = { x = x, y = y, name = "Charge" }
+      list[i] = { x = x, y = y, name = "Set a charge" }
     end
     m.add("work", {      -- without spots: a charge that goes off counts for it
       id = "blast", spots = {}, seconds = 1, need = m.tune.need,
@@ -131,7 +147,7 @@ W.battle_type("demolition", {
       wins = { "The place is gone.", "The enemy has blown the place up." },
     })
     m.add("work", { id = "plant", spots = list, need = false, seconds = m.tune.plant, text = { "Stay at a marked place to set a charge there.", false } })
-    m.add("work", { id = "remove", side = m.foe, spots = {}, need = false, seconds = m.tune.remove, text = { "Stay at a charge to take it away.", "The enemy can take a charge away. Keep him off." } })
+    m.add("work", { id = "remove", side = m.foe, spots = {}, need = false, seconds = m.tune.remove, text = { false, false } })
     deadline(m, { "Hold out until they give up.", "Be done before the rest of their army is here." },
       { "They have given up, and the place still stands.", "The rest of their army is here, and the place still stands." })
   end,
@@ -142,6 +158,7 @@ W.battle_type("demolition", {
       table.insert(remove.spots, { x = p.x, y = p.y, name = "Charge", place = i, at = W.now() + m.minutes(m.tune.fuse) })
       if not m.own.known then
         m.own.known = true
+        remove.text = { "Stay at a charge to take it away.", "The enemy can take a charge away. Keep him off." }
         m.call(m.foe, "planted")
       end
       m.say(t.side == "allied" and "The charge is set" or "They have set a charge")
@@ -162,6 +179,7 @@ W.battle_type("demolition", {
       end
     end
   end,
+  draw = function(m) lie(m, m.task("remove").spots, "blasting_charge", false) end,
 })
 
 -- Seal. More of them come out of every tunnel that is still open.
@@ -240,6 +258,10 @@ W.battle_type("rescue", {
     })
     deadline(m, { "Hold out until the prisoners are moved.", "Be gone before the prisoners are moved." }, { "The prisoners have been moved, and you still have them.", "The prisoners have been moved somewhere else." })
   end,
+  draw = function(m)
+    local t = m.task("prisoners")
+    m.picture("pen", t.x, t.y, 0, 1.15)
+  end,
   freed = function(m)
     for _, id in ipairs(m.task("prisoners").who) do
       local s = W.army.by_id(id)
@@ -266,7 +288,7 @@ W.battle_type("scavenge", {
         wins = { "You have carried off more crates than the enemy.", "The enemy has carried off more crates than you." },
       })
     end
-    m.add("survive", { id = "time", seconds = m.minutes(m.tune.minutes), least = 0, text = { "Until then you can fetch more.", "Until then you can fetch more." } })
+    m.add("survive", { id = "time", seconds = m.minutes(m.tune.minutes), least = 0, text = { "When this has run out, whoever has more crates wins.", "When this has run out, whoever has more crates wins." } })
   end,
   tick = function(m)
     local mine, theirs = m.task("loot_" .. m.side).got, m.task("loot_" .. m.foe).got
@@ -290,7 +312,7 @@ local fired = {}                       -- the last shot of each turret: x, y, wh
 W.battle_type("power_struggle", {
   tune = T.power_struggle, strength = T.power_struggle.strength,
   setup = function(m)
-    for i, id in ipairs(GENERATORS) do m.add_zone({ id = id, name = "Generator " .. i, at = id, take = m.tune.take }) end
+    for i, id in ipairs(GENERATORS) do m.add_zone({ id = id, name = "Generator " .. i, at = id, take = m.tune.take, up = 135 }) end
     for _, side in ipairs({ m.side, m.foe }) do
       m.add("hold", {
         id = "power_" .. side, side = side, zones = GENERATORS, need = m.tune.need, seconds = m.minutes(m.tune.minutes),
@@ -344,39 +366,35 @@ W.battle_type("power_struggle", {
         g.setColor(mine and 0.45 or 1, mine and 0.78 or 0.62, mine and 1 or 0.25, 0.1)
         g.circle("fill", z.x, z.y, m.tune.light)
       end
+      -- The turret beside its generator.
+      local x = z.x + 95
+      local a = shot and math.atan2(shot.y - z.y, shot.x - x) or 0
       if new then
         g.setColor(1, 0.9, 0.5, 0.9)
         g.setLineWidth(2)
-        g.line(z.x, z.y, shot.x, shot.y)
+        g.line(x + math.cos(a) * 55, z.y + math.sin(a) * 55, shot.x, shot.y)
       end
-      g.setColor(0.1, 0.1, 0.1)
-      g.circle("fill", z.x, z.y, 34)
-      g.setColor(0.4, 0.41, 0.38)
-      g.circle("fill", z.x, z.y, 29)
-      g.push()
-      g.translate(z.x, z.y)
-      g.rotate(shot and math.atan2(shot.y - z.y, shot.x - z.x) or 0)
-      g.setColor(0.12, 0.12, 0.12)
-      g.rectangle("fill", 0, -9, 56, 6)
-      g.rectangle("fill", 0, 3, 56, 6)
-      g.pop()
-      if on then g.setColor(0.5, 1, 0.5) else g.setColor(0.5, 0.15, 0.1) end
-      g.circle("fill", z.x - 21, z.y, 5)
+      m.picture("generator", z.x - 15, z.y)
+      m.picture("turret_foot", x, z.y)
+      m.picture("turret_guns", x, z.y, a)
+      if on then g.setColor(0.4, 1, 0.45) else g.setColor(0.55, 0.12, 0.08) end
+      g.circle("fill", z.x - 15, z.y, 9)
     end
   end,
 })
 
 -- Reconnaissance. A look from a distance is enough, whoever stands there.
+local SEEN = { "gun_pit", "food_stores", "vox_mast", "camp_tents", "command_post" }
 W.battle_type("reconnaissance", {
-  tune = T.reconnaissance, strength = T.reconnaissance.strength,
+  tune = T.reconnaissance, strength = T.reconnaissance.strength, night = true,
   deal = function(o, side, list)
     if side ~= o.foe then return end
     local h = o.tune.held
     o.share(list, { { h[1], from = o.name(o.side, "second") }, { h[2], from = o.name(o.side, "third") }, { h[3], from = o.name(o.side, "first") }, { h[4], call = "alarm" } })
   end,
   setup = function(m)
-    local list, names = spots(m, { { 0.3, 0.22 }, { 0.42, 0.8 }, { 0.6, 0.2 }, { 0.68, 0.78 }, { 0.85, 0.5 } }), { "Their guns", "Their stores", "Their vox mast", "Their camp", "Their headquarters" }
-    for i, p in ipairs(list) do p.name = names[i] end
+    local list, names = spots(m, { { 0.3, 0.22 }, { 0.42, 0.8 }, { 0.6, 0.2 }, { 0.68, 0.78 }, { 0.85, 0.5 } }, 90), { "Their guns", "Their stores", "Their vox mast", "Their camp", "Their headquarters" }
+    for i, p in ipairs(list) do p.name, p.up = names[i], 110 end
     m.add("sneak", { id = "unseen", tracks = true, text = { "Nobody has to know that you were here. Stay out of their sight, and don't shoot.", false } })
     m.add("work", {
       id = "look", spots = list, r = m.tune.near, open = true, seconds = m.tune.look,
@@ -387,6 +405,11 @@ W.battle_type("reconnaissance", {
       loses = { "Too few of their scouts are left to bring anything home.", "Too few of your scouts are left to bring anything home." },
     })
     deadline(m, { "Keep them from it until it gets light.", "Be back before it gets light." }, { "It is light, and they know nothing.", "It got light before you were back." })
+  end,
+  draw = function(m)
+    local list = m.task("look").spots
+    lie(m, list, SEEN)
+    m.picture("field_gun", list[1].x + (m.side == "allied" and -20 or 20), list[1].y, m.side == "allied" and math.pi or 0)
   end,
   tick = function(m)
     m.count("found", m.task("look").got)

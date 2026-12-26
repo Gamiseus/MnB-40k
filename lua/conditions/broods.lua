@@ -365,7 +365,7 @@ W.condition("capillary_towers", {
     local pays = c.next <= 0
     if pays then c.next = TOWER.every end
     for _, t in ipairs(c.towers) do
-      if t.hp > 0 then
+      if not t.box then
         for _, side in ipairs(K.SIDES) do
           if tyranids(side) then
             if pays then W.cards.gain(side, 1, t.x, t.y) c.fed = c.fed + 1 end
@@ -385,16 +385,13 @@ W.condition("capillary_towers", {
   sky = function(c)
     for _, t in ipairs(c.towers or {}) do
       if t.box then
+        K.fill({ box = { t.box[1] - 4, t.box[2], t.box[3] + 4, t.box[4] } }, { 0.09, 0.05, 0.08 })
         K.fill({ box = t.box }, { 0.36, 0.2, 0.24 })
         g.setColor(0.55, 0.32, 0.36)
-        for y = t.box[2] + 15, t.box[4], 30 do g.rectangle("fill", t.box[1] + 6, y, TOWER.wide * 2 - 12, 9) end
+        for y = t.box[2] + 15, t.box[4] - 9, 30 do g.rectangle("fill", t.box[1] + 6, y, TOWER.wide * 2 - 12, 9) end
+        W.missions.picture("spore_tower_dead", t.x, t.y, t.x)
       else
-        g.setColor(0, 0, 0, 0.35)
-        g.ellipse("fill", t.x + 18, t.y + 22, 46, 34)
-        K.fill({ x = t.x, y = t.y, r = 44 }, { 0.36, 0.2, 0.24 })
-        K.fill({ x = t.x, y = t.y - 6, r = 30 }, { 0.55, 0.32, 0.36 })
-        g.setColor(0.6, 0.85, 0.3, 0.6 + 0.3 * sin(W.now() * 2 + t.x))
-        g.circle("fill", t.x, t.y - 8, 14)
+        W.missions.picture("spore_tower", t.x, t.y, 0.04 * sin(W.now() + t.x), 0.75 + 0.02 * sin(W.now() * 2 + t.x))
       end
     end
   end,
@@ -671,7 +668,7 @@ W.condition("synaptic_static", {
   end,
 })
 K.button("synaptic_static", {
-  label = "LISTEN / STOP", text = "Your vox operator listens in on the swarm. You see its synapse creatures, and he loses morale until you press this again.", times = 1e9,
+  label = "Listen or stop", text = "Your vox operator listens in on the swarm. You see its synapse creatures, and he loses morale until you press this again.", times = 1e9,
   run = function(c)
     if not operator() then return K.tell("You have no vox operator left") end
     c.listens = not c.listens or nil

@@ -98,7 +98,7 @@ local function draw_line(data, line)
     g.rectangle("fill", lx + 4, ly + 4, 7, lh - 8)
     UI.title(f.name, lx + 22, ly + 4, 250, 18, data.front == f.id and c.on or nil)
     UI.text(OWNERS[own.owner], lx + lw - 100, ly + 5, 90, 16, side_colour(own.owner), "right")
-    local note = own.lost and own.lost[1] and "He has " .. R.card(own.lost[1]).name or own.held and (own.held == "you" and "You start with the middle sector" or "He starts with the middle sector") or "Nobody holds the middle sector"
+    local note = own.lost and own.lost[1] and "He has " .. R.card(own.lost[1]).name or own.held and (own.held == "you" and "You start with the middle sector" or "He starts with the middle sector") or R.FRONTS[f.id].roads == 1 and "1 road for the carriers" or R.FRONTS[f.id].roads .. " roads for the carriers"
     UI.text(note, lx + 22, ly + 28, can and 295 or 380, 15, c.label)
     if can then UI.text(line.turn == "you" and "Attack" or "He attacks", lx + lw - 110, ly + 28, 100, 15, c.link, "right") end
   end, { name = "fronts", gap = 4, run = function(i) data.front = fronts[i].id data.said = nil end })
@@ -108,8 +108,11 @@ local function draw_line(data, line)
   UI.panel(x, 136, w, UI.BOTTOM - 136)
   UI.title(f.name, x + 20, 144, w - 40, 24)
   local map = M.map(f.id)
-  if map then UI.map_sketch(map, x + 20, 184, w - 40, 92) end
-  local y = UI.paragraph(f.text, x + 20, 286, w - 40, 16, c.text, "left", 176) + 6
+  if map then
+    UI.map_sketch(map, x + 20, 180, w - 40, 60)
+    UI.map_names(W.data("maps")[map].name, x + 20, 244, w - 40)
+  end
+  local y = UI.paragraph(f.text, x + 20, 278, w - 40, 16, c.text, "left", 184) + 6
   y = 470
   UI.row("Roads for the carriers", R.FRONTS[f.id].roads, x + 20, y, w - 40, 16)
   local sizes, at = W.modes.skirmish.SIZES, 1
@@ -156,12 +159,12 @@ end
 local function draw_over(line)
   local M, c = W.modes.breach_line, UI.colors
   local won, boss = line.over == "won", W.data("commanders")[line.commander]
-  UI.panel(300, 170, 680, 380)
+  UI.panel(300, 170, 680, 320)
   UI.title(won and "YOU HAVE BROKEN THROUGH" or "HE HAS BROKEN THROUGH", 330, 190, 620, 30, won and c.on or c.bad, "center")
   UI.paragraph(won and boss.name .. " has lost all eight fronts. You keep every card. The next line is against another commander, who has more points and better cards."
-    or "All eight fronts are his. The cards he took from you are gone for good. You keep the others, and the next line is against " .. boss.name .. " again.", 340, 250, 600, 18, c.text, "center", 160)
-  UI.text(("You have %d cards."):format(#line.owned), 340, 420, 600, 18, c.label, "center")
-  UI.button("THE NEXT LINE", 500, 470, 280, 50, { state = "main", run = M.next_line })
+    or "All eight fronts are his. The cards he took from you are gone for good. You keep the others, and the next line is against " .. boss.name .. " again.", 340, 250, 600, 18, c.text, "center", 100)
+  UI.text(("You have %d cards."):format(#line.owned), 340, 360, 600, 18, c.label, "center")
+  UI.button("THE NEXT LINE", 500, 410, 280, 50, { state = "main", run = M.next_line })
 end
 
 UI.page("breach_line", {
@@ -171,7 +174,7 @@ UI.page("breach_line", {
     local army = M.army()
     data.size = W.store("breach_line").size
     UI.theme(army)
-    UI.frame("BREACH LINE", line and "Line " .. line.n .. ", " .. (line.turn == "you" and "your turn" or "his turn") or nil)
+    UI.frame("BREACH LINE", line and "Line " .. line.n .. (line.over and "" or line.turn == "you" and ", your turn" or ", his turn") or nil)
     armies(data)
     if not line then return draw_new(data, army) end
     if line.over then draw_over(line) else draw_line(data, line) end
@@ -201,12 +204,12 @@ UI.page("breach_depot", {
       if ka ~= kb then return order[ka] < order[kb] end
       return ra.nr < rb.nr
     end)
-    UI.grid(#list, UI.L, 116, UI.R - UI.L, UI.BOTTOM - 116, 292, 74, function(i, x, y, w, h, hot)
+    UI.grid(#list, UI.L, 116, UI.R - UI.L, UI.BOTTOM - 116, 287, 74, function(i, x, y, w, h, hot)
       local row, rarity, sector = R.card(list[i])
       local on = R.has(line.deck, list[i])
       UI.panel(x, y, w, h, on and "on" or hot and "hot" or nil)
       UI.icon(sector and M.cards.icon(row.id) or rawget(_G, "wh_cards_" .. tostring(row.army) .. "_" .. row.id), x + 12, y + 14, 46, 46, on and 1 or .55)
-      UI.title(row.name, x + 66, y + 8, w - 72, 17, on and c.on or c.text, "left", 24)
+      UI.title(row.name, x + 64, y + 8, w - 66, 17, on and c.on or c.text, "left", 24)
       UI.text(row.price .. " " .. UI.resource(line.army) .. ", " .. (sector and "sector card" or "support card"), x + 66, y + 32, w - 72, 15, c.label)
       UI.text((on and "In the deck, " or "") .. rarity, x + 66, y + 50, w - 72, 15, on and c.on or c.dim)
       if hot then UI.tip(row.name, row.text, { { sector and "Lasts" or "Ready again after", sector and W.cards.card(row.id).lasts or row.cools and row.cools .. " seconds" or "" } }) end

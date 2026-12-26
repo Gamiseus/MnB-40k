@@ -173,7 +173,7 @@ W.condition("two_at_once", K.held("two_at_once", {
   spots = function()
     local out = {}
     for i, share in ipairs({ 0.3, 0.7 }) do
-      local x, y = K.free(player.endLine * 0.66, QM.Camera.height() * share)
+      local x, y = K.spot(0.61, 0.71, 60, QM.Camera.height() * (share - 0.15), QM.Camera.height() * (share + 0.12))
       out[i] = { x = x, y = y, r = 110 }
     end
     return out
@@ -195,9 +195,9 @@ W.condition("two_at_once", K.held("two_at_once", {
     K.tell("The other generator has started this one again")
   end,
   ground = K.draws("held", function(z)
-    K.picture("crate1", z.x, z.y, 70)
+    W.missions.picture("generator", z.x, z.y + 13, 0, 0.7)
     g.setColor(z.side == "allied" and 0.3 or 1, z.side == "allied" and 0.8 or 0.7, 0.3, 0.5 + 0.3 * sin(W.now() * 5))
-    g.circle("fill", z.x, z.y, 12)
+    g.circle("fill", z.x, z.y, 9)
   end),
   screen = function(c, w) if c.till then K.clock("Take the other one within", max(0, c.till - W.now()), w) end end,
 }))
@@ -271,10 +271,7 @@ W.condition("bug_hunt", K.carry({
     return true
   end,
   draw = function(_, x, y)
-    g.setColor(0.45, 0.22, 0.32)
-    g.ellipse("fill", x, y, 13, 10)
-    g.setColor(0.9, 0.85, 0.7)
-    for i = -1, 1 do g.polygon("fill", x + i * 6 - 3, y + 6, x + i * 6 + 3, y + 6, x + i * 6, y + 15) end
+    W.missions.picture("creature_head", x, y, 0, 0.9)
   end,
   tick = function(c) for _, m in ipairs(c.marked or {}) do local s = A.by_id(m.id) if s and A.fit(s) then K.show("allied", s, 0.6) end end end,
   sky = function(c)
@@ -293,7 +290,7 @@ W.condition("bug_hunt", K.carry({
 -- The Guard behind something. -------------------------------------------------------------------------------------------
 W.condition("thin_line", { points = { axis = 2 } })
 K.button("thin_line", {
-  label = "BARBED WIRE", text = "Puts up barbed wire where you click. One of your people has to be within 500 pixels, and the enemy can't be closer than 250.", spot = 60, times = 1e9,
+  label = "Barbed wire", text = "Puts up barbed wire where you click. One of your people has to be within 500 pixels, and the enemy can't be closer than 250.", spot = 60, times = 1e9,
   run = function(c, x, y)
     local ours, foe = false, false
     A.near(x, y, 500, function() ours = true return true end, "allied")
@@ -326,12 +323,13 @@ W.condition("fortress_company", {
 })
 
 -- Seven minutes. --------------------------------------------------------------------------------------------------------
-local BUTTON = { ready = 420, again = 40, warn = 4, r = 230, guards = 6 }
+local BUTTON = { ready = 420, again = 40, warn = 4, r = 230, guards = 6, beside = 95 }
 W.condition("da_big_red_button", {
   every = 0.5,
   start = function(c)
-    local x, y = K.spot(0.86, 0.93)
-    local ids, group = W.missions.put("axis", { { "mek", 1 }, { "slugga_boy", BUTTON.guards } }, x, y)
+    local x, y = K.spot(0.86, 0.93, 90)
+    K.make_way({ x - 150, y - 80, x + 150, y + 80 })
+    local ids, group = W.missions.put("axis", { { "mek", 1 }, { "slugga_boy", BUTTON.guards } }, x + 40, y + BUTTON.beside)
     c.x, c.y, c.id, c.group = x, y, ids[1], group and group.id
     if group then K.keep(group) end
   end,
@@ -343,7 +341,7 @@ W.condition("da_big_red_button", {
       K.tell("The Mek is dead, and nobody else knows how it works")
       return
     end
-    if s.moving ~= 1 and apart(s, c.x, c.y) < 90 then s.flagged = max(s.flagged, 0) else QM.AI.move(s, c.x + 40, c.y, true) end
+    if s.moving ~= 1 and apart(s, c.x + 40, c.y + BUTTON.beside) < 60 then s.flagged = max(s.flagged, 0) else QM.AI.move(s, c.x + 40, c.y + BUTTON.beside, true) end
     if c.hit and W.now() >= c.hit.at then
       local h = c.hit
       c.hit, c.fired = nil, (c.fired or 0) + 1
@@ -361,17 +359,14 @@ W.condition("da_big_red_button", {
     end
   end,
   goals = function(c, side, goal) if side == "allied" and c.id and not c.over then goal({ id = "mek", x = c.x, y = c.y, r = 120, act = "stand", weight = 1 }) end end,
-  sky = function(c)
+  ground = function(c)
     if c.x then
-      K.fill({ x = c.x, y = c.y, r = 58 }, { 0.25, 0.22, 0.2 })
-      g.setColor(0.55, 0.5, 0.42)
-      g.setLineWidth(12)
-      g.line(c.x, c.y, c.x - 90, c.y - 24)
-      g.setColor(0.3, 0.3, 0.3)
-      g.circle("fill", c.x, c.y, 26)
+      W.missions.picture("superweapon", c.x, c.y)
       g.setColor(c.over and 0.3 or 1, 0.1, 0.05, c.over and 1 or 0.6 + 0.4 * sin(W.now() * 4))
-      g.circle("fill", c.x, c.y, 13)
+      g.circle("fill", c.x + 78, c.y + 1, 10)
     end
+  end,
+  sky = function(c)
     if c.hit then K.warning(c.hit, min(1, (W.now() - c.hit.from) / BUTTON.warn)) end
   end,
   screen = function(c, w) if not c.over and W.now() < BUTTON.ready then K.clock("Their superweapon is ready in", BUTTON.ready - W.now(), w) end end,
@@ -441,16 +436,13 @@ W.condition("hatch_you_shut", {
   end,
   ground = function(c, x0, _, x1)
     if not c.way then return end
-    local y = c.way == "flank_north" and 34 or QM.Camera.height() - 34
+    -- As far down as the hands leave it to be seen.
+    local y = c.way == "flank_north" and 90 or QM.Camera.height() - 230
     for i = 1, 4 do
       local x = player.endLine * (i / 5)
       if x > x0 - 200 and x < x1 + 200 then
-        K.fill({ x = x, y = y, r = 30 }, { 0.3, 0.27, 0.24 })
-        g.setColor(0.6, 0.55, 0.45)
-        g.setLineWidth(5)
-        g.line(x - 22, y - 12, x + 22, y + 12)
-        g.line(x - 22, y + 12, x + 22, y - 12)
-        K.label("Sealed", x, c.way == "flank_north" and y + 34 or y - 56)
+        W.missions.picture("hatch", x, y, 0, 0.55)
+        K.label("Sealed", x, c.way == "flank_north" and y + 48 or y - 70)
       end
     end
   end,

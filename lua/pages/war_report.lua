@@ -32,14 +32,18 @@ UI.page("came_up", {
     local e = c.event
     if not e then return UI.back() end
     UI.frame("SOMETHING HAS COME UP", UI.turn_text(c))
-    local x, w = 200, 880
-    UI.sheet(x, 92, w, 190)
-    local y = UI.paragraph(e.text, x + 34, 112, w - 68, 20, col.ink, "left", 120)
-    if e.about then UI.paragraph(e.about, x + 34, y + 6, w - 68, 17, col.ink, "left", 262 - y) end
-    local n = #e.choices
-    local tall = math.min(124, math.floor((UI.BOTTOM - 298 - (n - 1) * 10) / n))
+    local x, w, n = 200, 880, #e.choices
+    -- As high as the texts are, at the player's size of text.
+    local function high(text, size) return UI.height(text, w - 68, math.floor(size * (W.option("text_size") or 100) / 100)) end
+    local sheet = math.min(190, high(e.text, 20) + (e.about and high(e.about, 17) + 6 or 0) + 40)
+    UI.sheet(x, 92, w, sheet)
+    local y = UI.paragraph(e.text, x + 34, 112, w - 68, 20, col.ink, "left", e.about and 120 or sheet - 40)
+    if e.about then UI.paragraph(e.about, x + 34, y + 6, w - 68, 17, col.ink, "left", 72 + sheet - y) end
+    local top, tall = 108 + sheet, 0
+    for _, choice in ipairs(e.choices) do tall = math.max(tall, high(choice.text, 17) + 62) end
+    tall = math.min(tall, math.floor((UI.BOTTOM - top - (n - 1) * 10) / n))
     for i, choice in ipairs(e.choices) do
-      local cy = 298 + (i - 1) * (tall + 10)
+      local cy = top + (i - 1) * (tall + 10)
       local hot = UI.hit(x, cy, w, tall, { name = "choice " .. i, run = function() W.modes.campaign.answer(choice.id) end })
       UI.panel(x, cy, w, tall, hot and "hot" or nil)
       UI.title(choice.name, x + 26, cy + 10, w - 330, 22, hot and col.on or col.text)
@@ -63,26 +67,28 @@ UI.page("what_changed", {
     UI.frame(TITLES[after.kind], UI.turn_text(c))
     local x, w = UI.L, 690
     UI.panel(x, 84, w, UI.BOTTOM - 84)
-    if #after.news == 0 then UI.text("Nothing else has happened.", x + 26, 106, w - 52, 17, col.label) end
-    lines(after.news, x + 26, 104, w - 46, UI.BOTTOM - 118, "news")
+    local first, y = after.kind == "start", 104
+    if first then
+      y = UI.paragraph("Each turn you pick one battle on the map, or you rest. The others go on without you, so you can lose a site that you don't defend.\n\nWhoever dies in a battle is gone, and the wounded need some turns to recover. In between you can find new people, spend what you have earned and look after those who are hurt. The game saves by itself.", x + 26, y, w - 52, 17, col.label) + 22
+    elseif #after.news == 0 then UI.text(#after.changes > 0 and "What it has changed is on the right." or "Nothing else has happened.", x + 26, 106, w - 52, 17, col.label) end
+    lines(after.news, x + 26, y, w - 46, UI.BOTTOM - y - 14, "news")
 
     x, w = 750, UI.R - 750
     UI.panel(x, 84, w, UI.BOTTOM - 84)
     UI.title("WHAT IT ADDS UP TO", x + 24, 96, w - 48, 22)
-    if #after.changes == 0 then
-      -- Before the first battle there is nothing to list, so it says what will be.
-      local first = after.kind == "start"
-      local y = UI.paragraph(first and "Your battles change the numbers below. Together they decide what the last battle of the war will be like." or "Nothing that you are counting has changed.", x + 24, 136, w - 48, 17, col.label) + 14
+    if first or #after.changes == 0 then
+      -- Before the first battle it says what will be counted.
+      y = UI.paragraph(first and "Your battles change the numbers below. Together they decide what the last battle of the war will be like." or "Nothing that you are counting has changed.", x + 24, 136, w - 48, 17, col.label) + 14
       local list = first and W.campaign.totals(c) or {}
       UI.list(#list, x + 24, y, w - 48, UI.BOTTOM - y - 12, 66, function(i, lx, ly, lw)
         UI.text(list[i].name, lx, ly, lw, 17)
         UI.paragraph(list[i].text, lx, ly + 23, lw, 15, col.label, "left", 38)
       end, { name = "totals" })
     end
-    UI.list(#after.changes, x + 24, 136, w - 48, UI.BOTTOM - 150, 50, function(i, lx, ly, lw)
+    UI.list(first and 0 or #after.changes, x + 24, 136, w - 48, UI.BOTTOM - 150, 50, function(i, lx, ly, lw)
       local e = after.changes[i]
       UI.text(total_name(c, e.id), lx, ly, lw - 100, 17)
-      UI.text(signed(e.n), lx + lw - 90, ly, 90, 17, col.on, "right")
+      UI.text(signed(e.n), lx + lw - 90, ly, 90, 17, e.n < 0 and col.bad or col.on, "right")
       UI.text(e.why, lx, ly + 23, lw, 15, col.label)
     end, { name = "changes" })
 
@@ -102,13 +108,13 @@ UI.page("what_changed", {
 local function draw_totals(c, x, y, w, h)
   local col = UI.colors
   local list = W.campaign.totals(c)
-  UI.list(#list, x, y, w, h, 92, function(i, lx, ly, lw)
+  UI.list(#list, x, y, w, h, 102, function(i, lx, ly, lw)
     local t = list[i]
     local n, moved = c.totals[t.id] or 0, (c.moved or {})[t.id]
     UI.title(t.name, lx, ly, lw - 130, 19)
     UI.title(t.high and number(n) .. " of " .. t.high or number(n), lx + lw - 130, ly, 130, 19, col.on, "right")
-    UI.paragraph(t.text, lx, ly + 26, lw, 15, col.label, "left", 38)
-    if moved then UI.text(("%s in turn %d: %s"):format(signed(moved.n), moved.turn, moved.why), lx, ly + 65, lw, 15, col.dim) end
+    local below = UI.paragraph(t.text, lx, ly + 26, lw, 15, col.label, "left", 38)
+    if moved then UI.text(("%s in turn %d: %s"):format(signed(moved.n), moved.turn, moved.why), lx, below + 3, lw, 15, col.dim) end
   end, { name = "totals" })
 end
 --- The log, the newest line first.
@@ -140,12 +146,12 @@ UI.page("war_so_far", {
     local x = UI.L + w + 24
     UI.panel(x, 84, w, UI.BOTTOM - 84)
     UI.title("THE LAST BATTLE", x + 20, 94, w - 40, 22)
-    UI.paragraph("What would be there if it came now.", x + 20, 124, w - 40, 15, col.label)
-    UI.list(#data.last, x + 20, 150, w - 36, UI.BOTTOM - 160, 84, function(i, lx, ly, lw)
+    UI.paragraph("If it came now. Squares are on your side, triangles on the enemy's.", x + 20, 124, w - 40, 15, col.label, "left", 38)
+    UI.list(#data.last, x + 20, 170, w - 36, UI.BOTTOM - 180, 84, function(i, lx, ly, lw)
       local l = data.last[i]
-      if l.side ~= "both" then UI.owner(l.side == "allied" and "you" or "one", lx, ly + 3, 12) end
-      UI.paragraph(l.text, lx + 22, ly, lw - 22, 15, nil, "left", 56)
-      UI.text(l.why or "", lx + 22, ly + 58, lw - 22, 15, col.dim)
+      if l.side == "allied" then UI.owner("you", lx, ly + 3, 12) elseif l.side == "axis" then UI.warning(lx - 1, ly + 1, 15) end
+      local below = UI.paragraph(l.text, lx + 22, ly, lw - 22, 15, nil, "left", 56)
+      UI.text(l.why or "", lx + 22, below + 2, lw - 22, 15, col.dim)
     end, { name = "last" })
 
     x = x + w + 24

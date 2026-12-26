@@ -38,7 +38,9 @@ return {
   },
   cards = {},
   -- Its vehicles, beside data/vehicles.lua. Spots are on the picture in its pixels, right and forward of the middle.
-  --   scale     how large it is drawn; r = the size of its hull, which reaches 2.4 r to the front and 1.6 r to the side (48 times the scale)
+  --   scale     how large it is drawn; r = the size of its hull, which reaches 2.4 r to the front and 1.6 r to the side (48 times the scale).
+  --             The game's Sherman is 102 x 186, 32 pixels for a metre of its length, and a hull of ours is as long as that makes it:
+  --             a Leman Russ of 7 m 224, a Chimera and what stands on its chassis 213, a Rogal Dorn 258, a Taurox 176, a Centaur 130
   --   guns      weapon, turret (its picture, which turns) or none for one in the hull, at (where it turns or stands),
   --             muzzle or muzzles (from there), burst and every if not the weapon's own, arc (degrees to each side),
   --             still (only when it stands), air (aircraft first)
@@ -48,7 +50,7 @@ return {
   --   marks, bomb, dodge, fuel (burns when it is wrecked), fragile (never only disabled), mount (its rider is a unit), fights_on (without him)
   heavies = {
     chimera = {
-      scale = 0.8,
+      scale = 0.95,
       guns = {
         { weapon = "multi_laser", turret = "Turret", at = { 0, -9 }, muzzles = { { -9, 84 }, { 0, 84 }, { 9, 84 } } },
         { weapon = "heavy_bolter", at = { 15, 90 }, muzzle = { 0, 26 }, arc = 35 },
@@ -58,7 +60,7 @@ return {
       scale = 0.9, walks = true, marks = true, guns = { { weapon = "autocannon", turret = "Turret", at = { 32, -3 }, muzzle = { 0, 78 }, arc = 75 } },
     },
     leman_russ = {
-      scale = 0.85,
+      scale = 1,
       guns = {
         { weapon = "battle_cannon", turret = "Turret", at = { 0, -9 }, muzzle = { 0, 99 }, turns = 50 },
         { weapon = "lascannon", at = { 15, 90 }, muzzle = { 0, 26 }, arc = 30 },
@@ -71,16 +73,16 @@ return {
         lascannon = { { weapon = "lascannon", turret = "Turret_lascannon", at = { 32, -3 }, muzzle = { 0, 78 }, arc = 75 } },
       },
     },
-    hellhound = { scale = 0.85, fuel = true, guns = { { weapon = "inferno_cannon", turret = "Turret", at = { 0, -9 }, muzzle = { 0, 84 } } } },
-    taurox = { scale = 0.75, rough = true, guns = { { weapon = "autocannon", turret = "Turret", at = { 0, -9 }, muzzles = { { -8, 84 }, { 8, 84 } } } } },
+    hellhound = { scale = 0.95, fuel = true, guns = { { weapon = "inferno_cannon", turret = "Turret", at = { 0, -9 }, muzzle = { 0, 84 } } } },
+    taurox = { scale = 0.8, rough = true, guns = { { weapon = "autocannon", turret = "Turret", at = { 0, -9 }, muzzles = { { -8, 84 }, { 8, 84 } } } } },
     hydra = {
-      scale = 0.85,
+      scale = 0.95,
       guns = { { weapon = "autocannon", turret = "Turret", at = { 0, -10 }, muzzles = { { -34, 105 }, { -11, 105 }, { 12, 105 }, { 35, 105 } }, air = true, turns = 150 } },
     },
-    basilisk = { scale = 0.85, guns = { { weapon = "earthshaker_cannon", turret = "Turret", at = { 0, -9 }, muzzle = { 0, 134 }, still = true, turns = 30 } } },
-    centaur = { scale = 0.75, guns = { { weapon = "heavy_stubber", turret = "Turret", at = { 0, -3 }, muzzle = { 0, 55 } } } },
+    basilisk = { scale = 0.95, guns = { { weapon = "earthshaker_cannon", turret = "Turret", at = { 0, -9 }, muzzle = { 0, 134 }, still = true, turns = 30 } } },
+    centaur = { scale = 0.9, guns = { { weapon = "heavy_stubber", turret = "Turret", at = { 0, -3 }, muzzle = { 0, 55 } } } },
     rogal_dorn = {
-      scale = 0.95,
+      scale = 1.15,
       guns = {
         { weapon = "battle_cannon", turret = "Turret", at = { 0, -10 }, muzzles = { { -13, 108 }, { 12, 108 } }, burst = { 2, 2 }, every = 0.3, turns = 45 },
         { weapon = "meltagun", at = { -31, 90 }, muzzle = { 0, 18 }, arc = 40 }, { weapon = "meltagun", at = { 31, 90 }, muzzle = { 0, 18 }, arc = 40 },
@@ -244,12 +246,14 @@ return {
         { units = { "mortar_crew", "basilisk" }, or_else = { "mortar_crew", "lascannon" }, groups = 1, n = { 2, 3 }, weight = 1 },
         { units = { "platoon_commander" }, groups = 1 },
         { units = { "cadian" }, n = { 6, 9 }, with = { "combat_engineer" }, groups = 1, weight = 1 },
-        { units = { "combat_servitor", "ratling" }, n = { 2, 3 }, weight = 1 },
+        { units = { "ratling" }, n = { 2, 3 }, weight = 1 },
         { units = { "master_of_ordnance" }, weight = 1 },
       },
       tank_troop = {
         { units = { "leman_russ" }, or_else = { "armoured_sentinel", "scout_sentinel" }, always = true },
         { units = { "enginseer" }, always = true },
+        -- They shut down without the Enginseer, so no other force brings them.
+        { units = { "combat_servitor" }, n = { 2, 3 }, weight = 1 },
         { units = { "cadian", "kasrkin" }, always = true, n = { 5, 10 }, with = { "special_weapons", "field_medic" } },
         { units = { "leman_russ", "leman_russ", "hellhound", "rogal_dorn" }, or_else = { "armoured_sentinel", "scout_sentinel" }, groups = 2 },
         { units = { "scout_sentinel", "armoured_sentinel", "chimera" }, weight = 2 },

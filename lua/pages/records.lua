@@ -81,10 +81,10 @@ UI.page("records", {
       UI.text(R.grade_name(army, i), x + 26, ry, 160, 16, i <= grade and c.text or c.dim, "left", 38)
       UI.text(card and card.name or "", x + 190, ry, w - 216, 16, i <= grade and c.link or c.dim, "right", 38)
     end
-    UI.text(("Battles: %d, won: %d"):format(a.battles, a.wins), x + 20, UI.BOTTOM - 64, w - 40, 16, c.label)
+    UI.text(("Battles: %d, won: %d"):format(a.battles, a.wins), x + 20, UI.BOTTOM - 72, w - 40, 16, c.label)
     -- The game knows no name of the player, so whoever has earned the title says how he is called.
     if rules.unlocked(a, "title") then UI.field("Your name", R.setting("name") or "", x + 20, UI.BOTTOM - 42, w - 40, function(t) R.setting("name", t) end, "Commander", 20)
-    else UI.paragraph("Each grade brings the support card beside it.", x + 20, UI.BOTTOM - 40, w - 40, 15, c.dim) end
+    else UI.paragraph("Wins bring the most points. Each grade brings the card beside it.", x + 20, UI.BOTTOM - 49, w - 40, 15, c.dim, "left", 38) end
 
     -- Medals and ribbons.
     x, w = 456, 384
@@ -105,6 +105,7 @@ UI.page("records", {
       UI.row(kind.name(army), n .. " of " .. #rows, x + 20, y + 228 + i * 30, w - 40, 16)
     end
     UI.button("SEE THE RIBBONS", x + 20, y + 354, w - 40, 40, { run = function() UI.open("ribbons", { army = army }) end })
+    UI.paragraph("You win medals in the Standing Orders. The numbers above say how many you need for each reward.", x + 20, y + 404, w - 40, 15, c.dim, "left", 56)
     if R.unlocked_by_any("colours") then
       UI.checkbox("Night colours", R.setting("night") == true, x + 20, UI.BOTTOM - 44, w - 40, function(on)
         R.setting("night", on == true)

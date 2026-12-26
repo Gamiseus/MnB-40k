@@ -244,7 +244,7 @@ end }, {
   end),
 })
 K.button("fire_plan", {
-  label = "FIRE PLAN", text = "Pick three spots. Artillery that you call in on one of them lands at once.", spot = NEAR, times = PLANS, seconds = 60,
+  label = "Fire plan", text = "Pick three spots. Artillery that you call in on one of them lands at once.", spot = NEAR, times = PLANS, seconds = 60,
   where = function(c)
     local at = K.place(({ "objective_a", "objective_b", "objective_c" })[#(c.spots or {}) + 1])
     return at.x, at.y
@@ -305,7 +305,7 @@ W.condition("artillery_duel", {
     for i = 1, GUNS do
       local y = QM.Camera.height() * i / (GUNS + 1)
       for k, side in ipairs(K.SIDES) do
-        local x, gy = K.free(side == "allied" and 420 or player.endLine - 90, y)
+        local x, gy = K.free(side == "allied" and 420 or player.endLine - 110, y)
         c.guns[#c.guns + 1] = { x = x, y = gy, side = side, hp = STRONG, a = k == 1 and 0 or math.pi, wait = 6 + (i * 2 + k) * LOADS / 7 }
       end
     end
@@ -340,5 +340,10 @@ W.condition("artillery_duel", {
       end
     end
   end,
-  on_explosion = K.guns.hit, ground = K.guns.draw,
+  on_explosion = K.guns.hit,
+  ground = K.draws("guns", function(t)
+    local ours = t.side == "allied"
+    W.missions.picture("gun_pit", t.x, t.y, ours and 0 or math.pi)
+    W.missions.picture("field_gun", t.x, t.y, t.a, 0.8)
+  end),
 })

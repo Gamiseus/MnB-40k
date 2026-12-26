@@ -28,7 +28,7 @@ local BRIDE = 1500                                   -- how far away the Bride o
 local UNDERTOW = { 4, 45, 90 }                       -- when each third of its army comes up
 -- Nothing digs through the floor of these.
 local SOLID = {}
-for id in ("ships_spine boarding_bays anchorage_deck glacier_steps frozen_harbour listening_post bare_rock foundry_floor assembly_hall hub_guard"):gmatch("%S+") do SOLID[id] = true end
+for id in ("warship ships_spine boarding_bays anchorage_deck glacier_steps frozen_harbour listening_post bare_rock foundry_floor assembly_hall hub_guard"):gmatch("%S+") do SOLID[id] = true end
 --- Whether nothing can dig on a map.
 function S.solid(map) return SOLID[map] == true end
 
@@ -448,13 +448,13 @@ W.on("ready", function()
   if not QM.Hud then return end
   QM.Hud.row(OWNER, { x = 14, y = 150, align = "left", width = 420, size = { 230, 34 } })
   QM.Hud.button(W.id("from_below"), {
-    row = OWNER, label = "COME UP HERE", name = "Come up here", target = { kind = "spot", radius = BELOW.spot },
+    row = OWNER, label = "Come up here", name = "Come up here", target = { kind = "spot", radius = BELOW.spot },
     text = "The third of your swarm that waits under the ground comes up around the spot you click.",
     shown_if = function() return W.side("allied") ~= nil and W.side("allied").army == "tyranids" and waits_below("allied") end,
     on_click = function(at) return emerge("allied", "from_below", at.x, at.y) end,
   })
   QM.Hud.button(W.id("code_word"), {
-    row = OWNER, label = "CODE WORD", name = "Agree on a code word",
+    row = OWNER, label = "Code word", name = "Agree on a code word",
     text = "The Caller gives your troops orders in your voice. With a code word they know which orders are yours. It costs " .. CALLER.code .. " of what you pay support cards with.",
     shown_if = function()
       local st = W.side("allied") and W.state.swarm

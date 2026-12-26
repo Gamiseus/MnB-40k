@@ -23,7 +23,8 @@ The first version. The Tyranids need the mod Modular Creatures.
 - you command groups in place of single soldiers: up to 90 people in a normal battle, and up to 300 on the map with both sides together
 - shapes, a line drawn on the ground, holding fire, falling back in two halves, splitting and joining groups, and taking over one soldier
 - 55 types of battle, most of them for you on either side, each won and lost by its own rule
-- 37 kinds of map, each with several layouts
+- 38 kinds of map, each with several layouts
+- ships with rooms, corridors and doors that are different in every battle. The Warship has three decks joined by stairs, ladders and a lift
 - 353 battle conditions, three in each battle
 - 42 support cards, paid for with Command, teef or Biomass. A mark on the ground shows where something is about to land
 - armour in front and at the back of vehicles, and weapons that are too weak for it bounce off

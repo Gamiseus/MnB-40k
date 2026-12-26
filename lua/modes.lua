@@ -36,6 +36,7 @@ S.LEVELS = {
 }
 S.SLOTS = { "ground", "situation", "forces" }
 local SEEDS = 999999
+local SHIP_CARDS = 5
 
 --- The packs that can be played.
 function S.armies()
@@ -81,14 +82,20 @@ function S.set_condition(spec, slot, id)
   spec.conditions = out
 end
 --- What the player's force can be made of, for the muster page: every unit, and the support cards that his grade has brought him.
---- conditions: those of the battle, which can change what somebody costs.
-function S.limits(army, conditions)
+--- conditions: those of the battle, which can change what somebody costs. map: leaves out the cards that are of no use there.
+function S.limits(army, conditions, map)
   local limits = { cards = {}, prices = W.conditions.prices(conditions) }
-  for _, id in ipairs(W.muster.cards(army, W.records.grade(army))) do if W.cards.card(id) then table.insert(limits.cards, id) end end
+  for _, id in ipairs(W.muster.cards(army, W.records.grade(army))) do
+    if W.cards.card(id) and (not map or W.decks.reaches(map, id)) then table.insert(limits.cards, id) end
+  end
+  -- So little of what he has is of use inside a ship that he gets some for it that he would have later.
+  for _, id in ipairs(map and W.decks.ship(map) and W.muster.cards(army, 8) or {}) do
+    if #limits.cards < SHIP_CARDS and W.cards.card(id) and W.decks.reaches(map, id) and not has(limits.cards, id) then table.insert(limits.cards, id) end
+  end
   return limits
 end
-local function first_cards(side)
-  local deck = S.limits(side.army).cards
+local function first_cards(side, map)
+  local deck = S.limits(side.army, nil, map).cards
   if side.cards then
     local out = {}
     for _, id in ipairs(side.cards) do if has(deck, id) and #out < 6 then out[#out + 1] = id end end
@@ -140,7 +147,7 @@ function S.fix(spec)
     local c = W.data("conditions")[id]
     if c and not S.condition(spec, c.slot) and one_of(S.conditions(spec, c.slot), id) == id then S.set_condition(spec, c.slot, id) end
   end
-  ours.cards = first_cards(ours)
+  ours.cards = first_cards(ours, spec.map)
   local limits = { prices = W.conditions.prices(spec.conditions) }
   if not (spec.data.own and ours.force and not W.muster.check(ours.force, ours.army, ours.origin, S.points(spec, "allied"), nil, limits)[1]) then
     spec.data.own, ours.force = nil, W.muster.suggest(ours.army, ours.origin, S.points(spec, "allied"), limits)

@@ -222,6 +222,7 @@ Every map has something worth taking in the middle, at least two ways around it,
 - **Anchorage Deck.** A long steel deck with gantries and open airlocks. There are only a few spots with cover.
 - **Ship's Spine.** One very long corridor with rooms on both sides and service ducts running next to it. You fight from one junction to the next.
 - **Boarding Bays.** Several hangars joined by blast doors.
+- **Warship.** Three decks of a warship, one above the other: hangars at the bottom, guns in the middle and the bridge at the top. Stairs, ladders and a lift join them, and only the lift takes vehicles.
 - **Grain Sea.** Crops as tall as a man around a farm and a silo. Everyone is hidden until the crops are cut down or burned.
 - **Drowned Fields.** Flooded fields with raised paths between them. Leaving the paths is slow.
 - **Silo Row.** Twelve grain silos along a railway. They're good for snipers, and the dust inside can explode.

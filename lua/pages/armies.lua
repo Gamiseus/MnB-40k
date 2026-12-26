@@ -51,7 +51,7 @@ end
 
 UI.page("armies", {
   draw = function(data)
-    UI.frame("CHOOSE AN ARMY")
+    UI.frame("CHOOSE AN ARMY", data.done and "Click the one you want to play." or nil)
     local list = UI.armies()
     local w = math.floor((UI.R - UI.L - 16 * (#list - 1)) / #list)
     for i, pack in ipairs(list) do
@@ -62,14 +62,14 @@ UI.page("armies", {
       local hot = UI.hit(x, y, w, h, { name = pack.name, run = not problem and function() UI.open("origins", { army = pack.id, done = data.done }) end or nil })
       UI.panel(x, y, w, h, problem and "off" or hot and "hot" or nil)
       UI.title(pack.name, x + 24, y + 14, w - 48, 30, hot and c.on or c.text, "center")
-      parade(pack, nil, x + 20, y + 62, w - 40, 206)
+      parade(pack, nil, x + 20, y + 62, w - 40, 192)
       if problem then
         UI.paragraph(problem, x + 28, y + 290, w - 56, 17, c.bad)
       else
-        UI.pips(x + 28, y + 285, pack.difficulty, 3)
-        UI.text(DIFFICULTY[pack.difficulty], x + 88, y + 282, w - 112, 17, c.label)
+        UI.pips(x + 28, y + 269, pack.difficulty, 3)
+        UI.text(DIFFICULTY[pack.difficulty], x + 88, y + 266, w - 112, 17, c.label)
         local narrow = #list > 3 or W.refused[1] ~= nil
-        local ty = y + (narrow and 312 or 318)
+        local ty = y + (narrow and 296 or 302)
         for _, line in ipairs(pack.plays) do ty = UI.paragraph(line, x + 28, ty, w - 56, narrow and 15 or 17, c.text) + (narrow and 4 or 10) end    -- shortcut: five armies fit, more need a list to scroll
       end
       UI.theme()

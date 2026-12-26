@@ -84,7 +84,7 @@ type = "cycle"
 options = ["on", "off"]
 labels = ["On", "Off"]
 default = "on"
-description = "Short hints in your battles about how to command. Each goes away for good once you have done what it says. You can read all of them again in a battle: open the pause menu and choose Keys and hints."
+description = "Short hints in your battles about how to command. Each goes away for good once you have done what it says, or after 12 seconds. You can read all of them again in a battle: open the pause menu and choose Keys and hints."
 
 [[options]]
 id = "shake"

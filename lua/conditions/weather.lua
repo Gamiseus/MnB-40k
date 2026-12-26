@@ -344,7 +344,7 @@ local function candle(col, row)
   return (col + 0.15 + 0.7 * (n * 0.618 % 1)) * CELL, (row + 0.15 + 0.7 * (n * 0.7548 % 1)) * CELL
 end
 W.condition("candle_night", {
-  every = 0.2, start = function(c) c.out, c.count = {}, 0 end,
+  every = 0.2, start = function(c) c.out, c.count = {}, 0 end, dark = function() return 1 end,
   tick = function(c)
     everybody(function(s)
       if s.moving ~= 1 then return end

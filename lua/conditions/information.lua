@@ -58,6 +58,7 @@ function ash.stop()
   for name, sound in pairs(loud or {}) do _G[name] = sound end
   loud = nil
 end
+function ash.ground(_, x0, y0, x1, y1) K.tiled("ash_ground", x0, y0, x1, y1, { k = 2, alpha = 0.72 }) end
 W.condition("ash_to_the_knee", ash)
 
 -- Somebody tells them where you are. ------------------------------------------------------------------------------------

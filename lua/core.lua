@@ -539,7 +539,7 @@ local function name_class(unit)
 end
 
 -- The files. ------------------------------------------------------------------------------------------------------------
-for _, name in ipairs({ "ui", "shots", "speed", "army", "groups", "vehicles", "mounts", "hints", "hands", "cards", "guard", "orks", "ork_acts", "ork_units", "ork_reinforcements", "ork_klans", "ork_bosses", "kustom", "swarm", "muster", "conditions", "battle", "director", "missions", "campaign_battle", "characters", "story_battles", "modes", "campaign", "world", "freeplay", "hub", "screens", "sounds", "music" }) do
+for _, name in ipairs({ "ui", "shots", "speed", "decks", "army", "groups", "vehicles", "mounts", "hints", "hands", "cards", "guard", "orks", "ork_acts", "ork_units", "ork_reinforcements", "ork_klans", "ork_bosses", "kustom", "swarm", "muster", "conditions", "battle", "director", "missions", "campaign_battle", "characters", "story_battles", "modes", "campaign", "world", "freeplay", "hub", "screens", "sounds", "music" }) do
   local ok, file = pcall(require, MOD .. "/" .. name)
   if ok then W[name] = file else QM.Log.error("MnB40k", name .. ".lua is left out: " .. tostring(file), MOD) end
 end

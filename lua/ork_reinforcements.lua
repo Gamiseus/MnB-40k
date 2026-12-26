@@ -676,7 +676,7 @@ W.on("ready", function()
         g.setColor(0.15, 0.15, 0.14)
         g.circle("fill", x, y, 7)
         g.setColor(1, 1, 1)
-        if image then g.draw(image, x, y, a + pi / 2, 0.8, 0.8, image:getWidth() / 2, image:getHeight() * 0.7) end
+        if image then g.draw(image, x, y, a - pi / 2, 1, 1, 45, 45) end
       end
     end
     if riders[1] then QM.Draw.run("soldiers", riders) end

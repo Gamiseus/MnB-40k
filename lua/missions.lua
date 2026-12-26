@@ -310,6 +310,11 @@ function M.river()
   end
   return out
 end
+--- What somebody is called in a sentence: his own name, or "the Lictor" for one that has none. first: it begins the sentence.
+function M.called(s, first)
+  local unit = s.wh and W.units[s.wh.unit]
+  return (unit and unit.name == s.name and (first and "The " or "the ") or "") .. s.name
+end
 --- A line in the middle of the screen.
 function M.say(text) anounceStuff(text) end
 --- Something the debrief and a campaign may want to know: result.data[key].
@@ -360,7 +365,7 @@ function M.safe(z, side)
   return z.owner == side and (foes == 0 or z.n[side] >= STRONGER * foes)
 end
 -- A name in the middle of a sentence. Many are plural, so no verb may follow one.
-local SMALL = { The = "the", Your = "your", Their = "their", A = "a", An = "an" }
+local SMALL = { The = "the", Your = "your", Their = "their", A = "a", An = "an", Some = "some" }
 local function in_text(name) return (name:gsub("^%a+", SMALL)) end
 function M.give_zone(z, side)
   local from = z.owner
@@ -388,11 +393,68 @@ local function look_at_zone(z, dt)
   end
 end
 
-local function stand(t) QM.Map.place("prop", t.x, t.y, { image = t.image, destroyed = t.destroyed, cover = t.cover, id = W.id("thing_" .. t.id) }) end
---- Something that can be broken: { id, name, side = whose it is, x, y, health, image, destroyed, cover, lamp }. Without an image
---- there is only its marker, and a lamp is a light that shows whoever comes near it.
+-- Our own pictures in map/, twice their size on the field. As the image of something on the map they go by "wh_map_<name>" and the size 5.
+local PICTURES = {
+  "gate", "gate_broken", "lander", "landing_pad", "work_lamp", "work_lamp_broken", "blasting_charge", "gun_pit", "field_gun", "field_gun_wreck", "camp_tents",
+  "command_post", "pen", "order_case", "loot_crate", "machine_part", "road_wire", "road_mine", "food_stores", "food_stores_burnt",
+  "fuel_tank", "fuel_tank_burst", "vox_mast", "rubble", "generator", "turret_foot", "turret_guns", "spoor", "bunker",
+  "nest", "nest_burnt", "spore_tower", "spore_tower_dead", "womb", "womb_empty",
+  "town_wall", "town_gate", "town_gate_open", "shelter", "shelter_open", "shrine_wagon", "grox", "train_engine", "train_wagon", "shipping_box",
+  "scrap_heap", "scrap_fallen", "tank_in_build", "brazier", "icebreaker", "big_hat", "officer_hat", "regiment_banner", "fuel_can", "creature_head",
+  "superweapon", "spawning_pool", "pylon", "pylon_down", "scree", "boulder", "grain_stand", "control_desk", "harvester", "rails", "acid_pool", "black_pool", "ash_ground", "ship_side", "hatch",
+  "crane_cabin", "crane_boom", "crane_magnet",
+}
+--- Draws one of them. k: how large, 1 unless said.
+function M.picture(name, x, y, a, k, alpha)
+  local image = _G["wh_map_" .. name]
+  if not image then return end
+  love.graphics.setColor(1, 1, 1, alpha or 1)
+  love.graphics.draw(image, x, y, a or 0, 0.5 * (k or 1), 0.5 * (k or 1), image:getWidth() / 2, image:getHeight() / 2)
+end
+-- Puts something down that belongs to the battle. A shell can break it, and nothing else depends on it.
+function M.dress(image, x, y, o)
+  o = o or {}
+  return QM.Map.place(o.flat and "decal" or "prop", x, y, { image = "wh_map_" .. image, destroyed = o.destroyed and "wh_map_" .. o.destroyed, size = 5, rotation = o.turn or 0 })
+end
+--- Takes the loose things off the map that stand in a box: what is built there mustn't stand on them.
+function M.clear(x0, y0, x1, y1)
+  for _, o in ipairs(QM.Map.occupied()) do
+    local b = o[1]
+    if o[2] == "object" and b[3] - b[1] < 300 and b[4] - b[2] < 300 and b[1] < x1 and b[3] > x0 and b[2] < y1 and b[4] > y0 then QM.Map.remove(o[3]) end
+  end
+  -- Grain is a picture over everything else and no object.
+  for i = #player.forest, 1, -1 do
+    local e = player.forest[i]
+    if e.qmArt == "hogBale1" and e.x > x0 - 50 and e.x < x1 + 50 and e.y > y0 - 50 and e.y < y1 + 50 then table.remove(player.forest, i) end
+  end
+end
+--- A wall from the top of the map to the bottom, open at gaps = { { y, half of how wide }, ... } from the top down.
+function M.wall(x, gaps)
+  local high, from = QM.Camera.height(), 10
+  local function piece(y0, y1)
+    local n = max(1, floor((y1 - y0) / 95 + 0.5))
+    for i = 1, y1 - y0 > 40 and n or 0 do
+      local y = y0 + (y1 - y0) * (i - 0.5) / n
+      M.clear(x - 22, y - 45, x + 22, y + 45)
+      QM.Map.place("prop", x, y, { image = "brestWall", rotation = 0, size = 8, cover = { shape = "box", value = 60, width = 130, length = 100 } })
+    end
+  end
+  for _, g in ipairs(gaps) do
+    piece(from, g[1] - g[2])
+    from = g[1] + g[2]
+  end
+  piece(from, high - 10)
+end
+
+local function stand(t)
+  QM.Map.place("prop", t.x, t.y, { image = t.image, destroyed = t.destroyed, cover = t.cover, size = t.size, rotation = 0, id = W.id("thing_" .. t.id) })
+end
+--- Something that can be broken: { id, name, side = whose it is, x, y, health, image, destroyed, size, wreck, cover, lamp, up }. Without an
+--- image there is only its marker, and a lamp is a light that shows whoever comes near it. wreck: the size of what is left of it.
+--- up: how far above its middle the marker stands.
 function M.add_thing(t)
   t.most, t.r = t.health, t.r or AT_WORK
+  if t.lamp then mission().lamps = true end
   if t.image then stand(t) end
   table.insert(mission().things, t)
   return t
@@ -401,7 +463,7 @@ function M.break_thing(t)
   t.gone, t.health = true, 0
   if t.image then
     for _, o in ipairs(QM.Map.objects({ placed = W.id("thing_" .. t.id) })) do QM.Map.remove(o.entry) end
-    if t.destroyed then QM.Map.place("decal", t.x, t.y, { image = t.destroyed }) end
+    if t.destroyed then QM.Map.place("decal", t.x, t.y, { image = t.destroyed, size = t.wreck or t.size, rotation = 0 }) end
     QM.Fire.start(t.x, t.y, { size = 3, time = 25 })
   end
   call("broken", t)
@@ -423,7 +485,7 @@ local function look_at_thing(t, dt)
   if t.health <= 0 then M.break_thing(t) end
 end
 
---- Something to carry: { id, name, x, y }. by: who has it, home: the side that has brought it away.
+--- Something to carry: { id, name, x, y, picture }. by: who has it, home: the side that has brought it away.
 function M.add_item(t)
   -- Nobody could pick it up in a building.
   if QM.Obstacles.at(t.x, t.y)[1] or QM.Map.in_building(t.x, t.y) then t.x, t.y = M.free(t.x, t.y) end
@@ -473,7 +535,7 @@ end
 ---   id, side (whose task the battle is, unless said)
 ---   text = { what the player reads when his side has to do it, and when the enemy has }     false in place of one: he isn't told
 ---   wins, loses = { when the player has won by it, when he has lost by it }     the battle ends as it is done, or as it fails
----   wait = seconds until it begins
+---   wait = seconds until it begins, soon = what he is told until then, with %s for the time that is left
 function M.add(verb, t)
   t.verb, t.state, t.got, t.side = verb, "open", 0, t.side or handle.side
   t.opens, t.wait = t.wait and W.now() + t.wait or nil, nil
@@ -483,6 +545,7 @@ function M.add(verb, t)
   return t
 end
 local function begun(t) return t.state == "open" and (not t.opens or W.now() >= t.opens) end
+local function told_of(t) return begun(t) or t.state == "open" and t.soon ~= nil end
 -- What a task's verb says to something. One that fails is left out, and the others go on.
 local function ask(t, what, ...)
   local fn = V[t.verb][what]
@@ -587,6 +650,7 @@ V.hold = {
   end,
   say = function(t)
     if t.counts then return (t.n or 0) .. " of " .. t.need .. " " .. t.counts, (t.n or 0) / t.need end
+    if t.need == 1 and not t.seconds and not t.grace then return "" end
     if t.lost then return "Lost in " .. clock(t.grace - t.lost), t.lost / t.grace, true end
     if t.grace and not t.seconds then return (t.n or t.need) >= t.need and "Held" or "Contested" end
     if not t.seconds then return (t.n or 0) .. " of " .. t.need, (t.n or 0) / t.need end
@@ -615,7 +679,9 @@ V.reach = {
   start = function(t) t.place, t.need = M.place(t.side, t.place), t.need or t.who and #t.who or 1 end,
   tick = arrive,
   say = function(t)
-    if (t.stood or 0) > 0 then return ("%d of %d, %s"):format(t.got, t.need, clock(t.seconds - t.stood)), t.stood / t.seconds end
+    if (t.stood or 0) > 0 then
+      return (t.got >= t.need and "Enough are there, %s" or t.got .. " of " .. t.need .. ", %s"):format(clock(t.seconds - t.stood)), t.stood / t.seconds
+    end
     return t.got .. " of " .. t.need .. (t.all and t.got >= t.need and ", and more can follow" or ""), t.got / t.need
   end,
   marks = function(t, mark) mark({ x = t.place.x, y = t.place.y, r = not t.place.edge and not t.place.box and t.place.r or nil, box = not t.place.edge and t.place.box or nil, name = t.name }) end,
@@ -637,11 +703,11 @@ V.destroy = {
     for _, id in ipairs(t.things) do if M.thing(id).gone then t.got = t.got + 1 end end
     return t.got >= t.need and "done"
   end,
-  say = function(t) return t.got .. " of " .. t.need, t.got / t.need end,
+  say = function(t) if t.need == 1 then return "" end return t.got .. " of " .. t.need, t.got / t.need end,
   marks = function(t, mark)
     for _, id in ipairs(t.things) do
       local e = M.thing(id)
-      if not e.gone then mark({ x = e.x, y = e.y, name = e.name, colour = SIDE[e.side], share = e.health < e.most and e.health / e.most, warning = e.breaking and e.side == "allied" }) end
+      if not e.gone then mark({ x = e.x, y = e.y, up = e.up or 70, name = e.name, colour = SIDE[e.side], share = e.health < e.most and e.health / e.most, warning = e.breaking and e.side == "allied" }) end
     end
   end,
   goals = function(t, side, goal)
@@ -655,16 +721,24 @@ V.destroy = {
 }
 
 --- Kill people: need of who = { ids }. One who lies wounded counts. It has failed when too many of them have left the map.
---- lone: the machine gives nobody the task of standing by them.
+--- Up to three of them have a marker where each was seen last. lone: the machine gives nobody the task of standing by them. unmarked: the type shows where they are.
 V.kill = {
   start = function(t)
     local s = one(t.who[1])
     t.need, t.x, t.y = t.need or #t.who, #t.who == 1 and s.x or nil, #t.who == 1 and s.y or nil
+    if #t.who == 1 or #t.who > 3 then return end
+    t.at = {}
+    for i, id in ipairs(t.who) do
+      s = one(id)
+      t.at[i] = { x = s.x, y = s.y }
+    end
   end,
   tick = function(t)
     local down, there = 0, 0
-    for _, id in ipairs(t.who) do
+    for i, id in ipairs(t.who) do
       local s = one(id)
+      if t.at and not s then t.at[i] = false
+      elseif t.at and (t.side == "axis" or (s.ride or s).flagged > 0) then t.at[i] = { x = s.x, y = s.y } end
       if s then there = there + 1
       elseif not mission().away[id] then down = down + 1 end
       -- The marker stands where he was seen last.
@@ -674,7 +748,11 @@ V.kill = {
     return down >= t.need and "done" or down + there + (t.waiting or 0) < t.need and "failed"      -- waiting: who counts and isn't on the field yet
   end,
   say = function(t) return t.need > 1 and t.got .. " of " .. t.need or "", t.need > 1 and t.got / t.need or nil end,
-  marks = function(t, mark) if t.x then mark({ x = t.x, y = t.y, name = t.name }) end end,
+  marks = function(t, mark)
+    if t.unmarked then return end
+    if t.x then mark({ x = t.x, y = t.y, up = 62, name = t.name }) end
+    for _, p in ipairs(t.at or {}) do if p then mark({ x = p.x, y = p.y, up = 62, name = t.name }) end end
+  end,
   goals = function(t, side, goal)
     if t.lone and side ~= t.side then return end
     for _, s in ipairs({ unpack(people({ who = t.who }), 1, 3) }) do
@@ -715,10 +793,10 @@ V.escort = {
   end,
   say = V.reach.say,
   marks = function(t, mark)
-    mark({ x = t.place.x, y = t.place.y, r = not t.place.edge and t.place.r or nil, name = t.name })
+    mark({ x = t.place.x, y = t.place.y, r = not t.place.edge and t.place.r or nil, name = t.name, glyph = "reach" })
     local list = people(t)
     local x, y = centre(list)
-    if list[1] and t.side == "allied" then mark({ x = x, y = y - 40, name = t.them, glyph = "guard" }) end
+    if list[1] and t.side == "allied" then mark({ x = x, y = y, up = 80, name = t.them, glyph = "guard" }) end
   end,
   goals = function(t, side, goal)
     local list, p = people(t), t.place
@@ -732,7 +810,8 @@ V.escort = {
 }
 
 --- Bring things to a place: need of items = { ids }. Whoever comes near one has it, and drops it when he falls. Both sides can be after
---- the same ones, each with a task of its own. It has failed when the other side has brought away too many.
+--- the same ones, each with a task of its own. It has failed when the other side has brought away too many. good: how many the player is
+--- told of, when fewer than all will do.
 V.carry = {
   start = function(t) t.place, t.need = M.place(t.side, t.place), t.need or #t.items end,
   tick = function(t)
@@ -746,16 +825,17 @@ V.carry = {
     return t.got >= t.need and "done" or t.got + left < t.need and "failed"
   end,
   say = function(t)
+    if t.good then return t.got .. " of " .. t.good .. (t.got >= t.good and ", and more can follow" or ""), t.got / t.good end
     if t.need > 1 then return t.got .. " of " .. t.need, t.got / t.need end
     local by = M.item(t.items[1]).side
-    return by and (by == "allied" and "Your side has it" or "The enemy has it") or "Not found yet", nil, by == "axis"
+    return by and (by == "allied" and "Your side has it" or "The enemy has it") or "Nobody has it", nil, by == "axis"
   end,
   marks = function(t, mark)
     local ours = false
     for _, id in ipairs(t.items) do
       local e = M.item(id)
       ours = ours or e.by and e.side == t.side
-      if not e.home then mark({ x = e.x, y = e.y - (e.by and 36 or 0), name = e.name, warning = e.by and e.side == "axis" }) end
+      if not e.home then mark({ x = e.x, y = e.y, up = 56, name = e.name, warning = e.by and e.side == "axis" }) end
     end
     if ours then mark({ x = t.place.x, y = t.place.y, r = not t.place.edge and t.place.r or nil, name = t.name, glyph = "reach" }) end
   end,
@@ -796,13 +876,13 @@ V.rescue = {
   end,
   say = function(t)
     if not t.who then return t.freed and "Freeing them" or "", t.freed and t.freed / t.seconds or nil end
-    return t.got .. " of " .. t.need, t.got / t.need
+    return min(t.got, t.need) .. " of " .. t.need, t.got / t.need
   end,
   marks = function(t, mark)
     if t.who then return V.escort.marks(t, mark) end
-    mark({ x = t.x, y = t.y, r = AT_WORK, name = t.them .. ": " .. t.n, share = t.freed and t.freed / t.seconds })
+    mark({ x = t.x, y = t.y, r = AT_WORK, up = AT_WORK + 36, name = t.them .. ": " .. t.n, share = t.freed and t.freed / t.seconds })
   end,
-  draw = function(t) if not t.who then M.crowd(t.x, t.y, t.n) end end,
+  draw = function(t) if not t.who then M.crowd(t.x, t.y, t.n, t.units[#t.units][1]) end end,
   goals = function(t, side, goal)
     if t.who then return V.escort.goals(t, side, goal) end
     goal({ id = t.id, x = t.x, y = t.y, r = 60, exact = side == t.side, act = side == t.side and "take" or "stand", weight = side == t.side and 3 or 2 })
@@ -820,6 +900,9 @@ V.survive = {
     if t.seconds then return clock(t.seconds - t.got), t.got / t.seconds, t.side == "axis" and t.seconds - t.got < 60 end
     if t.counts then return clock(t.got) end
     return (t.n or 0) .. " fit, " .. t.least .. " needed", nil, (t.n or 0) < t.least * 1.3 and t.side == "allied"
+  end,
+  marks = function(t, mark)
+    if t.side == "allied" and t.who and #t.who == 1 then for _, s in ipairs(people(t)) do mark({ x = s.x, y = s.y, up = 80, name = t.name, glyph = "guard" }) end end
   end,
   goals = function(t, side, goal)
     if not t.who then return end
@@ -864,7 +947,7 @@ V.sneak = {
 --- Work at spots = { { x, y, name }, ... }: somebody has to stay at each for so many seconds, with no enemy near. need of them.
 --- Searching a place, planting a charge, closing a tunnel, mending a mast. The type hears of each one: worked(m, t, i).
 --- r: how near is enough. open: enemies near by don't matter. need = false: it is never done, and the type sees what comes of it.
---- With no spots at all the type counts t.got itself. who = { ids }: nobody else can do it.
+--- With no spots at all the type counts t.got itself, percent = true: in hundredths. who = { ids }: nobody else can do it.
 V.work = {
   start = function(t) if t.need == nil then t.need = #t.spots end end,
   tick = function(t, dt)
@@ -884,10 +967,11 @@ V.work = {
   end,
   say = function(t)
     if not t.need then return "" end
+    if t.percent then return t.got .. "%", t.got / t.need end
     return t.got .. " of " .. t.need, t.got / t.need
   end,
   marks = function(t, mark)
-    for _, p in ipairs(t.spots) do if not p.done then mark({ x = p.x, y = p.y, r = t.r or AT_WORK, name = p.name or t.name, share = p.got and p.got / t.seconds, warning = p.busy and t.side == "axis" }) end end
+    for _, p in ipairs(t.spots) do if not p.done then mark({ x = p.x, y = p.y, r = t.r or AT_WORK, up = p.up or 62, name = p.name or t.name, share = p.got and p.got / t.seconds, warning = p.busy and t.side == "axis" }) end end
   end,
   goals = function(t, side, goal)
     for i, p in ipairs(t.spots) do
@@ -927,7 +1011,8 @@ function M.fits(type, map) return not (types[type] and types[type].river) or M.h
 --- How many times its points the machine brings in this type, on this side. Whoever has mustered a force has just that.
 function M.strength(spec, side)
   local def = def_of(spec)
-  return def and def.strength and def.strength[side == (spec.task or "allied") and 1 or 2] or 1
+  local strength = def and (def.on and def.on[spec.map] and def.on[spec.map].strength or def.strength)      -- on: other numbers on this map
+  return strength and strength[side == (spec.task or "allied") and 1 or 2] or 1
 end
 --- Shares a force out: parts = { { share, from, at, call }, ... }. Whole groups, the dearest first to the part that lacks most.
 --- What a part says goes on its entries. Those the player holds back himself stay with him.
@@ -989,10 +1074,11 @@ end
 ---   tick(m, dt)            twice a second
 ---   done, failed(m, task)  zone(m, zone, side, from)  broken(m, thing)  picked(m, item, soldier)  worked(m, task, i)  freed(m, task)  fired(m, soldier)
 ---   river = true           only on a map with a river, M.has_river
+---   night = true           it is dark, and gets light as its task "time" runs out. "dusk": it gets dark first
 ---   gone(m, side)          a side has nobody left: the winner and { sentence when the player has won, when he has lost }, false when
 ---                          the battle goes on, or nothing
 ---   goals(m, side, goal)   more for the machine to see to
----   draw(m)                on the ground, under the people
+---   draw(m), above(m)      on the ground, under the people, and over their heads
 ---   buttons = { { id, label, text, key, shown(m), press(m) } }      for the player
 function W.battle_type(id, def)
   types[id] = def
@@ -1000,11 +1086,20 @@ function W.battle_type(id, def)
 end
 
 -- While it runs. --------------------------------------------------------------------------------------------------------
+local TWILIGHT = 60       -- seconds from dark to light, and from light to dark
+local function darkness()
+  local t = M.task("time")
+  local left = t and t.state == "open" and t.seconds - t.got or 0
+  return max(0, min(1, left / TWILIGHT, mission().dark == "dusk" and 0.3 + W.now() / TWILIGHT or 1))
+end
 W.on("battle_start", function(fresh)
   local b = W.state.battle
+  W.conditions.night = nil
   if not (b and types[b.spec.type]) then return end
   if fresh then
     W.state.mission = { type = b.spec.type, side = b.spec.task or "allied", tasks = {}, zones = {}, things = {}, items = {}, away = {}, own = {} }
+    -- A condition that makes it night has its own way to light it.
+    if player.bcModNight ~= 1 then W.state.mission.dark = def_of(b.spec).night end
     open_handle()
     call("setup")
     for _, side in ipairs({ "allied", "axis" }) do
@@ -1021,14 +1116,20 @@ W.on("battle_start", function(fresh)
     for _, z in ipairs(mission().zones) do show_zone(z) end
     for _, t in ipairs(mission().tasks) do if V[t.verb].load then V[t.verb].load(t) end end
   end
+  if mission() and mission().dark then W.conditions.night, W.conditions.shaded = darkness, mission().lamps end
 end, OWNER)
+local function day()
+  if W.conditions.night then W.conditions.night, QM.Conditions.darkness = nil, nil end
+end
 W.on("battle_over", function()
+  day()
   if not mission() then return end
   for _, z in ipairs(mission().zones) do QM.Zones.remove(zone_id(z)) end
   for _, t in ipairs(mission().tasks) do if V[t.verb].stop then V[t.verb].stop(t) end end
 end, OWNER)
 -- A battle that is left for later: what QuarterMaster was told holds for the next one too.
 QM.Events.on("battle_end", function()
+  day()
   for id in pairs(QM.Zones.defs) do if id:find(OWNER:match("^[^:]+") .. ":zone_", 1, true) then QM.Zones.defs[id] = nil end end
   for _, side in ipairs({ "allied", "axis" }) do
     QM.AI.sight({ side = side }, false)
@@ -1094,12 +1195,31 @@ local function label(text, x, y, colour)
   ink(colour)
   g_.print(text, x, y)
 end
--- A sign at its place on the screen. When that is outside, it stands at the edge and points there.
+-- A sign at its place on the screen, `up` pixels of the map above whatever it is about. When that is outside, it stands at the edge
+-- and points there, above the buttons for skills and beside the signs that are there already.
+local BOTTOM, MOST = 520, 6             -- MOST: so many of a kind at the edges, the nearest
+local placed = {}
 local function sign(p, verb, colour)
   local x, y = QM.Camera.to_screen(p.x, p.y)
-  local sx, sy = max(30, min(1250, x)), max(44, min(560, y))
-  if sx < LEFT + WIDE + 20 and sy < M.panel_height then sy = min(560, M.panel_height + 24) end
+  y = y - (p.up or 0) * min(1, QM.Camera.zoom())
+  local sx, sy = max(30, min(1250, x)), max(44, min(BOTTOM, y))
+  if sx < LEFT + WIDE + 20 and sy < M.panel_height + 24 then sy = min(BOTTOM, M.panel_height + 24) end
+  if sx > 1050 and sy < 112 then sy = 112 end          -- the Withdraw button is there
+  local hint = W.hints.taken
+  if hint and sx > hint[1] - 18 and sx < hint[3] + 18 and sy > hint[2] - 18 and sy < hint[4] + 18 then sy = hint[2] - 20 end
   local away = (sx - x) ^ 2 + (sy - y) ^ 2 > 60 ^ 2
+  if away then
+    placed[verb] = (placed[verb] or 0) + 1
+    if verb ~= "hold" and placed[verb] > MOST then return end
+    local step = sy > BOTTOM / 2 and -34 or 34
+    for _ = 1, 8 do
+      local free = true
+      for _, o in ipairs(placed) do if math.abs(o[1] - sx) < 34 and math.abs(o[2] - sy) < 34 then free = false break end end
+      if free then break end
+      sy = sy + step
+    end
+    placed[#placed + 1] = { sx, sy }
+  end
   g_.push()
   g_.translate(floor(sx), floor(sy))
   g_.setColor(0.05, 0.05, 0.06, 0.85)
@@ -1130,16 +1250,27 @@ local function edge(p, colour)
 end
 -- What the player is told of: his own tasks and the enemy's.
 local function told(t) return t.text and t.text[t.side == "allied" and 1 or 2] or nil end
+-- What both sides are after has one mark, the player's.
 local function each_mark(fn)
-  for _, t in ipairs(mission().tasks) do
-    if begun(t) and told(t) then ask(t, "marks", function(p) fn(p, t.verb, t.side == "allied" and GOLD or SIDE.axis) end) end
+  local seen = {}
+  for _, side in ipairs({ "allied", "axis" }) do
+    for _, t in ipairs(mission().tasks) do
+      if t.side == side and told_of(t) and told(t) then
+        ask(t, "marks", function(p)
+          local spot = floor(p.x) .. ":" .. floor(p.y)
+          if seen[spot] then return end
+          seen[spot] = true
+          fn(p, t.verb, side == "allied" and GOLD or SIDE.axis)
+        end)
+      end
+    end
   end
 end
 -- Zones that a task he knows of is about, and that somebody could take or has just lost.
 local function each_zone(fn)
   local seen = {}
   for _, t in ipairs(mission().tasks) do
-    for _, id in ipairs(t.verb == "hold" and begun(t) and told(t) and t.zones or {}) do
+    for _, id in ipairs(begun(t) and told(t) and t.zones or {}) do
       if not seen[id] then
         seen[id] = true
         fn(M.zone(id))
@@ -1148,49 +1279,57 @@ local function each_zone(fn)
   end
 end
 
---- People who wait somewhere and aren't soldiers of the battle.
-function M.crowd(x, y, n)
+--- People who wait somewhere and aren't soldiers of the battle. unit: what they are, the Guard's conscripts unless said.
+function M.crowd(x, y, n, unit)
+  unit = unit or "conscript"
+  local creature = W.armies[W.units[unit].army].creatures and W.ui.figure(W.units[unit])
   for i = 1, n do
-    local a, far = i * 2.4, 14 + sqrt(i) * 13
-    g_.setColor(0.1, 0.09, 0.08)
-    g_.circle("fill", x + cos(a) * far, y + sin(a) * far * 0.6 + 2, 8)
-    g_.setColor(0.72, 0.62, 0.48)
-    g_.circle("fill", x + cos(a) * far, y + sin(a) * far * 0.6, 5)
+    local a, far = i * 2.4, 8 + sqrt(i) * 25
+    local px, py, way = x + cos(a) * far, y + sin(a) * far * 0.68, i * 1.7 + 0.2 * sin(W.now() * 0.7 + i)
+    if creature then
+      g_.setColor(1, 1, 1)
+      g_.draw(creature, px, py, way, 0.6, 0.6, creature:getWidth() / 2, creature:getHeight() / 2)
+    else W.conditions.kit.figure(unit, nil, i % 3 + 1, "idle", px, py, way) end
   end
 end
-local function crate(x, y)
-  g_.setColor(0.1, 0.09, 0.07)
-  g_.rectangle("fill", x - 14, y - 10, 28, 20)
-  g_.setColor(0.55, 0.45, 0.28)
-  g_.rectangle("fill", x - 12, y - 8, 24, 16)
-  g_.setColor(0.8, 0.7, 0.45)
-  g_.rectangle("fill", x - 12, y - 2, 24, 3)
+--- Who an army's people are when they aren't its soldiers.
+function M.civilians(army)
+  local gets = W.armies[army].campaign and W.armies[army].campaign.gets or {}
+  return gets.conscript or gets.small or W.armies[army].roles.line
 end
 
 local function on_ground()
   if not running() then return end
-  for _, t in ipairs(mission().items) do if not t.by and not t.home then crate(t.x, t.y) end end
+  for _, t in ipairs(mission().items) do if not t.home then M.picture(t.picture or "loot_crate", t.x, t.y - (t.by and 30 or 0), 0, t.by and 0.7 or 1) end end
   for _, t in ipairs(mission().tasks) do if begun(t) then ask(t, "draw") end end
   each_zone(function(z) edge(z, SIDE[z.owner or "none"]) end)
   each_mark(function(p, _, colour) if p.r or p.box then edge(p, colour) end end)
+  call("above")
+  g_.setColor(1, 1, 1)
 end
 M.panel_height = 0
 local function on_screen()
   if not running() then return end
   local lines = {}
-  for _, t in ipairs(mission().tasks) do if begun(t) and told(t) then lines[#lines + 1] = t end end
+  placed = {}
+  for _, t in ipairs(mission().tasks) do if told_of(t) and told(t) then lines[#lines + 1] = t end end
   each_zone(function(z)
     local open = M.can_take(z, W.other(z.owner or "allied")) or M.can_take(z, z.owner or "axis")
-    if open or not z.links then
-      sign({ x = z.x, y = z.y, name = z.name .. (z.note and ", " .. z.note or ""), share = z.got > 0 and z.got / z.take, warning = z.owner == "allied" and z.by == "axis" }, "hold", SIDE[z.owner or "none"])
+    if open or z.note or not z.links then
+      sign({ x = z.x, y = z.y, up = z.up, name = z.name .. (z.note and ", " .. z.note or ""), share = z.got > 0 and z.got / z.take, warning = z.owner == "allied" and z.by == "axis" }, "hold", SIDE[z.owner or "none"])
     end
   end)
-  each_mark(sign)
+  local all, view = {}, {}
+  view.x, view.y = QM.Camera.to_map(640, 360)
+  each_mark(function(p, verb, colour) all[#all + 1] = { p, verb, colour, (p.x - view.x) ^ 2 + (p.y - view.y) ^ 2 } end)
+  table.sort(all, function(a, b) return a[4] < b[4] end)
+  for _, e in ipairs(all) do sign(e[1], e[2], e[3]) end
   -- The lines: what to do, how it stands, and a bar.
   W.ui.theme(W.side("allied").army)
   local c, y = W.ui.colors, TOP
   for _, t in ipairs(lines) do
-    local state, share, warning = ask(t, "say")
+    local state, share, warning
+    if begun(t) then state, share, warning = ask(t, "say") else state = t.soon:format(clock(t.opens - W.now())) end
     state = state or ""
     local rows = #select(2, W.ui.font(17):getWrap(told(t), WIDE - 24))
     local high = rows * 21 + (state ~= "" and 32 or 13)
@@ -1208,13 +1347,27 @@ local function on_screen()
     end
     y = y + high + 3
   end
-  M.panel_height = y
+  if M.panel_height ~= y then
+    M.panel_height = y
+    -- The buttons of conditions, fleets and a campaign stand under it, each kind in a row of its own.
+    for i, id in ipairs({ W.id("conditions"), W.id("swarm_fleets"), W.id("campaign_field"), W.id("campaign_swarm") }) do QM.Hud.row(id, { y = max(110, y + 6) + (i - 1) * 40 }) end
+  end
 end
 
 -- Lamps, over the night.
 local glow
 local function lights()
   if not running() then return end
+  local K = W.conditions.kit
+  local dark = W.conditions.night and mission().lamps and darkness() or 0
+  if dark > 0 then
+    K.shade(function()
+      g_.setColor(1 - 0.78 * dark, 1 - 0.76 * dark, 1 - 0.62 * dark)
+      g_.rectangle("fill", -2000, -2000, player.endLine + 4000, QM.Camera.height() + 4000)
+    end, function()
+      for _, t in ipairs(mission().things) do if t.lamp and not t.gone then K.glow(t.x, t.y, t.lamp * 1.25, 1, 0.9, 0.7, dark) end end
+    end)
+  end
   for _, t in ipairs(mission().things) do
     if t.lamp and not t.gone then
       if not glow then
@@ -1223,7 +1376,7 @@ local function lights()
         glow = g_.newImage(data)
       end
       g_.setBlendMode("add")
-      g_.setColor(1, 0.82, 0.5, 0.42 + 0.03 * sin(W.now() * 9 + t.x))
+      g_.setColor(1, 0.82, 0.5, (dark > 0 and 0.12 or 0.42) + 0.03 * sin(W.now() * 9 + t.x))
       g_.draw(glow, t.x, t.y, 0, t.lamp / 32, t.lamp / 32, 32, 32)
       g_.setColor(1, 0.95, 0.8, 0.9)
       g_.draw(glow, t.x, t.y, 0, 0.9, 0.9, 32, 32)
@@ -1233,6 +1386,7 @@ local function lights()
 end
 
 W.on("ready", function()
+  for _, name in ipairs(PICTURES) do _G["wh_map_" .. name] = QM.Files.image(OWNER:match("^[^:]+"), "map/" .. name .. ".png") end
   QM.Camera.on_map(on_ground, OWNER)
   -- What a type draws lies on the ground, under whoever walks over it.
   QM.Draw.take("decals", function(list, _, _, pass)

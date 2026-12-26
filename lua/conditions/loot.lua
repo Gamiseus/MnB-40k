@@ -103,10 +103,6 @@ local function litter(n, from, to, what)
     return out
   end
 end
-local function in_the_middle()
-  local at = K.place("objective_b")
-  return K.free(at.x, at.y)
-end
 
 W.condition("supply_litter", K.lay({ make = litter(12, 0.12, 0.88) }))
 
@@ -198,7 +194,7 @@ W.condition("empty_racks", counted(K.lay({
 W.condition("contested_drop", K.strikes(K.lay({
   every = 120, warn = 5,
   spot = function()
-    local x, y = in_the_middle()
+    local x, y = K.in_the_middle()
     return { x = x + K.either(90), y = K.on_map(y + K.either(90)), r = 60 }
   end,
   warns = function() K.tell("A supply crate is coming down in the middle of the map") end,
@@ -227,7 +223,7 @@ W.condition("contested_drop", K.strikes(K.lay({
 
 W.condition("last_crate", K.lay({
   make = function()
-    local x, y = in_the_middle()
+    local x, y = K.in_the_middle()
     return { { x = x, y = y, what = "heavy" } }
   end,
   goals = function(c, _, goal)
@@ -291,7 +287,7 @@ W.condition("somebody_selling", {
   end,
 })
 K.button("somebody_selling", {
-  label = "BUY FROM THE TRADER", text = "Buys the trader's weapon for the soldier who stands next to him. He is in one of the buildings, and somebody has to be with him.",
+  label = "Buy from the trader", text = "Buys the trader's weapon for the soldier who stands next to him. He is in one of the buildings, and somebody has to be with him.",
   run = function(c)
     if sell(c, "allied") then return end
     -- It didn't come to anything, so it can be pressed again.
@@ -480,30 +476,15 @@ W.condition("officers_hat", K.carry({
     return true
   end,
   draw = function(_, x, y)
-    g.setColor(0.1, 0.12, 0.1)
-    g.ellipse("fill", x, y + 5, 15, 6)
-    g.setColor(0.22, 0.27, 0.2)
-    g.polygon("fill", x - 15, y - 8, x + 15, y - 8, x + 10, y + 4, x - 10, y + 4)
-    g.setColor(0.9, 0.75, 0.25)
-    g.circle("fill", x, y - 1, 3.5)
+    W.missions.picture("officer_hat", x, y)
   end,
   ground = function(c, ...) if c.items and c.items[1] then home_mark("Hats go here")(c, ...) end end,
 }))
 
-local function big_hat(x, y)
-  g.setColor(0, 0, 0, 0.35)
-  g.ellipse("fill", x + 4, y + 13, 31, 11)
-  g.setColor(0.42, 0.1, 0.07)
-  g.polygon("fill", x - 17, y + 8, x - 20, y - 34, x + 20, y - 34, x + 17, y + 8)
-  g.ellipse("fill", x, y + 9, 31, 10)
-  g.setColor(0.92, 0.86, 0.66)
-  for i = -2, 2 do g.polygon("fill", x + i * 7 - 3, y - 2, x + i * 7 + 3, y - 2, x + i * 7, y + 6) end
-  g.setColor(0.9, 0.7, 0.2)
-  g.circle("fill", x, y - 18, 8)
-end
+
 W.condition("biggest_hat", K.carry({
   start = function(c)
-    local x, y = in_the_middle()
+    local x, y = K.in_the_middle()
     c.items = { { x = x, y = y, r = 40 } }
   end,
   who = function(s) return A.of(s) == "orks" and G.of(s) ~= nil end,
@@ -518,7 +499,7 @@ W.condition("biggest_hat", K.carry({
     K.tell(s.faction == "allied" and s.name .. " has the biggest hat and is boss now" or "An enemy has the biggest hat")
   end,
   brought = function() return false end,
-  draw = function(_, x, y) big_hat(x, y) end,
+  draw = function(_, x, y) W.missions.picture("big_hat", x, y, 0, 0.8) end,
   goals = function(c, side, goal)
     local it = c.items and c.items[1]
     if it and not it.by and army_of(side) == "orks" then goal({ id = "hat", x = it.x, y = it.y, r = 60, act = "stand", exact = true, weight = 0.5 }) end
@@ -562,14 +543,7 @@ W.condition("dry_tanks", K.carry({
     if best then return best.x, best.y + 60 end
   end,
   draw = function(_, x, y)
-    g.setColor(0.55, 0.14, 0.09)
-    g.rectangle("fill", x - 11, y - 14, 22, 28, 3)
-    g.setColor(0.75, 0.25, 0.16)
-    g.setLineWidth(2)
-    g.line(x - 7, y - 9, x + 7, y + 9)
-    g.line(x + 7, y - 9, x - 7, y + 9)
-    g.setColor(0.12, 0.12, 0.12)
-    g.rectangle("fill", x - 6, y - 19, 8, 6)
+    W.missions.picture("fuel_can", x, y)
   end,
   screen = function(_, w) if W.now() < RUNS then K.clock("The vehicles run dry in", RUNS - W.now(), w) end end,
 }))

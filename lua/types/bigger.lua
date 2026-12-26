@@ -7,7 +7,7 @@ local T = {
   hunt = { strength = { 1.1, 0.35 }, minutes = 14, tough = 12, near = 320, shows = 6, sign = 40, about = 300, rests = 14, strikes = 30, least = 0.35 },
   clash_of_armour = { strength = { 0.6, 0.6 }, heavy = 30, worth = 0.45, least = 2 },
   battery = { strength = { 1, 1 }, near = 320, look = 4, about = 170, health = 480, every = 7, flight = 2.5, stray = 90, guard = 0.35 },
-  supply_war = { strength = { 1, 1 }, cars = 5, need = 3, gap = 190, lane = 45, ready = 1.5 },
+  supply_war = { strength = { 1, 1 }, cars = 5, need = 3, gap = 235, lane = 45, ready = 1.5 },
   infestation = { strength = { 1.2, 0.3 }, minutes = 15, nests = 4, health = 280, every = 150, brood = 5, least = 0.2, held = { 0.4, 0.3, 0.3 } },
   three_way_war = { strength = { 1, 1 }, minutes = 10, share = 0.8, take = 10, stronger = 4, turns = 8, sees = 750 },
 }
@@ -62,9 +62,9 @@ W.battle_type("hunt", {
     m.own.sign = W.now() + 10
     m.add("kill", {
       id = "prey", who = { s.id }, lone = true, name = s.name,
-      text = { "Find and kill " .. s.name .. ". You can only see it from close by, but it leaves signs, and the marker shows the last one.",
-        "They are hunting " .. s.name .. ". It can hide from anybody who isn't close, but now and then they find a sign of it." },
-      wins = { s.name .. " is dead.", "They have killed " .. s.name .. "." },
+      text = { "Find and kill " .. m.called(s) .. ". You can only see it from close by, but it leaves signs, and the marker shows the last one.",
+        "They are hunting " .. m.called(s) .. ". It can hide from anybody who isn't close, but now and then they find a sign of it." },
+      wins = { m.called(s, true) .. " is dead.", "They have killed " .. m.called(s) .. "." },
     })
     deadline(m, { "Keep it alive until they give up.", "Finish it before the trail goes cold." }, { "They have given up the hunt.", "The trail has gone cold." })
     enough_left(m, m.tune.least, { "Too few of the hunters are left.", "Too few of your hunters are left." })
@@ -103,6 +103,7 @@ W.battle_type("hunt", {
     end
   end,
   fired = function(m, s) if s.id == m.own.prey then m.own.shown = W.now() + m.tune.shows end end,
+  draw = function(m) if m.own.seen and m.side == "allied" then m.picture("spoor", m.own.seen.x, m.own.seen.y, m.own.signs) end end,
   goals = function(m, side, goal)
     local own = m.own
     if side == m.side then
@@ -193,7 +194,7 @@ W.battle_type("battery", {
       local spots = {}
       for i, p in ipairs(GUNS) do
         local x, y = m.free(m.along(side, p[1]), QM.Camera.height() * p[2], 60)
-        m.add_thing({ id = gun_id(side, i), name = "Gun " .. i, side = side, x = x, y = y, health = m.tune.health })
+        m.add_thing({ id = gun_id(side, i), name = "Gun " .. i, side = side, x = x, y = y, up = 118, health = m.tune.health })
         local about = m.tune.about
         spots[i] = { x = x + rng(2 * about) - about, y = math.max(100, math.min(QM.Camera.height() - 100, y + rng(2 * about) - about)), name = "A gun is near here" }
       end
@@ -243,32 +244,17 @@ W.battle_type("battery", {
     end
   end,
   draw = function(m)
-    local g = love.graphics
     for _, side in ipairs({ "allied", "axis" }) do
       for i = 1, #GUNS do
         local gun, seen = m.thing(gun_id(side, i)), side == "allied" or m.task("look_allied").spots[i].done
-        if seen and not gun.gone then
+        if seen then
           local to = m.own.turned and m.own.turned[side .. i]
-          local a = to and math.atan2(to.y - gun.y, to.x - gun.x) or side == "allied" and 0 or math.pi
+          local ahead = side == "allied" and 0 or math.pi
+          local a = to and math.atan2(to.y - gun.y, to.x - gun.x) or ahead
           local back = to and math.max(0, 14 - (W.now() - to.at) * 20) or 0
-          g.push()
-          g.translate(gun.x, gun.y)
-          g.setColor(0.36, 0.33, 0.24)
-          g.circle("fill", 0, 0, 58)
-          g.setColor(0.27, 0.25, 0.18)
-          g.circle("fill", 0, 0, 50)
-          g.rotate(a)
-          g.setColor(0.12, 0.13, 0.1)
-          g.polygon("fill", -46, -26, -40, -30, -4, -7, -4, 7, -40, 30, -46, 26, -16, 0)
-          g.rectangle("fill", -14, -24, 22, 10)
-          g.rectangle("fill", -14, 14, 22, 10)
-          g.setColor(0.33, 0.38, 0.26)
-          g.rectangle("fill", 6, -20, 6, 40)
-          g.rectangle("fill", -20 - back, -8, 34, 16)
-          g.setColor(0.2, 0.23, 0.17)
-          g.rectangle("fill", 10 - back, -5, 70, 10)
-          g.rectangle("fill", 76 - back, -8, 12, 16)
-          g.pop()
+          m.picture("gun_pit", gun.x, gun.y, ahead, 1.1)
+          if gun.gone then m.picture("field_gun_wreck", gun.x, gun.y, a)
+          else m.picture("field_gun", gun.x + math.cos(a) * (20 - back), gun.y + math.sin(a) * (20 - back), a) end
         end
       end
     end
@@ -284,7 +270,7 @@ W.battle_type("supply_war", {
       local who, d = {}, side == "allied" and 1 or -1
       for i = 1, tune.cars do who[i] = m.park(side, m.carrier(W.side(side).army), m.along(side, 0.02) - d * (i - 1) * tune.gap, middle + d * tune.lane).id end
       m.add("escort", {
-        id = "carriers_" .. side, side = side, who = who, need = tune.need, place = "far", leaves = true, alone = true, wait = m.minutes(tune.ready), name = "The end of the road", them = "Your carriers",
+        id = "carriers_" .. side, side = side, who = who, need = tune.need, place = "far", leaves = true, alone = true, wait = m.minutes(tune.ready), soon = "They set off in %s", name = "The end of the road", them = "Your carriers",
         text = { "Get three of your five supply carriers to the far end of the road. They drive by themselves, and wait when none of your people are near.",
           "The enemy has five carriers on the same road. Stop them before three are through." },
         wins = { "Your supplies got through first.", "The enemy's supplies got through first." },
@@ -312,7 +298,7 @@ W.battle_type("infestation", {
     for i = 1, m.tune.nests do
       local x, y = m.free(m.along(m.side, NESTS[i][1]), QM.Camera.height() * NESTS[i][2], 90)
       ids[i] = "nest" .. i
-      m.add_thing({ id = ids[i], name = "Nest", side = m.foe, x = x, y = y, r = 110, health = m.tune.health, next = W.now() + m.tune.every * i / m.tune.nests })
+      m.add_thing({ id = ids[i], name = "Nest", side = m.foe, x = x, y = y, r = 110, up = 105, health = m.tune.health, next = W.now() + m.tune.every * i / m.tune.nests })
     end
     m.add("destroy", {
       id = "nests", things = ids,
@@ -349,29 +335,10 @@ W.battle_type("infestation", {
     m.say(t.side == "axis" and "The nest is destroyed" or "They have destroyed one of your nests")
   end,
   draw = function(m)
-    local g = love.graphics
     for _, id in ipairs(m.task("nests").things) do
       local t = m.thing(id)
       local soon = math.max(0, 1 - (t.next - W.now()) / 8)      -- it swells before they come out
-      local beat = 1 + 0.04 * math.sin(W.now() * (2 + 5 * soon) + t.x)
-      for i = 1, 9 do
-        local a = i * 0.698
-        g.setColor(t.gone and 0.1 or 0.24, t.gone and 0.09 or 0.13, t.gone and 0.08 or 0.17)
-        g.ellipse("fill", t.x + math.cos(a) * 62, t.y + math.sin(a) * 48, 34, 26)
-      end
-      g.setColor(t.gone and 0.13 or 0.38, t.gone and 0.12 or 0.2, t.gone and 0.11 or 0.26)
-      g.ellipse("fill", t.x, t.y, 70 * beat, 54 * beat)
-      if not t.gone then
-        for i = 1, 6 do
-          local a = i * 1.047 + 0.4
-          g.setColor(0.62, 0.42, 0.3)
-          g.ellipse("fill", t.x + math.cos(a) * 46, t.y + math.sin(a) * 35, 13 * beat, 11 * beat)
-          g.setColor(0.85, 0.68, 0.42, 0.8)
-          g.circle("fill", t.x + math.cos(a) * 46 - 3, t.y + math.sin(a) * 35 - 4, 4)
-        end
-      end
-      g.setColor(0.05, 0.03, 0.04)
-      g.ellipse("fill", t.x, t.y, 24, 17)
+      m.picture(t.gone and "nest_burnt" or "nest", t.x, t.y, 0, t.gone and 1 or 1 + 0.1 * soon + 0.03 * math.sin(W.now() * (2 + 5 * soon) + t.x))
     end
   end,
 })
@@ -500,7 +467,7 @@ W.battle_type("three_way_war", {
     local seconds = m.minutes(m.tune.minutes)
     m.own.half = seconds / 2
     m.add("survive", {
-      id = "time", seconds = seconds, least = 0,
+      id = "time", seconds = seconds, least = 0, zones = { "middle" },          -- for its mark
       text = { "Have the middle of the map when time is up. Halfway through, a third army arrives and attacks whoever is winning.",
         "Have the middle of the map when time is up. Halfway through, a third army arrives and attacks whoever is winning." },
     })

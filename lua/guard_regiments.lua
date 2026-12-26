@@ -211,6 +211,24 @@ local function man_of(side)
   return c, s, s ~= nil and (A.fit(s) or s.wh.ride ~= nil)
 end
 
+-- A commander's name over his head, or over what he rides in.
+QM.Draw.at("lights", function()
+  if not W.side("allied") then return end
+  local g = love.graphics
+  for _, side in ipairs({ "allied", "axis" }) do
+    local _, s, there = man_of(side)
+    local at = there and (V.of(s) or s)
+    if at and s.wh.commander and (side == "allied" or at.flagged > 0) then
+      g.setFont(QM.UI.font(18))
+      g.setColor(0, 0, 0, 0.85)
+      g.printf(s.name, at.x - 119, at.y - 61, 240, "center")
+      g.setColor(1, 0.75, 0.25)
+      g.printf(s.name, at.x - 120, at.y - 62, 240, "center")
+    end
+  end
+  g.setColor(1, 1, 1)
+end, W.id("guard_commanders"))
+
 W.on("battle_start", function(fresh)
   if not fresh or not W.state.battle then return end
   for _, side in ipairs({ "allied", "axis" }) do

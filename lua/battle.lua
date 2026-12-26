@@ -146,7 +146,7 @@ local function free_spots(box)
   local out = {}
   for x = box[1] + STEP / 2, box[3], STEP do
     for y = box[2] + STEP / 2, box[4], STEP do
-      local free = not QM.Obstacles.at(x, y)[1]
+      local free = not QM.Obstacles.at(x, y)[1] and W.decks.open(x, y)
       for i = 1, free and #taken or 0 do
         local t = taken[i]
         if x > t[1] and x < t[3] and y > t[2] and y < t[4] then free = false break end

@@ -152,7 +152,7 @@ local function draw_about(c, o)
   UI.panel(A_X, y, A_W, 100)
   local map = W.campaign.shown_map(o)
   UI.map_sketch(map, A_X + 12, y + 10, A_W - 24, 80)
-  UI.text(W.data("maps")[map].name, A_X, y + 104, A_W, 15, col.label)
+  UI.map_names(W.data("maps")[map].name, A_X, y + 104, A_W)
   UI.sheet(A_X, 214, A_W, 196)
   local ty = UI.paragraph(o.why, A_X + 20, 226, A_W - 40, 17, col.ink, "left", 92) + 8
   UI.paragraph(o.text or W.data("battles")[o.type].text, A_X + 20, ty, A_W - 40, 16, col.ink, "left", 400 - ty)
@@ -202,7 +202,7 @@ function UI.battle_about(c, o, x, y, w, h)
     y = y + 24
   end
   UI.map_sketch(map.id, ix, y + 8, iw, 60)
-  UI.text(map.name, ix, y + 70, iw, 15, col.label)
+  UI.map_names(map.name, ix, y + 70, iw)
   y = y + 98
   -- What the conditions say, if there is room for all of it. Else their names, and the rest where the mouse is.
   local rows, tall = {}, 0
@@ -255,7 +255,7 @@ local function extras(c)
   if c.strike then out[#out + 1] = { label = "CALL THE NAVY", tip = "The Navy owes you a strike from orbit. It's ready in this battle, and costs nothing.", run = function() C.call_strike(c) end } end
   if (c.favours or 0) > 0 then out[#out + 1] = { label = "ASK FOR A FAVOUR", tip = "Command owes you a favour, and sends you a support card that costs nothing in this battle.", run = function() C.call_favour(c) end } end
   out[#out + 1] = {
-    label = "ONE MORE VEHICLE", tip = ("For %s you can bring one more vehicle or monster to this battle than usual."):format(UI.money(c, C.EXTRA_VEHICLE)), off = not C.can_pay(c, C.EXTRA_VEHICLE),
+    label = W.armies[c.army].creatures and "ONE MORE MONSTER" or "ONE MORE VEHICLE", tip = ("For %s you can bring one more vehicle or monster to this battle than usual."):format(UI.money(c, C.EXTRA_VEHICLE)), off = not C.can_pay(c, C.EXTRA_VEHICLE),
     run = function() C.one_more(c) end,
   }
   return out
@@ -277,8 +277,8 @@ local function draw_enemy(c, o)
   local bottom = UI.BOTTOM - math.ceil(#extra / 2) * 44
   if #list == 0 then UI.paragraph("Nothing you hold and nothing that has happened changes this battle.", C_X, y - 4, C_W, 16, col.label) end
   UI.list(#list, C_X, y - 4, C_W, bottom - y - 4, 66, function(i, x, ry, w)
-    UI.paragraph(list[i].text, x, ry, w, 16, nil, "left", 40)
-    UI.text(list[i].why, x, ry + 42, w, 15, col.label)
+    local below = UI.paragraph(list[i].text, x, ry, w, 16, nil, "left", 40)
+    UI.text(list[i].why, x, below + 2, w, 15, col.label)
   end, { name = "changes", gap = 6 })
   for i, e in ipairs(extra) do
     local w = (C_W - 8) / 2

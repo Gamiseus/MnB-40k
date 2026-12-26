@@ -177,7 +177,7 @@ return {
       the_spine = {
         id = "the_spine", nr = 3, name = "The Spine", text = "The main corridor through the station.",
         gives = "You can reach every other part of the station from here, and close the doors behind you so the enemy can't follow.",
-        maps = { "ships_spine" }, battles = { "boarding_action", "rearguard", "pursuit" },
+        maps = { "warship", "ships_spine" }, battles = { "boarding_action", "rearguard", "pursuit" },
       },
       gate_seven = {
         id = "gate_seven", nr = 4, name = "Gate Seven",
@@ -444,7 +444,7 @@ return {
       the_penitent_hour = {
         id = "the_penitent_hour", nr = 1, name = "The Penitent Hour", text = "An Imperial cruiser lying upside down.",
         gives = "You get one very old and very good weapon in every act, from an armoury that has been closed for four hundred years.",
-        maps = { "ships_spine" }, battles = { "boarding_action", "retrieve", "night_watch" },
+        maps = { "warship", "ships_spine" }, battles = { "boarding_action", "retrieve", "night_watch" },
       },
       the_green_third = {
         id = "the_green_third", nr = 2, name = "The Green Third", text = "The part of the hulk where the Orks live.",

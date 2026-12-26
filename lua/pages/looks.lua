@@ -59,8 +59,6 @@ do
   looks.steel = { colors = C, head = "typed_bold", body = "typed", sounds = "guard",
     back = function()
       rect(C.back, 0, 0, 1280, 720)
-      set(C.dark)
-      for x = 160, 1120, 320 do g.rectangle("fill", x, 72, 2, 584) end
       plate(0, 0, 1280, 70, C.low)
       rect(C.brass, 0, 70, 1280, 2)
       plate(0, 656, 1280, 64, C.low)
@@ -137,7 +135,7 @@ do
       if w > 90 and h > 60 then
         bolt(x + s[1] + 9, y + s[2] + 9) bolt(x + s[3] - 9, y + s[4] + 9) bolt(x + s[5] - 9, y + s[6] - 9) bolt(x + s[7] + 9, y + s[8] - 9)
       end
-      if w > 340 and h > 160 then checks(x + w - 116, y - 3, 11, 8, 2) end
+      if w > 340 and h > 160 then checks(x + w - 172, y - 5, 11, 8, 2) end
     end,
     sheet = function(x, y, w, h)
       plate(x, y, w, h, C.low, C.light, 1, 2)

@@ -242,6 +242,7 @@ end, OWNER)
 W.on("battle_over", finish, OWNER)
 QM.Events.on("battle_end", finish, OWNER)
 
+local DARKEST = 0.7                    -- of the game's night: any darker, and nobody sees his own people
 local night = false
 W.every(0, function(dt)
   for i = 1, #active do
@@ -260,9 +261,12 @@ W.every(0, function(dt)
   end
   local dark
   for i = 1, #active do if active[i].def.dark then dark = max(dark or 0, call(active[i], "dark") or 0) end end
-  if dark then
-    QM.Conditions.darkness = dark > 0 and dark or nil
-    player.bcModNight = dark > 0.5 and 1 or 0
+  -- A type of battle that is fought at night, from missions.lua: not as black as it can be, or nobody sees his own people. With `shaded` it draws that itself.
+  local at_night = M.night and M.night()
+  if dark or at_night then
+    local look = max(DARKEST * (dark or 0), 0.5 * (at_night or 0))
+    QM.Conditions.darkness = at_night and M.shaded and 0 or look > 0 and look or nil
+    player.bcModNight = max(dark or 0, at_night or 0) > 0.5 and 1 or 0
     night = true
   elseif night then night, QM.Conditions.darkness = false, nil end
 end, OWNER)
@@ -431,14 +435,62 @@ function K.place(name)
   return { x = x, y = y, box = { x - 300, y - 200, x + 300, y + 200 } }
 end
 function K.start_of(side) return K.place(side == "allied" and "attacker_start" or "defender_start") end
---- Where somebody can stand, by chance, between two shares of the map's length.
-function K.spot(from, to)
-  local x, y
-  for _ = 1, 30 do
-    x, y = player.endLine * (from + (to - from) * K.rng()), K.on_map(100 + K.rng() * (QM.Camera.height() - 200))
-    if not QM.Obstacles.at(x, y)[1] and not QM.Map.in_building(x, y) then break end
+--- Where somebody can stand, by chance, between two shares of the map's length. r: something this wide is to stand there, so it
+--- looks for the place with the least in its way. y0, y1: between these, usually wherever the hands leave the map to be seen.
+-- How much of the square of r round a spot something stands on, houses above all.
+local function in_the_way(built, x, y, r)
+  local n = 0
+  for _, o in ipairs(built) do
+    local b = o[1]
+    local w, h = min(x + r, b[3]) - max(x - r, b[1]), min(y + r, b[4]) - max(y - r, b[2])
+    if o[2] ~= "road" and o[3].name ~= "crater" and w > 0 and h > 0 then n = n + (o[2] == "building" and 10 or 2) * w * h / (r * r) end
   end
-  return x, y
+  return n
+end
+function K.spot(from, to, r, y0, y1)
+  y0, y1 = y0 or 100, y1 or QM.Camera.height() - 210
+  local built = r and QM.Map.occupied() or {}
+  local bx, by, least
+  for i = 1, r and 60 or 30 do
+    local x, y = player.endLine * (from + (to - from) * K.rng()), K.on_map(y0 + K.rng() * (y1 - y0))
+    local n = ((QM.Obstacles.at(x, y)[1] or QM.Map.in_building(x, y)) and 100 or 0) + in_the_way(built, x, y, r)
+    if not least or n < least then bx, by, least = x, y, n end
+    if n < 0.05 then break end
+  end
+  return bx, by
+end
+--- The middle of the map for something this wide to stand on: beside the mark that the type of battle has there, where it is clearest.
+function K.in_the_middle(r)
+  local at, built, marked = K.place("objective_b"), QM.Map.occupied(), false
+  for _, z in ipairs(W.state.mission and W.state.mission.zones or {}) do marked = marked or K.apart(z, at.x, at.y) < 70 end
+  local bx, by, least
+  for _, dy in ipairs(marked and { 150, -150 } or { 0, 150, -150 }) do
+    for k = 0, 6 do
+      local x, y = at.x + math.ceil(k / 2) * 60 * (k % 2 == 0 and 1 or -1), at.y + dy
+      local n = in_the_way(built, x, y, r or 40) + (QM.Obstacles.at(x, y)[1] and 100 or 0) + k * 0.1
+      if y > 150 and y < QM.Camera.height() - 180 and (not least or n < least) then bx, by, least = x, y, n end
+    end
+  end
+  return K.free(bx or at.x, by or at.y)
+end
+--- Takes away what stands in a box of the map, but for roads.
+function K.make_way(box)
+  for _, o in ipairs(QM.Map.occupied()) do
+    local b = o[1]
+    if o[2] ~= "road" and b[3] > box[1] and b[1] < box[3] and b[4] > box[2] and b[2] < box[4] then QM.Map.remove(o[3]) end
+  end
+end
+--- Near a share of the map's length, where the fewest houses stand in the way of something so wide from the top to the bottom.
+function K.lane(share, half)
+  local best, least
+  for k = 0, 12 do
+    local x, n = player.endLine * share + math.ceil(k / 2) * 60 * (k % 2 == 0 and 1 or -1), k * 0.01
+    for _, o in ipairs(QM.Map.occupied()) do
+      if o[2] == "building" and o[1][3] > x - half and o[1][1] < x + half then n = n + 1 end
+    end
+    if not least or n < least then best, least = x, n end
+  end
+  return best
 end
 --- A box round a spot with room for so many.
 function K.box(x, y, n)
@@ -620,7 +672,7 @@ function K.shade(shades, lights)
   if not canvas or canvas:getWidth() ~= w or canvas:getHeight() ~= h then canvas = g.newCanvas(w, h) end
   g.setCanvas(canvas)
   g.clear(1, 1, 1, 1)
-  g.setColor(0.2, 0.2, 0.32)
+  g.setColor(0.32, 0.32, 0.45)
   shades()
   g.setBlendMode("add")
   if lights then lights() end
@@ -748,7 +800,22 @@ function K.figure(unit, origin, seed, state, x, y, a, alpha)
   local image = modularSoldiers.variantFrame({ modularVariant = name, state = state })
   if not image then return end
   g.setColor(1, 1, 1, alpha or 1)
-  g.draw(image, x, y, a - math.pi / 2, 1, 1, image:getWidth() / 2, image:getHeight() / 2)
+  -- They are painted at twice their size.
+  g.draw(image, x, y, a - math.pi / 2, 0.5, 0.5, image:getWidth() / 2, image:getHeight() / 2)
+end
+
+local quad
+--- One of our own pictures in map/, side by side all over a box of the map. o: k = how large, alpha, x = where the first one begins.
+function K.tiled(name, x0, y0, x1, y1, o)
+  local image = _G["wh_map_" .. name]
+  if not image or x1 <= x0 or y1 <= y0 then return end
+  o = o or {}
+  local k, w, h = 0.5 * (o.k or 1), image:getDimensions()
+  image:setWrap("repeat", "repeat")
+  quad = quad or g.newQuad(0, 0, 1, 1, 1, 1)
+  quad:setViewport((x0 - (o.x or 0)) / k, y0 / k, (x1 - x0) / k, (y1 - y0) / k, w, h)
+  g.setColor(1, 1, 1, o.alpha or 1)
+  g.draw(image, quad, x0, y0, 0, k, k)
 end
 
 -- What the player has to say. ------------------------------------------------------------------------------------------------

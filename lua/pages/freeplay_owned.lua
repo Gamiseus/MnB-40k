@@ -100,9 +100,13 @@ X.page("freeplay_jobs", {
   draw = function(f, data, P)
     local F, col = W.freeplay, UI.colors
     X.frame(f, "YOUR JOBS")
+    if #f.jobs == 0 then
+      UI.sheet(340, 220, 600, 120)
+      UI.paragraph("You have none. Most ports have a terminal with paid work: go ashore, and look under WORK.", 370, 250, 540, 18, col.ink, "center", 70)
+      return X.said()
+    end
     UI.panel(UI.L, TOP, 430, FOOT - TOP)
     data.at = math.max(1, math.min(data.at, #f.jobs))
-    if #f.jobs == 0 then UI.paragraph("You have none. Most ports have a terminal with paid work.", UI.L + 18, TOP + 16, 394, 17, col.label) end
     UI.list(#f.jobs, UI.L + 14, TOP + 12, 404, FOOT - TOP - 22, 66, function(i, x, y, w, h, hot)
       local j = f.jobs[i]
       local t = F.job_text(f, j)
@@ -113,7 +117,6 @@ X.page("freeplay_jobs", {
     local j = f.jobs[data.at]
     local x, w, y = 484, UI.R - 484, TOP
     UI.panel(x, y, w, FOOT - y)
-    if not j then return X.said() end
     local t = F.job_text(f, j)
     UI.title(t.name, x + 22, y + 12, w - 44, 23)
     y = UI.paragraph(t.why, x + 22, y + 50, w - 44, 17, col.label) + 10

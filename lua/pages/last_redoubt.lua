@@ -92,7 +92,7 @@ UI.page("last_redoubt", {
         UI.box(lx, ly, lw, lh, on and "on" or hot and "hot" or nil)
         UI.badge(unit, lx + 4, ly + 13, 38)
         UI.text(one.name, lx + 48, ly + 2, lw - 60, 16, on and c.on or nil)
-        UI.text(("%d points, %d kills, %d waves"):format(unit.cost or 0, one.kills or 0, one.waves or 0), lx + 48, ly + 42, lw - 60, 15, c.label)
+        UI.text(("%d points, %d %s, %d waves"):format(unit.cost or 0, one.kills or 0, one.kills == 1 and "kill" or "kills", one.waves or 0), lx + 48, ly + 42, lw - 60, 15, c.label)
         UI.text(unit.name, lx + 48, ly + 22, lw - 60, 15, c.label)
       end, { name = "survivors", gap = 4, run = function(i)
         local key = tostring(i)

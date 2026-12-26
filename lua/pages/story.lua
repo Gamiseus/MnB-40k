@@ -26,7 +26,8 @@ UI.page("story_act", {
     local act = W.campaign.act_text(c)
     if not act then return UI.back() end
     local x, w = 240, 800
-    UI.panel(x, 130, w, 430)
+    local tall = UI.height(act.text, w - 120, math.floor(20 * (W.option("text_size") or 100) / 100))
+    UI.panel(x, 130, w, math.min(430, tall + 210))
     UI.title(ACTS[c.act], x + 40, 164, w - 80, 24, col.on, "center")
     UI.title(act.name, x + 40, 200, w - 80, 46, nil, "center")
     UI.paragraph(act.text, x + 60, 290, w - 120, 20, nil, "left", 240)
@@ -58,8 +59,15 @@ UI.page("story_choice", {
     if who then UI.text(who, UI.L + 28, y + 2, 600, 16, col.ink) end
     UI.title("WHAT WILL YOU DO?", UI.L, 212, 600, 22)
     local w = math.floor((UI.R - UI.L - 20 * (#list - 1)) / #list)
+    -- As high as the longest of them needs, at the player's size of text.
+    local top, h, more = 246, 0, (W.option("text_size") or 100) / 100
+    for _, choice in ipairs(list) do
+      local branch = C.branch_text(choice.id)
+      h = math.max(h, 90 + UI.height(choice.text, w - 52, math.floor(18 * more)) + (branch and UI.height(branch, w - 52, math.floor(16 * more)) + 10 or 0))
+    end
+    h = math.min(h, UI.BOTTOM - top)
     for i, choice in ipairs(list) do
-      local x, top, h = UI.L + (i - 1) * (w + 20), 246, UI.BOTTOM - 246
+      local x = UI.L + (i - 1) * (w + 20)
       local branch = C.branch_text(choice.id)
       local function pick() K.decide(choice.id) end
       local hot = UI.hit(x, top, w, h, { name = "choice " .. i, run = branch and function()
@@ -67,7 +75,7 @@ UI.page("story_choice", {
       end or pick })
       UI.panel(x, top, w, h, hot and "hot" or nil)
       UI.title(choice.name, x + 26, top + 14, w - 52, 24, hot and col.on or col.text)
-      local ty = UI.paragraph(choice.text, x + 26, top + 54, w - 52, 18, nil, "left", 90) + 10
+      local ty = UI.paragraph(choice.text, x + 26, top + 54, w - 52, 18, nil, "left", branch and math.min(90, h - 76 - UI.height(branch, w - 52, 15)) or 90) + 10
       if branch then UI.paragraph(branch, x + 26, ty, w - 52, 16, col.label, "left", top + h - ty - 12) end
     end
   end,

@@ -102,8 +102,8 @@ local function draw_market(f, data, P)
   local w = 770
   UI.panel(LEFT, TOP, w, FOOT - TOP)
   local at = { 150, 260, 366, 470, 580 }
-  local x, y = LEFT + 14, TOP + 8
-  for i, t in ipairs({ "", "Here", "In stock", "You have", "You paid", "It is" }) do if t ~= "" then UI.text(t, x + at[i - 1], y, 96, 15, col.label, "right") end end
+  local x, y = LEFT + 14, TOP + 12
+  for i, t in ipairs({ "", "Here", "In stock", "You have", "You paid", "It is" }) do if t ~= "" then UI.text(t, x + at[i - 1], y, i == 6 and 110 or 96, 15, col.label, "right") end end
   UI.list(#goods, x, y + 24, w - 24, FOOT - y - 32, 31, function(i, lx, ly, lw, lh, hot)
     local g = goods[i]
     local rule, stock, have = F.GOODS[g], floor(place.stock[g] or 0), f.ship.cargo[g] or 0
@@ -209,8 +209,8 @@ local function draw_bar(f, data, P)
 
   UI.panel(RIGHT, TOP, RIGHT_W, FOOT - TOP)
   x, w, y = RIGHT + 18, RIGHT_W - 36, TOP + 10
-  UI.title("WHO WOULD JOIN YOU", x, y, w - 250, 20)
-  UI.text(("Bunks: %d of %d.  You can lead %d."):format(F.sleepers(f), F.bunks(f), F.can_lead(f)), x + w - 300, y + 3, 300, 15, F.sleepers(f) >= F.bunks(f) and col.bad or col.label, "right")
+  UI.title("WHO WOULD JOIN YOU", x, y, w - 370, 20)
+  UI.text(("Bunks: %d of %d.  You can lead %d."):format(F.sleepers(f), F.bunks(f), F.can_lead(f)), x + w - 360, y + 3, 360, 15, F.sleepers(f) >= F.bunks(f) and col.bad or col.label, "right")
   local list = {}
   for i, r in ipairs(here.recruits) do if r.n > 0 then list[#list + 1] = { r, i } end end
   if #list == 0 then UI.paragraph(F.opinion(f, here.place) < -10 and "Nobody here wants to work for you. They'd have to like you better." or "Nobody is left who'd come with you. In a few days there will be others.", x, y + 40, w, 16, col.label) end
@@ -416,7 +416,7 @@ X.page("freeplay_place", {
     end
     X.said()
     UI.button("YOUR CREW", 146, 668, 150, 40, { run = function() X.open("freeplay_crew") end })
-    UI.button(F.at_yard(f) and "THE SHIPYARD" or "YOUR SHIP", 303, 668, 190, 40, { state = F.at_yard(f) and "on" or nil, run = function() X.open("freeplay_ship") end })
+    UI.button(F.at_yard(f) and "THE SHIPYARD" or "YOUR SHIP", 303, 668, 190, 40, { run = function() X.open("freeplay_ship") end })
     UI.button("YOUR JOBS", 500, 668, 150, 40, { name = "jobs", run = function() X.open("freeplay_jobs") end })
     UI.button("TO THE MAP", UI.R - 200, 666, 200, 46, { state = "main", run = UI.back })
   end,

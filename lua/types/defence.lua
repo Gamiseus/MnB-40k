@@ -174,7 +174,11 @@ W.battle_type("siege", {
     o.share(list, parts)
   end,
   setup = function(m)
-    m.add_zone({ id = "keep", name = "The camp", at = "second", owner = m.side, take = m.tune.take })
+    local camp = m.add_zone({ id = "keep", name = "The camp", at = "second", owner = m.side, take = m.tune.take })
+    for i, d in ipairs({ { -60, -90 }, { -150, 100 } }) do
+      local x, y = m.free(camp.x + (m.side == "allied" and 1 or -1) * d[1], camp.y + d[2], 100)
+      m.dress(i == 1 and "camp_tents" or "food_stores", x, y, { destroyed = i == 2 and "food_stores_burnt" })
+    end
     m.add("hold", {
       id = "keep", zones = { "keep" }, grace = m.tune.grace,
       text = { "Don't lose your camp. No supplies get through to you.", "Take their camp and keep it for half a minute." },
@@ -216,11 +220,12 @@ W.battle_type("siege", {
   end,
 })
 
+local FLIGHT = 5          -- seconds in which a ship is seen to come down or to go
 -- The people who wait are a number at the pad. A ship takes them on while no enemy stands on the pad, and goes when it is told to.
 local function ship_leaves(m)
   local own = m.own
   if own.ship ~= "here" or own.aboard == 0 then return false end
-  own.gone, own.aboard, own.ship, own.back = own.gone + own.aboard, 0, "away", W.now() + m.minutes(m.tune.away / 60)
+  own.gone, own.aboard, own.ship, own.back, own.off = own.gone + own.aboard, 0, "away", W.now() + m.minutes(m.tune.away / 60), W.now()
   m.count("rescued", own.gone)
   m.task("people").got = own.gone
   m.say(own.gone .. " of " .. own.all .. " are away")
@@ -233,7 +238,7 @@ W.battle_type("evacuation", {
   setup = function(m)
     local all = math.floor(m.tune.people + m.size / m.tune.each)
     m.own.all, m.own.left, m.own.gone, m.own.aboard, m.own.ship, m.own.back = all, all, 0, 0, "away", W.now() + 20
-    m.add_zone({ id = "pad", name = "The landing pad", at = "landing", owner = m.side, take = m.tune.take })
+    m.add_zone({ id = "pad", name = "The landing pad", at = "landing", owner = m.side, take = m.tune.take, up = 120 })
     m.add("work", {      -- without spots: the ships count for it
       id = "people", spots = {}, seconds = 1, need = math.ceil(all * m.tune.saved),
       text = { "Get enough of the people away. You decide when a ship leaves.", "Don't let them get too many people away." },
@@ -261,18 +266,28 @@ W.battle_type("evacuation", {
     if m.machine(m.side) and (own.aboard == m.tune.seats or own.left == 0 or own.aboard > 0 and pad.n[m.foe] > pad.n[m.side]) then ship_leaves(m) end
   end,
   draw = function(m)
+    local pad, own = m.zone("pad"), m.own
+    m.picture("landing_pad", pad.x, pad.y)
+    m.crowd(pad.x - 210, pad.y + 140, own.left, m.civilians(W.side(m.side).army))
+  end,
+  -- It comes down over their heads in its last seconds, and goes the same way.
+  above = function(m)
     local g, pad, own = love.graphics, m.zone("pad"), m.own
-    m.crowd(pad.x, pad.y + 110, own.left)
-    if own.ship == "here" then
-      g.setColor(0, 0, 0, 0.35)
-      g.ellipse("fill", pad.x + 8, pad.y - 20, 118, 58)
-      g.setColor(0.24, 0.27, 0.2)
-      g.polygon("fill", pad.x - 110, pad.y - 58, pad.x + 70, pad.y - 58, pad.x + 118, pad.y - 26, pad.x + 70, pad.y + 6, pad.x - 110, pad.y + 6)
-      g.setColor(0.38, 0.42, 0.31)
-      g.polygon("fill", pad.x - 96, pad.y - 48, pad.x + 60, pad.y - 48, pad.x + 96, pad.y - 26, pad.x + 60, pad.y - 4, pad.x - 96, pad.y - 4)
-      g.setColor(0.9, 0.85, 0.6)
-      g.printf(own.aboard .. " / " .. m.tune.seats, pad.x - 60, pad.y - 36, 120, "center")
+    local high = own.ship == "here" and 0 or math.min(own.back - W.now(), own.off and W.now() - own.off or 99) / FLIGHT
+    if high >= 1 then return end
+    local leaves = own.ship ~= "here" and own.off and W.now() - own.off < FLIGHT
+    local x, y = pad.x + (leaves and 1 or -1) * high * high * 900, pad.y - high * 260
+    if high > 0 then
+      g.setColor(0, 0, 0, 0.3)
+      g.ellipse("fill", pad.x + (x - pad.x), pad.y + 30 + high * 60, 130, 62)
     end
+    m.picture("lander", x, y, 0, 1 + 0.35 * high)
+    if own.ship ~= "here" then return end
+    g.setFont(W.ui.font(16, true))
+    g.setColor(0, 0, 0, 0.75)
+    g.rectangle("fill", pad.x - 46, pad.y + 92, 92, 24)
+    g.setColor(1, 0.92, 0.6)
+    g.printf(own.aboard .. " of " .. m.tune.seats, pad.x - 46, pad.y + 95, 92, "center")
   end,
   buttons = {
     { id = "ship", label = "Send the ship off", text = "It leaves with whoever is on board, and the next one takes a while to come.",
@@ -281,7 +296,7 @@ W.battle_type("evacuation", {
 })
 
 W.battle_type("night_watch", {
-  tune = T.night_watch, strength = T.night_watch.strength,
+  tune = T.night_watch, strength = T.night_watch.strength, night = "dusk",
   deal = function(o, side, list)
     if not attack(o, side, list) then stand(o, side, list, { "second" }) end
   end,
@@ -290,7 +305,8 @@ W.battle_type("night_watch", {
     for i = 1, m.tune.lamps do
       local a = (i - 0.5) * 2 * math.pi / m.tune.lamps
       ids[i] = "lamp" .. i
-      m.add_thing({ id = ids[i], name = "Lamp", side = m.side, x = at.x + math.cos(a) * 520, y = at.y + math.sin(a) * 330, health = m.tune.health, lamp = m.tune.light })
+      m.add_thing({ id = ids[i], name = "Lamp", side = m.side, x = at.x + math.cos(a) * 520, y = at.y + math.sin(a) * 330, health = m.tune.health, lamp = m.tune.light,
+        image = "wh_map_work_lamp", destroyed = "wh_map_work_lamp_broken", size = 5, up = 50 })
     end
     m.add("destroy", {
       id = "lamps", side = m.foe, things = ids,
@@ -308,13 +324,10 @@ W.battle_type("hold_the_breach", {
     if not attack(o, side, list) then stand(o, side, list, { "second", "first" }, { 0.75, 0.25 }) end
   end,
   setup = function(m)
-    local at, high = m.place(m.side, "second"), QM.Camera.height()
+    local at = m.place(m.side, "second")
     local x = at.x + (m.side == "allied" and 1 or -1) * (at.r + 60)
-    for y = 60, high - 40, 95 do
-      if math.abs(y - at.y) > 230 then
-        QM.Map.place("prop", x, y, { image = "brestWall", size = 8, cover = { shape = "box", value = 60, width = 130, length = 100 } })
-      end
-    end
+    m.wall(x, { { at.y, 190 } })
+    for _, d in ipairs({ -165, 165 }) do m.dress("rubble", x, at.y + d, { flat = true, turn = d }) end          -- what it was
     m.add_zone({ id = "breach", name = "The breach", at = at, owner = m.side, take = m.tune.take })
     m.add("hold", {
       id = "close", zones = { "breach" }, seconds = m.minutes(m.tune.minutes),

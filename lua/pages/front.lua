@@ -35,13 +35,13 @@ local LINKS = {
 local function head(army, c)
   UI.title("MUD AND BLOOD 40000", UI.L, 0, 500, 36, nil, "left", 72)
   for i, t in ipairs(TOOLS) do
-    if UI.button(t[1], 570 + (i - 1) * 171, 11, 159, 48, { run = t[2] }) and t[3] then UI.tip(t[1], t[3]) end
+    if UI.button(t[1], 568 + (i - 1) * 171, 11, 159, 48, { run = t[2] }) and t[3] then UI.tip(t[1], t[3]) end
   end
   local a = W.records.army(army)
   local grade = W.records.grade_name(army)
   local line = W.armies[army].name .. (grade and ", " .. grade or "")
   if W.records.rules.unlocked(a, "title") then line = (W.records.setting("name") or "Commander") .. ", bearer of all thirty-two orders. " .. line end
-  UI.text(line, UI.L, 104, 520, 18, c.on)
+  UI.text(line, UI.L, 104, 1200, 18, c.on)
 end
 -- How the campaign is going, which records.lua keeps a note of.
 local function progress(c)
@@ -64,7 +64,7 @@ local function progress(c)
 end
 local function card(i, army, c)
   local t = CARDS[i]
-  local x, y, w, h = 38 + (i - 1) * 306, 236, 286, 330
+  local x, y, w, h = UI.L + (i - 1) * 304, 236, 288, 330
   local off = t.off and t.off()
   local hot = UI.hit(x, y, w, h, { name = t.name, run = not off and t.run or nil })
   UI.panel(x, y, w, h, off and "off" or hot and "hot" or nil)
@@ -76,10 +76,13 @@ local function card(i, army, c)
   elseif figure then
     local iw, ih = figure:getDimensions()
     local k = math.min(3, 200 / iw, 170 / ih)
-    g.setColor(0, 0, 0, 0.3)
-    g.ellipse("fill", x + w / 2, y + 96, 92, 66)
+    -- A creature's picture is cut off at its edges, so it has a frame.
+    if pack.creatures then UI.box(x + w / 2 - 88, y + 6, 176, 176) else
+      g.setColor(0, 0, 0, 0.3)
+      g.ellipse("fill", x + w / 2, y + 96, 92, 66)
+    end
     g.setColor(1, 1, 1, off and 0.35 or 1)
-    g.draw(figure, x + w / 2, y + 94, 0, k * (hot and 1.06 or 1), nil, iw / 2, ih / 2)
+    g.draw(figure, x + w / 2, y + 94, 0, k * (hot and not pack.creatures and 1.06 or 1), nil, iw / 2, ih / 2)
   end
   UI.title(t.name, x + 18, y + 184, w - 36, 28, off and c.dim or hot and c.on or nil)
   UI.paragraph(off or t.text, x + 18, y + 230, w - 36, 16, off and c.dim or c.label, "left", 86)
@@ -97,12 +100,12 @@ UI.page("front", {
     progress(c)
     for i = 1, #CARDS do card(i, army, c) end
     local on, soon = W.special.events.now()
-    UI.text(on and "Running now: " .. on.name or "The next event: " .. soon.name, UI.L, 602, 640, 18, on and c.on or c.label)
-    UI.text(on and "It ends on " .. W.special.events.when(on.id):match("to (.+)$") .. "." or W.special.events.when(soon.id) .. ".", UI.L, 628, 640, 16, c.label)
+    UI.text(on and "Running now: " .. on.name or "The next event: " .. soon.name, UI.L, 584, 1200, 18, on and c.on or c.label)
+    UI.text(on and "It ends on " .. W.special.events.when(on.id):match("to (.+)$") .. "." or W.special.events.when(soon.id) .. ".", UI.L, 610, 1200, 16, c.label)
     if not rawget(_G, "Creatures") then
-      UI.text("The mod Modular Creatures isn't loaded. Without it there are no Tyranids, and the stories in which they fight can't be played.", UI.L, 666, 1200, 16, c.label)
+      UI.text("The mod Modular Creatures isn't loaded. Without it there are no Tyranids, and the stories in which they fight can't be played.", UI.L, 632, 1200, 16, c.label)
     end
-    for i, l in ipairs(LINKS) do UI.button(l[1], 781 + (i - 1) * 156, 604, 144, 46, { run = l[2], state = l[3] }) end
+    for i, l in ipairs(LINKS) do UI.button(l[1], 784 + (i - 1) * 156, 666, 144, 44, { run = l[2], state = l[3] }) end
   end,
 })
 

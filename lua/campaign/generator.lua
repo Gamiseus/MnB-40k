@@ -17,13 +17,16 @@ local function set(text)
   return out
 end
 -- What a map has. "sky": something can fly or be shelled there. "solid": nothing can dig through it.
-local INDOORS = set "undercity catacombs ships_spine boarding_bays cell_blocks foundry_floor assembly_hall"
-local NARROW = set "undercity catacombs ships_spine cell_blocks"
+local INDOORS = set "undercity catacombs warship ships_spine boarding_bays cell_blocks foundry_floor assembly_hall"
+local NARROW = set "undercity catacombs warship ships_spine cell_blocks"
+-- Maps with rooms and doors of their own. Walls of a condition would lie across them.
+local ROOMS = set "warship ships_spine boarding_bays"
+local WALLS = set "lockdown emergency_bulkheads shifting_decks quarantine_bells wire_everywhere"
 local MAPS = {
   road = set "refinery_road canopy_trail crawler_tracks dune_sea silo_row hab_ruins customs_sheds prison_terraces grave_field anchorage_deck scrap_canyons rad_flats drowned_fields harbour_floor grain_sea",
   open = set "anchorage_deck dune_sea bare_rock rad_flats flare_field refinery_road grave_field listening_post crawler_tracks assembly_hall scrap_canyons",
-  deck = set "boarding_bays ships_spine anchorage_deck frozen_harbour harbour_floor",
-  solid = set "ships_spine boarding_bays anchorage_deck glacier_steps frozen_harbour listening_post bare_rock foundry_floor assembly_hall",
+  deck = set "warship boarding_bays ships_spine anchorage_deck frozen_harbour harbour_floor",
+  solid = set "warship ships_spine boarding_bays anchorage_deck glacier_steps frozen_harbour listening_post bare_rock foundry_floor assembly_hall",
 }
 for id, map in pairs(W.data("maps")) do
   for key, test in pairs({ sky = not INDOORS[id], vehicles = not NARROW[id], long = map.shape == "long" or map.shape == "very_long" }) do
@@ -169,6 +172,7 @@ return function(C)
     if (e.place and e.place ~= offer.place) or (e.places and not C.has(e.places, offer.place)) then return false end
     if e.pool == "weather" and not e.places and not C.CAUSES[e.id] then return false end
     if INDOORS[offer.map] and ((e.pool == "weather" and e.id ~= "pumps_off") or OUTSIDE[e.id]) then return false end
+    if ROOMS[offer.map] and WALLS[e.id] then return false end
     if ONLY_ON[e.id] and not ONLY_ON[e.id][offer.map] then return false end
     local rule = C.TYPES[offer.type]
     for _, need in ipairs(rule and rule.needs or {}) do if TAKES[need] and TAKES[need][e.id] then return false end end

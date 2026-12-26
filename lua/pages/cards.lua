@@ -61,7 +61,9 @@ function UI.portrait(unit, x, y, w, h, origin)
   local fw, fh = figure:getDimensions()
   g.setScissor(x + 2, y + 2, w - 4, h - 4)
   g.setColor(1, 1, 1)
-  g.draw(figure, math.floor(x + (w - fw) / 2), math.floor(y + (h - fh) / 2))
+  -- Larger only in a frame that would look empty around him.
+  local k = math.min(w, h) >= 120 and (math.min(w, h) - 4) / math.min(fw, 82) or 1
+  g.draw(figure, math.floor(x + (w - fw * k) / 2), math.floor(y + (h - fh * k) / 2), 0, k, k)
   g.setScissor()
 end
 function UI.badge(unit, x, y, size, alpha) UI.icon(image("badges", unit.army, unit.id) or image("badges", unit.army, unit.look), x, y, size, size, alpha) end
@@ -127,10 +129,10 @@ function UI.vehicle_card(vehicle, x, y, w, h, hot, more)
   local c = UI.colors
   UI.panel(x, y, w, h, more.state or hot and "hot" or nil)
   UI.title(vehicle.name, x + 18, y + 5, w - 36, 18, more.state == "on" and c.on or c.text, "left", 24)
-  UI.box(x + 14, y + 33, 84, 110)
-  local folder = "vehicles/" .. vehicle.army .. "/" .. vehicle.id
-  local body = more.origin and UI.file(folder .. "/variants/" .. more.origin .. "/body.png") or UI.file(folder .. "/body.png")
-  UI.icon(body or image("badges", vehicle.army, vehicle.id), x + 16, y + 35, 80, 106)
+  local folder, creature = "vehicles/" .. vehicle.army .. "/" .. vehicle.id, W.armies[vehicle.army].creatures
+  if creature then UI.portrait(vehicle, x + 14, y + 47, 84, 84, more.origin) else UI.box(x + 14, y + 33, 84, 110) end
+  local body = not creature and (more.origin and UI.file(folder .. "/variants/" .. more.origin .. "/body.png") or UI.file(folder .. "/body.png"))
+  if not creature then UI.icon(body or image("badges", vehicle.army, vehicle.id), x + 16, y + 35, 80, 106) end
   if body then UI.icon(UI.file(folder .. "/turret.png"), x + 16, y + 35, 80, 106) end
   local armour, nx, nw = vehicle.armour, x + 108, w - 122
   UI.text("Health", nx, y + 29, 60, 15, c.label)
@@ -178,14 +180,21 @@ function UI.group_entry(entry, x, y, w, h, hot, more)
 end
 
 -- ---- support cards ----------------------------------------------------------------------------------------
---- A card of the support deck. more: state. What it does is beside it when it is hot.
+--- A card of the support deck. more: state. What it does is beside it when it is hot, and on it when it is 90 high or more.
 function UI.support_card(card, x, y, w, h, hot, more)
   more = more or {}
   local c, off = UI.colors, more.state == "off"
   UI.panel(x, y, w, h, more.state or hot and "hot" or nil)
   UI.icon(image("cards", card.army, card.id), x + 14, y + (h - 46) / 2, 46, 46, off and .45 or 1)
-  UI.title(card.name, x + 72, y + h / 2 - 25, w - 82, 18, more.state == "on" and c.on or off and c.dim or c.text)
-  UI.text(card.price .. " " .. UI.resource(card.army), x + 72, y + h / 2 + 2, w - 90, 16, off and c.dim or c.label)
+  local color, price = more.state == "on" and c.on or off and c.dim or c.text, card.price .. " " .. UI.resource(card.army)
+  if h >= 90 then
+    UI.title(card.name, x + 72, y + 5, w - 178, 18, color)
+    UI.text(price, x + w - 110, y + 7, 90, 15, off and c.dim or c.label, "right")
+    UI.paragraph(card.text, x + 72, y + 28, w - 86, 15, off and c.dim or c.label, "left", h - 30)
+  else
+    UI.title(card.name, x + 72, y + h / 2 - 25, w - 82, 18, color)
+    UI.text(price, x + 72, y + h / 2 + 2, w - 90, 16, off and c.dim or c.label)
+  end
   if hot then UI.tip(card.name, card.text, { card.once and { "Uses in a battle", 1 } or { "Ready again after", card.cools .. " seconds" } }) end
 end
 
@@ -245,4 +254,10 @@ function UI.map_sketch(id, x, y, w, h)
   end
   UI.color(c.light)
   g.rectangle("line", x + .5, y + .5, mw - 1, mh - 1)
+end
+--- Under a sketch: which end is whose, and the map's name between them.
+function UI.map_names(name, x, y, w)
+  UI.text("You", x, y, 60, 15, UI.colors.on)
+  UI.text(name, x + 60, y, w - 150, 15, UI.colors.label, "center")
+  UI.text("The enemy", x + w - 90, y, 90, 15, UI.colors.label, "right")
 end

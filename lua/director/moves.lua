@@ -99,6 +99,12 @@ local function go(e, x, y, o)
   o = o or {}
   local g, m, was = e.g, e.m, e.g.order
   x, y = on_map(x, y)
+  -- On a ship it is on the deck of the goal, or stays on its own.
+  local deck = W.decks.on() and W.decks.of(y)
+  if deck and e.goal and deck ~= W.decks.of(e.goal.y) and deck ~= W.decks.of(e.y) then
+    local y0, y1 = W.decks.band(e.goal.y)
+    y = max(y0 + 150, min(y1 - 150, y))
+  end
   if e.level.dodges then x, y = M.out_of(e.side, x, y) end
   local within = o.within or SAME
   if m.x and m.pace == o.pace and (m.x - x) ^ 2 + (m.y - y) ^ 2 < within ^ 2 then
@@ -153,7 +159,8 @@ M.out = out
 -- How far up or down from the middle a group has its place among those with the same goal, so that all of them are on the map.
 local function abreast(e, goal, gap, y)
   local off = out(e.m.slot or 0)
-  local room = off < 0 and y - 90 or high() - 90 - y
+  local y0, y1 = W.decks.band(goal.y)
+  local room = off < 0 and y - y0 - 90 or y1 - 90 - y
   return off * min(gap, max(0, room) / max(1, goal.wide or 1))
 end
 --- Where a group has its place at a goal: side by side across it, in the order in which they come.
@@ -168,7 +175,11 @@ local function place(e, goal)
   return goal.x + d * (goal.act == "stand" and off == 0 and 0.2 * r or 0) - d * min(3, abs(off)) * 60, goal.y + abreast(e, goal, e.close and ABREAST.close or ABREAST.place, goal.y)
 end
 -- The middle of the road. Nothing that stops a vehicle stands on it, and beside it a tank trap can hold one for half a minute.
-local function road()
+local function road(e)
+  if W.decks.on() then
+    local y0, y1 = W.decks.band(e.y)
+    return (y0 + y1) / 2
+  end
   local b = W.battle.box("road")
   return (b[2] + b[4]) / 2
 end
@@ -181,7 +192,8 @@ end
 -- What they do. -------------------------------------------------------------------------------------------------------------
 local function rest(e)
   local m, now = e.m, W.now()
-  if now - m.rests > REST and e.view.near(e.x, e.y, 600) == 0 then
+  -- In a ship whoever is near may be behind a wall.
+  if now - m.rests > REST and (e.view.near(e.x, e.y, 600) == 0 or W.decks.on() and (now - m.rests > 2 * REST or not prey(e, 600))) then
     m.rests, m.full, m.goal, m.reserve = nil, e.n, nil, (e.doctrine.reserve or 0) > 0 or nil
   else go(e, m.home[1], m.home[2], { fall_back = e.g.kind == "section", within = 200 }) end
 end
@@ -205,6 +217,10 @@ function M.back(e)
   local m = e.m
   m.rests, m.reserve, m.feeler, m.way = W.now(), nil, nil, nil
   m.home = { on_map(e.x - toward(e.side) * BACK, e.y) }
+  if W.decks.on() then
+    local b = W.battle.box(e.side == "allied" and "attacker_start" or "defender_start")
+    m.home = { W.decks.ahead(e.x, e.y, (b[1] + b[3]) / 2, (b[2] + b[4]) / 2, BACK) }
+  end
 end
 
 --- Whether a group is on its way from one cover to the next.
@@ -222,7 +238,12 @@ local function advance(e, goal, x, y, exact)
   local mass = style(e) == "mass"
   local danger = style(e) == "bounds" and (e.view.near(e.x, e.y, DANGER) > 0 or d < DANGER and e.view.near(x, y, 500) > 0)
   local near = d < 150
-  if abs(e.x - goal.x) > LANE.from and not m.feeler then
+  if W.decks.on() then
+    if apart(e, goal.x, goal.y) > LANE.from or W.decks.of(e.y) ~= W.decks.of(goal.y) then
+      x, y = W.decks.before(e.x, e.y, goal.x, goal.y, LANE.to)
+      y, exact, d = y + abreast(e, goal, ABREAST.close, y), nil, apart(e, x, y)
+    end
+  elseif abs(e.x - goal.x) > LANE.from and not m.feeler then
     x, y, exact = goal.x + (e.x > goal.x and 1 or -1) * LANE.to, goal.y + abreast(e, goal, ABREAST.lane, goal.y), nil
     d = apart(e, x, y)
   end
@@ -242,7 +263,8 @@ local function advance(e, goal, x, y, exact)
   if f and (f.holds or f.moving >= max(1, math.floor(f.foot / 2))) then return stay(e) end
   local k = min(1, LEAP / d)
   if f then f.moving = f.moving + 1 end
-  if go(e, e.x + (x - e.x) * k, e.y + (y - e.y) * k, { run = true, within = 60, look = look_at(e) }) then m.leap, m.fought = now, nil end
+  local lx, ly = W.decks.ahead(e.x, e.y, x, y, d * k)
+  if go(e, lx, ly, { run = true, within = 60, look = look_at(e) }) then m.leap, m.fought = now, nil end
 end
 
 -- Before an attack: where they are until it is time to leave, and then in a row, out of sight, each at the head of its lane.
@@ -252,7 +274,7 @@ local function muster(e, goal)
   local foe, d = prey(e, home and ALERT or 330)
   if foe and d < (home and ALERT or 330) then return fight(e, foe) end
   if home then return stay(e) end
-  return go(e, f.x, e.v and road() or f.y + abreast(e, goal, ABREAST.lane, f.y), { within = 160, look = goal })
+  return go(e, f.x, e.v and road(e) or f.y + abreast(e, goal, ABREAST.lane, f.y), { within = 160, look = goal })
 end
 
 local function near_ours(e, r) return E.ours(e.side, e.x, e.y, r) end
@@ -261,10 +283,12 @@ local function take(e, goal)
   local m, f, now = e.m, e.front, W.now()
   local x, y, exact = place(e, goal)
   -- Those who reach far stop where they can shoot into it.
-  if e.kind == "guns" and not goal.exact and f.foot > 1 then x = x - toward(e.side) * e.reach * 0.7 end
+  if e.kind == "guns" and not goal.exact and f.foot > 1 then
+    if W.decks.on() then x, y = W.decks.before(e.x, e.y, x, y, min(420, e.reach * 0.7)) else x = x - toward(e.side) * e.reach * 0.7 end
+  end
   local far = e.close and 430 or e.reach * 1.15
   local foe, d = prey(e, far)
-  local way = m.way and f.ways and f.ways[m.way]
+  local way = m.way and not W.decks.on() and f.ways and f.ways[m.way]
   local p = way and way[m.leg or 1]
   -- Several on the same side of the map go beside each other, the later ones further in.
   local function lane(q) return q[1], q[2] + (goal.y > q[2] and 1 or -1) * min(0.6 * abs(goal.y - q[2]), (m.wide or 0) * FLANK) end
@@ -298,7 +322,8 @@ local function take(e, goal)
       if f.moving < max(1, math.floor(f.foot / 2)) then return advance(e, goal, x, y, exact) end
     else
       local k = min(1, 240 / apart(e, x, y))
-      if go(e, e.x + (x - e.x) * k, e.y + (y - e.y) * k, { run = true, within = 60 }) then m.leap, m.fought = now, nil end
+      local lx, ly = W.decks.ahead(e.x, e.y, x, y, apart(e, x, y) * k)
+      if go(e, lx, ly, { run = true, within = 60 }) then m.leap, m.fought = now, nil end
       return
     end
   end
@@ -320,7 +345,7 @@ end
 local function hurry(e, goal)
   local foe, d = prey(e, 230)
   if foe and d < 230 and not goal.who then return fight(e, foe) end
-  if not goal.who and abs(e.x - goal.x) > LANE.from then
+  if not goal.who and not W.decks.on() and abs(e.x - goal.x) > LANE.from then
     return go(e, goal.x + (e.x > goal.x and 1 or -1) * LANE.to, goal.y + abreast(e, goal, ABREAST.lane, goal.y), { run = true })
   end
   local y = goal.box and e.y or not goal.who and (goal.y + ((e.m.slot or 0) % 3 - 1) * min(ABREAST.place, goal.r or 150)) or goal.y
@@ -329,6 +354,7 @@ end
 
 -- Tanks go behind people, who see for them and keep whoever has a melta charge off them.
 local function with_foot(e, goal)
+  if W.decks.on() then return goal.act == "stand" and stand(e, goal) or goal.act ~= "stand" and take(e, goal) end        -- no lanes in a corridor
   local lead = goal.lead
   -- Those who ride there, or are on their way round, count too before it goes alone.
   for _, o in ipairs(not lead and e.all or {}) do
@@ -348,7 +374,7 @@ local function with_foot(e, goal)
   local d_ = goal.x > e.x and 1 or -1
   if abs(goal.x - e.x) > DANGER + 300 and e.view.near(e.x, e.y, DANGER) == 0 then
     if before > 600 then return go(e, e.x, e.y, { within = 200 }) end
-    return go(e, goal.x - d_ * (DANGER + k * 170), road(), { within = 160 })
+    return go(e, goal.x - d_ * (DANGER + k * 170), road(e), { within = 160 })
   end
   -- Side by side behind them, each vehicle in a lane of its own.
   local side = (k % 2 == 0 and 1 or -1) * (100 + 170 * math.floor(k / 2))
@@ -393,9 +419,9 @@ local function carry(e, goal)
     if f and f.phase == "gather" then x, y = f.x, f.y
     else
       local k = max(0, d - RIDE.short) / d
-      x, y = e.x + (to.x - e.x) * k, e.y + (to.y - e.y) * k
+      x, y = W.decks.ahead(e.x, e.y, to.x, to.y, d * k)
     end
-    if apart(e, x, y) < 150 or e.view.near(e.x, e.y, 620) > 0 or e.v.health < e.v.maxHealth * 0.45 then
+    if apart(e, x, y) < 150 or not W.decks.drives(e.x, e.y, x, y) or e.view.near(e.x, e.y, 620) > 0 or e.v.health < e.v.maxHealth * 0.45 then
       for _, o in ipairs(list) do
         o.m.x, o.m.rode = nil, now
         local ox, oy = place(o, to)
@@ -403,7 +429,7 @@ local function carry(e, goal)
       end
       return
     end
-    return go(e, x, abs(e.x - x) > LANE.from and road() or y, { within = 160 })
+    return go(e, x, abs(e.x - x) > LANE.from and not W.decks.on() and road(e) or y, { within = 160 })
   end
   if m.waits then
     if now - m.loads < RIDE.wait then return end
@@ -415,7 +441,7 @@ local function carry(e, goal)
   for _, o in ipairs((shuttle or e.view.near(e.x, e.y, 800) == 0) and e.all or {}) do
     local to = o.goal
     if to and (o.kind == "foot" or o.kind == "guns") and not o.rides and not o.m.rests and o.n <= room and now - (o.m.rode or -60) > 45
-      and apart(o, to.x, to.y) > RIDE.from and (shuttle and o.m.parked or apart(o, e.x, e.y) < RIDE.near) then
+      and apart(o, to.x, to.y) > RIDE.from and W.decks.drives(e.x, e.y, to.x, to.y) and (shuttle and o.m.parked or apart(o, e.x, e.y) < RIDE.near) then
       local cost = apart(o, e.x, e.y) - o.n * 40
       if not least or cost < least then best, least = o, cost end
     end

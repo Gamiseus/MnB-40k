@@ -158,7 +158,8 @@ local function variant(v_wh, side)
   if made[key] then return tag, key end
   made[key] = true
   local look = W.looks.vehicle(def.army, def.id, v_wh.origin)
-  for _, image in pairs(look.images) do QM.Sprites.setScale(image, def.scale) end
+  -- One at exactly its own size counts as unsized to QuarterMaster, which then stretches it over the box of the game's vehicle.
+  for _, image in pairs(look.images) do QM.Sprites.setScale(image, def.scale == 1 and 0.995 or def.scale) end
   for _, image in ipairs(look.debris) do QM.Sprites.setScale(image, 0.9) end        -- else each gets the size of the game's piece
   local turrets, k = {}, def.scale
   for i, gun in ipairs(guns_of({ wh = v_wh })) do
@@ -903,13 +904,19 @@ end
 local function wrap_driving()
   local turn = handleRotation
   function _G.handleRotation(v, dt, speed, tx, ty, reverse)
-    if ours(v) then return steer(v, dt, speed, tx or v.targetx, ty or v.targety) end
+    if ours(v) then
+      tx, ty = tx or v.targetx, ty or v.targety
+      local x, y, z = W.decks.toward(v, tx, ty, true)
+      if x == false then v.currentSpeed = 0 return end
+      return steer(v, dt, speed, x or y or tx, x and y or z or ty)
+    end
     return turn(v, dt, speed, tx, ty, reverse)
   end
   -- What flies goes straight over houses, and mud doesn't slow that, a walker or whatever is made for rough ground.
   local Traffic = require("includes/vehicleTraffic")
   local auto = Traffic.auto
-  function Traffic.auto(v) return not (ours(v) and (V.unit(v).flies or v.wh.bolted)) and auto(v) end
+  -- In a ship two that meet in a corridor drive past each other, or both would stand there for good.
+  function Traffic.auto(v) return not (ours(v) and (V.unit(v).flies or v.wh.bolted or W.decks.on())) and auto(v) end
   local mud = slowedDown
   function _G.slowedDown(v)
     if v and v.wh and defs[v.wh.unit] and (V.unit(v).flies or V.unit(v).walks or V.unit(v).rough) then return false end
@@ -1124,6 +1131,59 @@ W.every(0.25, function()
   end
 end, OWNER)
 
+-- Two of a side don't stand in each other. Neither the game nor QuarterMaster keeps vehicles apart, so the nearer of two that have come
+-- too close make room, and take the place they were sent to along with them.
+local ROOM, SHOVE = 1.7, 45             -- times the size of both hulls, and pixels a second
+local function moves(v) return not (v.wh.disabled or v.wh.stalled) end
+local function make_room(v, dx, dy)
+  if not v.wh.there then                 -- one that drives isn't pushed backwards
+    local fx, fy = -sin(v.rotation), cos(v.rotation)
+    local back = min(0, dx * fx + dy * fy)
+    dx, dy = dx - back * fx, dy - back * fy
+  end
+  if QM.Obstacles.at(v.x + dx, v.y + dy)[1] then return end
+  v.x, v.y = on_map(v.x + dx, v.y + dy)
+  if v.wh.there and v.wh.post then v.wh.post.x, v.wh.post.y = v.wh.post.x + dx, v.wh.post.y + dy end
+end
+-- And whoever stands about where one of his own side's vehicles is steps out from under it, to the nearer side.
+local function step_aside(v, dt)
+  local def = V.unit(v)
+  local fx, fy = -sin(v.rotation), cos(v.rotation)
+  local long, wide = def.r * (def.walks and 1.1 or 1.9), def.r * (def.walks and 1.1 or 1.2) + 12
+  for _, s in ipairs(A.all(v.faction)) do
+    if s.moving ~= 1 and s.wh and not s.wh.ride and abs(s.x - v.x) < long + wide and abs(s.y - v.y) < long + wide and not (V.unit(s) or A.unit(s).monster) then
+      local along, across = (s.x - v.x) * fx + (s.y - v.y) * fy, (s.y - v.y) * fx - (s.x - v.x) * fy
+      if abs(along) < long and abs(across) < wide then
+        local step = min(SHOVE * 1.6 * dt, wide - abs(across)) * ((across > 0 or across == 0 and s.id % 2 == 0) and 1 or -1)
+        local dx, dy = -fy * step, fx * step
+        if not QM.Obstacles.at(s.x + dx, s.y + dy)[1] then
+          s.x, s.y, s.targetx, s.targety = s.x + dx, s.y + dy, (s.targetx or s.x) + dx, (s.targety or s.y) + dy
+          if s.wh.post then s.wh.post.x, s.wh.post.y = s.wh.post.x + dx, s.wh.post.y + dy end
+        end
+      end
+    end
+  end
+end
+W.every(0, function(dt)
+  local on = {}
+  for _, v in ipairs(player.deployedVehicles) do if ours(v) and v.dead ~= 1 and not V.unit(v).flies and not V.unit(v).mount then on[#on + 1] = v end end
+  for _, v in ipairs(on) do step_aside(v, dt) end
+  for i, a in ipairs(on) do
+    for k = i + 1, #on do
+      local b = on[k]
+      local least = (V.unit(a).r + V.unit(b).r) * ROOM
+      local d = a.faction == b.faction and abs(a.x - b.x) < least and abs(a.y - b.y) < least and apart(a, b)
+      if d and d < least and (moves(a) or moves(b)) and not (W.decks.on() and not (a.wh.there and b.wh.there)) then
+        local step = min(SHOVE * dt, least - d) / (moves(a) and moves(b) and 2 or 1)
+        local dx, dy = 0, step
+        if d > 1 then dx, dy = (b.x - a.x) / d * step, (b.y - a.y) / d * step end
+        if moves(b) then make_room(b, dx, dy) end
+        if moves(a) then make_room(a, -dx, -dy) end
+      end
+    end
+  end
+end, OWNER)
+
 -- Every frame, after the game has moved them. -----------------------------------------------------------------------------
 local on_top = {}
 local function frame(v, dt)
@@ -1135,6 +1195,12 @@ local function frame(v, dt)
     if wh.stalled <= now() then v.immobilized, wh.stalled = wh.disabled and 1 or 0, nil end
   end
   if wh.there then v.currentSpeed = max(0, v.currentSpeed - v.currentSpeed * 3.5 * dt) end       -- by itself it rolls on for a hundred pixels
+  if wh.there and v.currentSpeed > 0 then
+    -- The game pulls one that rolls past the spot it holds back to it, nose first or not. So the spot goes along until it stands.
+    local o = QM.AI.orders[v]
+    if o and o.hold then o.hold.x, o.hold.y = v.x, v.y end
+    v.targetx, v.targety = v.x, v.y
+  end
   if wh.there and not wh.disabled then
     -- Its front to where it was told to look, else to whom it shoots at.
     local want = wh.post.a or wh.post.look or m.main and m.main.x and apart(v, m.main) < 1200 and bearing(v.x, v.y, m.main)

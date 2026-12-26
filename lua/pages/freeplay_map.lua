@@ -118,7 +118,7 @@ local function names(f, k, cx, cy)
     -- Over and under it, a name may move aside to stay on the map.
     local mid = x - w / 2
     if cx then mid = max(cx * k - MW / 2 + 4, min(cx * k + MW / 2 - 4 - w, mid)) end
-    for _, at in ipairs({ { mid, y + e.r + 5 }, { mid, y - e.r - 26 }, { x + e.r + 6, y - 10 }, { x - e.r - w - 6, y - 10 } }) do
+    for _, at in ipairs({ { mid, y + e.r + 5 }, { mid, y - e.r - 26 }, { x + e.r + 6, y - 10 }, { x - e.r - w - 6, y - 10 }, { x + e.r + 6, y - 20 }, { x + e.r + 6, y } }) do
       local free = not cx or at[1] > cx * k - MW / 2 + 3 and at[1] + w < cx * k + MW / 2 - 3 and at[2] > cy * k - MH / 2 + 3 and at[2] + 20 < cy * k + MH / 2 - 3
       for _, b in ipairs(free and boxes or {}) do if at[1] < b[1] + b[3] and b[1] < at[1] + w and at[2] < b[2] + b[4] and b[2] < at[2] + 20 then free = false break end end
       if free then
@@ -426,7 +426,7 @@ local function draw_side(f, data, P)
     UI.text(value, x + 110, y, w - 110, 16, bad and col.bad or nil, "right")
     y = y + 21
   end
-  row("Food", days > 99 and "More than enough" or ("%s, %d %s"):format(X.days(max(0, days)), kinds, kinds == 1 and "kind" or "kinds"), days < 4)
+  row("Food", days > 99 and "More than enough" or days <= 0 and "None left" or ("%s, %d %s"):format(X.days(max(0, days)), kinds, kinds == 1 and "kind" or "kinds"), days < 4)
   row("Fuel", ("%.0f of %.0f"):format(f.ship.fuel, F.tank(f)), f.ship.fuel < 6)
   row("Speed", ("%.0f"):format(F.speed(f)))
   row("Crew", ("%d, you can lead %d"):format(F.led(f), F.can_lead(f)), F.led(f) > F.can_lead(f))
@@ -437,12 +437,15 @@ local function draw_side(f, data, P)
   end
   y = X.heading("YOUR JOBS", x, y + 8, w)
   if #f.jobs == 0 then UI.paragraph("Nobody is waiting for you. Ports have a terminal with paid work.", x, y, w, 16, col.label, "left", 62) return end
-  UI.list(#f.jobs, x, y, w, UI.BOTTOM - y - 10, 46, function(i, lx, ly, lw, lh, hot)
+  -- A long name takes two lines.
+  local tall = 46
+  for _, j in ipairs(f.jobs) do if UI.width(F.job_text(f, j).name, 15) > w - 34 then tall = 62 end end
+  UI.list(#f.jobs, x, y, w, UI.BOTTOM - y - 10, tall, function(i, lx, ly, lw, lh, hot)
     local j = f.jobs[i]
     local t = F.job_text(f, j)
     UI.box(lx, ly, lw, lh, hot and "hot" or nil)
-    UI.text(t.name, lx + 8, ly + 3, lw - 16, 16)
-    UI.text((j.ready and "Paid on " .. F.place_name(f, j.from) or X.upper(t.to)) .. ", " .. X.whole_days(max(0, t.left)), lx + 8, ly + 23, lw - 16, 15, t.left < 3 and col.bad or col.label)
+    local below = UI.text(t.name, lx + 8, ly + 3, lw - 16, 16)
+    UI.text((j.ready and "Paid on " .. F.place_name(f, j.from) or X.upper(t.to)) .. ", " .. X.whole_days(max(0, t.left)), lx + 8, below + 1, lw - 16, 15, t.left < 3 and col.bad or col.label)
     if hot then UI.tip(t.name, t.why) end
   end, { name = "jobs", run = function(i) X.open("freeplay_jobs", { id = f.jobs[i].id }) end })
 end
