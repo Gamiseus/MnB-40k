@@ -10,7 +10,8 @@ local MOST, SIZE, GAP, RIGHT, TOP = 8, 48, 4, 1270, 630
 local hand = {}
 local start                             -- where the line he is drawing begins: { x, y, long }
 
-local function here() return W.side(SIDE) ~= nil end
+local function shown_here() return W.side(SIDE) ~= nil end
+local function here() return shown_here() and not W.watching end
 local function tell(why) anounceStuff((why:gsub("%.$", ""))) end
 local function play(id, x, y, x2, y2)
   local done, why = M.play(SIDE, id, x, y, x2, y2)
@@ -51,7 +52,7 @@ local function deal(i, id)
 end
 
 W.on("ready", function()
-  QM.Hud.hide(OWNER, "abilities", here)
+  QM.Hud.hide(OWNER, "abilities", shown_here)
   QM.Hud.row(OWNER .. ":cards", { x = RIGHT, y = TOP, width = MOST * (SIZE + GAP), align = "right", size = SIZE, gap = GAP })
   for i = 1, MOST do
     QM.Hud.button(slot(i), {

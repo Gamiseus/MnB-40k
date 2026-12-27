@@ -50,8 +50,7 @@ O.face = face
 local function seen(s) return s.faction == "allied" or s.flagged > 0 end
 O.seen = seen
 local function hear(name, at, volume)
-  local loud = stepScale(at) * (volume or 0.8)
-  if loud > 0 then W.sounds.play(name, loud) end
+  W.sounds.at(name, at, volume or 0.8)
 end
 O.hear = hear
 local function say(s, text) if seen(s) then floatyText(s, text) end end

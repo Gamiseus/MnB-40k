@@ -671,7 +671,7 @@ W.skill("kustom_force_field_for_15_s", {
   run = function(s)
     own(s).field = W.now() + FIELD.time
     say(s, "field", true)
-    W.sounds.play("warp", 0.6 * stepScale(s))
+    W.sounds.at("warp", s, 0.6)
   end,
   want = function(g, view)
     local s = leader(g)
@@ -742,7 +742,7 @@ W.skill("da_jump", {
     A.busy(s, JUMP.warn + 0.3)
     pose(s, "flare3", JUMP.warn)
     say(s, "jump", true)
-    W.sounds.play("warp", 0.8 * stepScale(s))
+    W.sounds.at("warp", s, 0.8)
   end,
   want = function(g, view)
     local s = leader(g)

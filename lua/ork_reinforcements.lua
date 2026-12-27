@@ -413,7 +413,7 @@ W.trait("big_mek", {
     if not o.bubble.back then
       o.bubble.back = W.now() + BUBBLE.back
       say(s, "field_gone", true)
-      W.sounds.play("warp", 0.4 * stepScale(s))
+      W.sounds.at("warp", s, 0.4)
     elseif W.now() >= o.bubble.back then o.bubble.left, o.bubble.back = BUBBLE.most, nil end
   end,
 })
@@ -430,7 +430,7 @@ W.skill("shokk_jump", {
     O.loose(s)
     pose(s, "flare3", SHOKK.warn)
     say(s, "shokk", true)
-    W.sounds.play("warp", 0.8 * stepScale(s))
+    W.sounds.at("warp", s, 0.8)
   end,
   -- Those who are losing come out, and a larger mob that has nobody to fight goes in.
   want = function(g, view)

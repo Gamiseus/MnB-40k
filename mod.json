@@ -11,6 +11,8 @@
   ],
   "description": "An unofficial Warhammer 40,000 total conversion: the Astra Militarum, the Orks and the Tyranids, each commanded in its own way. Lead one through a campaign, fly your own ship in Free Play, or fight single battles, waves and challenges. The Tyranids need Modular Creatures.",
   "category": "Content",
+  "coop": "both",
+  "coopOwn": ["front", "our_music", "voices", "blood", "text_size", "hints", "shake", "captions", "side_colours"],
   "tags": [
     "Total conversion",
     "Warhammer 40,000"

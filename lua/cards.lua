@@ -176,10 +176,7 @@ local function toward(side) return side == "allied" and 1 or -1 end      -- the 
 local function own_edge(side) return side == "allied" and 320 or player.endLine - 20 end
 local function apart(a, x, y) return sqrt((a.x - x) ^ 2 + (a.y - y) ^ 2) end
 
-local function hear(name, x, y)
-  local cx, cy = QM.Camera.to_map(640, 360)
-  W.sounds.play(name, max(0.08, 1 - sqrt((x - cx) ^ 2 + (y - cy) ^ 2) / 2200) * 0.8, nil, { x = x, y = y })
-end
+local function hear(name, x, y) W.sounds.far(name, { x = x, y = y }, 0.8) end
 
 -- A mark on the ground: a circle, or a strip from x, y to x2, y2 that is `wide` to either side.
 local function mark(side, id, x, y, seconds, more)

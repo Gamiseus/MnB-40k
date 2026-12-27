@@ -539,7 +539,7 @@ local function name_class(unit)
 end
 
 -- The files. ------------------------------------------------------------------------------------------------------------
-for _, name in ipairs({ "ui", "shots", "speed", "decks", "army", "groups", "vehicles", "mounts", "hints", "hands", "cards", "guard", "orks", "ork_acts", "ork_units", "ork_reinforcements", "ork_klans", "ork_bosses", "kustom", "swarm", "muster", "conditions", "battle", "director", "missions", "campaign_battle", "characters", "story_battles", "modes", "campaign", "world", "freeplay", "hub", "screens", "sounds", "music" }) do
+for _, name in ipairs({ "coop", "ui", "shots", "speed", "decks", "army", "groups", "vehicles", "mounts", "hints", "hands", "cards", "guard", "orks", "ork_acts", "ork_units", "ork_reinforcements", "ork_klans", "ork_bosses", "kustom", "swarm", "muster", "conditions", "battle", "director", "missions", "campaign_battle", "characters", "story_battles", "modes", "campaign", "world", "freeplay", "hub", "screens", "sounds", "music" }) do
   local ok, file = pcall(require, MOD .. "/" .. name)
   if ok then W[name] = file else QM.Log.error("MnB40k", name .. ".lua is left out: " .. tostring(file), MOD) end
 end
@@ -581,6 +581,23 @@ QM.Events.on("battle_start", function()
 end, MOD)
 QM.Events.on("battle_end", function() live, waits = false, {} end, MOD)
 QM.Events.on("zone_taken", function(zone, side, from) W.emit("zone_taken", zone, side, from) end, MOD)
+
+--- A frame of somebody else's battle of ours, which this window only shows (lua/coop.lua). nil: it is over.
+function W.watch(dt)
+  if not dt or not W.side("allied") then
+    if W.watching then
+      W.watching, live = false, false
+      W.emit("watch_over")
+    end
+    return
+  end
+  if W.watching then live = true             -- what the first picture needs is loaded at once, as in a battle of his own
+  else
+    W.watching, live = true, false
+    W.emit("watch")
+  end
+  L.work()
+end
 
 --- Called at the end of main.lua: the packs are checked once everything has been loaded.
 function W.boot()

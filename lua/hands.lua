@@ -29,7 +29,8 @@ local pointed                        -- { id, at }: the one he points at, if it 
 local markers = {}                   -- { group, x, y } on the screen
 local marks = {}                     -- by group: where its people will stand
 
-local function here() return W.side("allied") ~= nil end
+local function shown_here() return W.side("allied") ~= nil end
+local function here() return shown_here() and not W.watching end                     -- he commands somebody
 local function shift() return love.keyboard.isDown("lshift", "rshift") end
 local function twice(what)
   local now = love.timer.getTime()
@@ -432,8 +433,8 @@ local function close_menu() QM.Hud.menu(OWNER .. ":orders", nil) end
 
 local function build()
   local U = QM.Hud
-  U.hide(OWNER, { "faces", "columns", "progress", "version" }, here)
-  U.lines(OWNER, { hide = { "obstructed", "jam", "elapsed", "1944" }, where = here })
+  U.hide(OWNER, { "faces", "columns", "progress", "version" }, shown_here)
+  U.lines(OWNER, { hide = { "obstructed", "jam", "elapsed", "1944" }, where = shown_here })
   U.ground(OWNER, { on_click = click, on_drag = dragged, dragging = dragging })
   U.row(OWNER .. ":orders", { x = LEFT, y = TOP - 42, width = 640, align = "left", size = { 96, 30 }, gap = SPACE })
   U.row(OWNER .. ":skills", { x = SKILLS, y = TOP - 68, width = 420, align = "left", size = 44, gap = SPACE })
@@ -566,7 +567,7 @@ local function build()
     QM.Input.registerAction({
       id = OWNER .. "_" .. name, name = z[1], category = "View", tab = "Mud and Blood 40000", default = z[2], secondary = z[3],
       description = "The mouse wheel does the same.",
-      when = function() return here() and player.gameState == 0 and pause ~= 1 end,
+      when = function() return shown_here() and player.gameState == 0 and pause ~= 1 end,
       on_trigger = function() QM.Camera.set_zoom(QM.Camera.zoom() * z[4]) end,
     })
   end
@@ -661,7 +662,7 @@ end
 local seen_zoom
 local function on_screen()
   markers = {}
-  if not here() then return end
+  if not shown_here() then return end
   local zoom = QM.Camera.zoom()
   if seen_zoom and zoom ~= seen_zoom then W.hints.done("view") end
   seen_zoom = zoom
@@ -713,6 +714,12 @@ W.on("battle_start", function(first)
   chosen, one, shown, marks, items, fresh, seen_zoom = {}, nil, {}, {}, {}, first, nil
   QM.Camera.configure({ zoom = ZOOM })
 end, "hands")
-QM.Events.on("battle_end", function() QM.Camera.configure({ zoom = false }) end, OWNER .. ":hands")
+W.on("watch", function()
+  chosen, one, shown, items, seen_zoom = {}, nil, {}, {}, nil
+  QM.Camera.configure({ zoom = ZOOM })
+end, "hands")
+local function plain() QM.Camera.configure({ zoom = false }) end
+W.on("watch_over", plain, "hands")
+QM.Events.on("battle_end", plain, OWNER .. ":hands")
 
 return H

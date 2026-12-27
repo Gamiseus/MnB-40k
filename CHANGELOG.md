@@ -72,6 +72,11 @@ The first version. The Tyranids need the mod Modular Creatures.
 - live events: twelve in a year, each with a ribbon and a piece of equipment
 - a service record for each army, with eight grades that bring support cards, 32 medals, 60 ribbons and your best results
 
+### With other players
+
+- with Mud and Blood Co-op 1.18.0 or newer, the others in your lobby can watch your battles: the map, everyone on it, the mission, the sounds and the captions, each with a camera and zoom of their own. Only the host commands for now
+- battles send less to the others: what only the host's game needs stays there
+
 ### Menus, keys and options
 
 - a main menu and pages in the look of the army you played last. An option brings the game's own menu back

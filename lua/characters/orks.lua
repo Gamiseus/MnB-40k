@@ -82,7 +82,7 @@ local GADGETS = {
       if o ~= s then o.confused = 1 end
       K.puff(o.x, o.y, 2)
     end
-    W.sounds.play("warp", 0.8 * stepScale(s))
+    W.sounds.at("warp", s, 0.8)
     words(s, "It's a teleporta!")
   end,
   function(s)

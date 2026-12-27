@@ -66,7 +66,7 @@ function M.done(id)
 end
 --- The hint that is due, or nil.
 function M.now()
-  if W.option("hints") == "off" or W.state.battle and W.state.battle.leaving or not QM.Hud then shown = nil return end
+  if W.watching or W.option("hints") == "off" or W.state.battle and W.state.battle.leaving or not QM.Hud then shown = nil return end
   if shown and W.now() - came >= STAYS then M.done(shown.id) end
   if shown and not known()[shown.id] and shown.fits() then return shown end
   shown = nil
@@ -136,10 +136,12 @@ W.on("ready", function()
   end, OWNER)
 end, OWNER)
 W.on("card_played", function(side) if side == "allied" then M.done("card") end end, OWNER)
-W.on("battle_start", function()
+local function begin()
   shown, since, captions = nil, 0, {}
   dye()
-end, OWNER)
+end
+W.on("battle_start", begin, OWNER)
+W.on("watch", begin, OWNER)
 W.every(0, function() if W.option("shake") == "off" then _G.screenShake = 0 end end, OWNER)
 W.every(1, dye, OWNER)
 

@@ -4,6 +4,9 @@
 --   W.sounds.play(name, volume, pitch)      a cue, or else a sound of the game's by its name. False: nothing was started
 --   W.sounds.at(name, spot, volume, pitch)  the same, quieter with the distance of spot.x, spot.y from the middle of the screen, and
 --                                           from the side it is on
+--   W.sounds.far(name, spot, volume)        the same for a warning, which is heard across the whole map
+--   W.sounds.hear(name, volume, pitch, spot)   what play does for this window only; the other players of a co-op battle don't hear it
+--   W.sounds.share(battle, names)           lua/coop.lua, once: from now on the others hear what is played
 --   W.sounds.peak(name)                     seconds from a cue's beginning to where it is loudest, for what has to be on time
 --   W.sounds.weapon(id)                     the global that has a weapon's shot, for whoever plays _G[name]:clone() as the game does
 --   W.sounds.page(look)                     a page has been opened, or the battle before it was won or lost
@@ -69,6 +72,25 @@ end
 -- Playing. --------------------------------------------------------------------------------------------------------------
 local playing = {}                 -- { cue, volume, from, sources, waits }
 local clock = love.timer.getTime
+-- With the co-op, each cue goes to the other players by its name and spot, and the recordings it is made of here don't go as well.
+local coop
+local function sound(s)
+  if not coop then return s:play() end
+  local unheard, own = coop.unheard, coop.localSound
+  coop.unheard, coop.localSound = true, W.watching or own
+  s:play()
+  coop.unheard, coop.localSound = unheard, own
+end
+local TOGETHER = 400               -- of one cue in a moment, two that are nearer to each other than this are one to somebody far away
+local HERE = { click = true, page = true }        -- what the pages of this window sound like
+local function send(name, place, volume, pitch)
+  local cue = coop and not W.watching and cues[name]
+  if not cue or HERE[name:match("^%a+")] then return end
+  local now, x, y = clock(), place and place.x or 0, place and place.y or 0
+  if cue.sent and now - cue.sent < cue.gap and (cue.x - x) ^ 2 + (cue.y - y) ^ 2 < TOGETHER ^ 2 then return end
+  cue.sent, cue.x, cue.y = now, x, y
+  coop.cue(MOD, name, place, volume or 1, pitch or 1)
+end
 local function still(p)
   if p.waits then return true end
   for _, s in ipairs(p.sources) do if s:isPlaying() then return true end end
@@ -122,7 +144,7 @@ local function start(cue, volume, pitch, spot)
     if l[4] > 0 then
       p.waits = p.waits or {}
       p.waits[#p.waits + 1] = { source = s, at = now + l[4] }
-    else s:play() end
+    else sound(s) end
   end
   playing[#playing + 1] = p
   if M.heard then M.heard[cue.name] = (M.heard[cue.name] or 0) + 1 end
@@ -136,7 +158,7 @@ local function frame()
     local p = playing[i]
     for k = p.waits and #p.waits or 0, 1, -1 do
       if now >= p.waits[k].at then
-        p.waits[k].source:play()
+        sound(p.waits[k].source)
         table.remove(p.waits, k)
       end
     end
@@ -157,16 +179,26 @@ local function says_nothing(cue)
   local s = g and g.leader and W.army.by_id(g.leader)
   return s ~= nil and s.wh ~= nil and random() > (ANSWERS[s.wh.level or 1] or 1)
 end
-function M.play(name, volume, pitch, spot)
+function M.hear(name, volume, pitch, spot)
   if (volume or 1) >= QUIET then W.hints.heard(name, spot) end
   if cues[name] then return start(cues[name], volume or 1, pitch, spot) end
   local source = QM.Sounds.play(name, volume)
   if source and pitch then source:setPitch(pitch) end
   return source ~= nil
 end
+function M.play(name, volume, pitch)
+  send(name, nil, volume, pitch)
+  return M.hear(name, volume, pitch)
+end
 function M.at(name, spot, volume, pitch)
+  send(name, spot, volume, pitch)
   local loud = stepScale(spot) * (volume or 1)
-  return loud > 0 and M.play(name, loud, pitch, spot)
+  return loud > 0 and M.hear(name, loud, pitch, spot)
+end
+function M.far(name, spot, volume)
+  send(name, { x = spot.x, y = spot.y, k = "e" }, volume)
+  local x, y = QM.Camera.to_map(640, 360)
+  return M.hear(name, max(0.08, 1 - math.sqrt((spot.x - x) ^ 2 + (spot.y - y) ^ 2) / 2200) * volume, nil, spot)
 end
 
 function M.peak(name) return C[name] and cues[name] and cues[name].own and C[name].peak or 0 end
@@ -177,14 +209,25 @@ local Stand = {}
 local shooter                      -- whose shot the game is firing
 local function nothing() return false end
 Stand.__index = function(_, key) return Stand[key] or nothing end
-local function stand(cue, volume, pitch) return setmetatable({ cue = cue or false, times = volume or 1, high = pitch or 1, loud = 1, bent = 1 }, Stand) end
+local function stand(cue, volume, pitch) return setmetatable({ cue = cue or false, times = volume or 1, high = pitch or 1, loud = 1, bent = 1, place = false }, Stand) end
 function Stand:clone() return stand(self.cue, self.times, self.high) end
-function Stand:setVolume(v) self.loud = v end
+function Stand:setVolume(v)
+  self.loud = v
+  self.place = coop and coop.takePlace(v) or false              -- the game has just asked how loud it is at a spot
+end
 function Stand:getVolume() return self.loud end
 function Stand:setPitch(p) self.bent = p end
-function Stand:play() return self.cue and not says_nothing(self.cue) and start(self.cue, self.loud * self.times, self.high * self.bent, shooter) end
+function Stand:play()
+  if not self.cue or says_nothing(self.cue) then return false end
+  send(self.cue.name, self.place or nil, self.place and self.times or self.loud * self.times, self.high * self.bent)
+  return start(self.cue, self.loud * self.times, self.high * self.bent, shooter)
+end
 
-function Stand:at(spot) return self.cue and start(self.cue, stepScale(spot) * self.times, self.high, spot) end
+function Stand:at(spot)
+  if not self.cue then return false end
+  send(self.cue.name, spot, self.times, self.high)
+  return start(self.cue, stepScale(spot) * self.times, self.high, spot)
+end
 
 function M.weapon(id) return "sound_wh_" .. id end
 local function load_weapons()
@@ -278,16 +321,33 @@ W.on("redoubt_wave", function() M.play("wave_" .. voice("axis"), 0.8) end, OWNER
 
 -- The game starts an engine for each vehicle, a source in a global of its own. Ours is that one bent, or a recording in its place.
 local tuned = setmetatable({}, { __mode = "k" })
+local engines = {}
+local function engine_of(id)
+  if engines[id] == nil then engines[id] = files("vehicles/engine_" .. id) or false end
+  return engines[id] and engines[id][1]
+end
+function M.share(battle, names)
+  coop = battle
+  -- A loop is sent by the name of the global it stands in on every machine.
+  for file in pairs(files_of("vehicles")) do
+    local id = file:match("^engine_(.+)$")
+    local engine = id and engine_of(id)
+    if engine then
+      local name = "sound_wh_engine_" .. id
+      _G[name], names[engine] = engine, name
+    end
+  end
+end
 W.every(1, function()
   for _, v in ipairs(player.deployedVehicles) do
     local id = v.wh and not tuned[v] and v.wh.unit
     if id then
       tuned[v] = true
-      local own = files("vehicles/engine_" .. id)
+      local own = engine_of(id)
       for loop in C.loops:gmatch("%S+") do
         local source = rawget(_G, loop .. v.id)
         if source and own then
-          local engine = own[1]:clone()
+          local engine = own:clone()
           engine:setLooping(true)
           engine:setVolume(source:getVolume())
           if source:isPlaying() then engine:play() end

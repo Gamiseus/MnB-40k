@@ -18,6 +18,8 @@ You pick one of three armies, and each of them plays differently:
 - **Breach Line**, in place of Trench. You win by getting three supply carriers through, and build your deck from what they bring.
 - **Single battles.** Skirmish lets you set up any battle, and there are 16 scenarios, 32 challenges, five nights in a graveyard and an event for each month.
 
+With [Mud and Blood Co-op](https://github.com/HappiCroco/mnb-coop) 1.18.0 or newer, friends can watch your battles. They can't command anyone yet.
+
 In a normal battle you command 40 to 90 soldiers or creatures in groups, with up to 300 on the map at once if your computer can take it. The maps are two to four times as high as the game's, and you can zoom. There are 55 types of battle with goals of their own, such as storming a fortress, rescuing prisoners or sneaking past guards.
 
 If you're new, choose Campaign and then A SHORT FIRST WAR. For a single battle of about ten minutes, choose Last Redoubt and then Skirmish.

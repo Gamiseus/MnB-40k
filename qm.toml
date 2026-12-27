@@ -784,6 +784,13 @@ before = "main.lua"
 # The pages: what they are drawn with, and then each family of them. ui.lua loads those in pages/.
 [[patches]]
 [patches.module]
+id = "mud_and_blood_40000:coop"
+source = "lua/coop.lua"
+name = "mud_and_blood_40000/coop"
+before = "main.lua"
+
+[[patches]]
+[patches.module]
 id = "mud_and_blood_40000:ui"
 source = "lua/ui.lua"
 name = "mud_and_blood_40000/ui"
